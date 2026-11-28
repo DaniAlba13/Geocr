@@ -19,6 +19,9 @@ export async function tablasHist(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS flota_hdia (id TEXT NOT NULL, fecha TEXT NOT NULL, horas REAL, PRIMARY KEY (id, fecha))'),
     db.prepare('CREATE TABLE IF NOT EXISTS flota_loc (id TEXT NOT NULL, ts TEXT NOT NULL, lat REAL, lon REAL, PRIMARY KEY (id, ts))'),
     db.prepare('CREATE TABLE IF NOT EXISTS flota_alerta (id TEXT NOT NULL, ts TEXT NOT NULL, cod TEXT NOT NULL, color TEXT, descr TEXT, horas REAL, data TEXT, PRIMARY KEY (id, ts, cod))'),
+    db.prepare('CREATE INDEX IF NOT EXISTS flota_alerta_ts ON flota_alerta (ts)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS flota_hdia_f ON flota_hdia (fecha)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS flota_job_e ON flota_job (estado)'),
   ]);
 }
 
@@ -56,7 +59,7 @@ async function guardar(env, j, V) {
     // horas encendida por día (hora RD), recalculadas desde los períodos guardados: idempotente
     for (const f of dias) {
       const a = Date.parse(f + 'T04:00:00Z'), b = a + 864e5;
-      const r = (await db.prepare('SELECT ini, fin FROM flota_op WHERE id=?1 AND encendido=1 AND ini < ?3 AND (fin IS NULL OR fin > ?2)').bind(j.id, iso(a), iso(b)).all()).results || [];
+      const r = (await db.prepare('SELECT ini, fin FROM flota_op WHERE id=?1 AND ini >= ?4 AND ini < ?3 AND encendido=1 AND (fin IS NULL OR fin > ?2)').bind(j.id, iso(a), iso(b), iso(a - 3 * 864e5)).all()).results || [];
       const h = r.reduce((s, x) => s + Math.max(0, Math.min(b, Date.parse(x.fin || x.ini)) - Math.max(a, Date.parse(x.ini))), 0) / 36e5;
       await db.prepare('INSERT OR REPLACE INTO flota_hdia (id,fecha,horas) VALUES (?1,?2,?3)').bind(j.id, f, +h.toFixed(2)).run();
     }

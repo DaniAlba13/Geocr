@@ -19,6 +19,10 @@ async function tablas(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS flota_meta (k TEXT PRIMARY KEY, v TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS flota_pos (id TEXT NOT NULL, ts TEXT NOT NULL, lat REAL, lon REAL, horas REAL, PRIMARY KEY (id, ts))'),
     db.prepare('CREATE TABLE IF NOT EXISTS flota_tq (id TEXT NOT NULL, ts TEXT NOT NULL, pct REAL, PRIMARY KEY (id, ts))'),
+    // índices por fecha: las consultas por rango de tiempo no recorren toda la tabla (cuota de lecturas de D1)
+    db.prepare('CREATE INDEX IF NOT EXISTS flota_pos_ts ON flota_pos (ts)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS flota_tq_ts ON flota_tq (ts)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS flota_dia_f ON flota_dia (fecha)'),
   ]);
 }
 
