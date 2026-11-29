@@ -158,11 +158,17 @@ export async function rutaFlota(request, env, path) {
   if (path[1] === 'muestra') { await tablas(env.DB); const r = await env.DB.prepare("SELECT v FROM flota_meta WHERE k='muestra'").first(); return J(r ? JSON.parse(r.v) : {}); }
   const u = new URL(request.url), dias = Math.min(Math.max(parseInt(u.searchParams.get('dias') || '45', 10) || 45, 1), 400);
   const X = Math.min(Math.max(parseFloat(u.searchParams.get('carga')) || X_TRAC, 0.15), 0.9);
+  // caché de 10 min en D1 (una fila) para que cada visita no relea todas las tablas: cuida la cuota diaria de lecturas
+  const ck = 'cache|' + dias + '|' + X; await tablas(env.DB);
+  const c0 = await env.DB.prepare('SELECT v FROM flota_meta WHERE k=?1').bind(ck).first().catch(() => null);
+  if (c0 && !u.searchParams.get('fresco')) { const i = c0.v.indexOf('|'), t = +c0.v.slice(0, i); if (Date.now() - t < 10 * 6e4) return new Response(c0.v.slice(i + 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
   const x = await datos(env, dias, X), D = porDia(x.dia), ya = new Set(D.map(r => r.id + '|' + r.fecha));
   // días anteriores a la telemetría propia: horas encendida del historial de John Deere (sin separar el ralentí)
   (await horasHist(env, hoyRD(Date.now() - dias * 864e5)).catch(() => [])).forEach(h => { if (!ya.has(h.id + '|' + h.fecha) && h.horas > 0) D.push({ id: h.id, fecha: h.fecha, horas: h.horas, hist: 1 }); });
   const al = await alertasJD(env, hoyRD(Date.now() - dias * 864e5) + 'T04:00:00Z', new Date(Date.now() + 864e5).toISOString()).catch(() => []);
-  return J({ estado: x.estado, maq: x.maq, dia: estimaComb(D, x.maq, x.tq), alj: al });
+  const out = JSON.stringify({ estado: x.estado, maq: x.maq, dia: estimaComb(D, x.maq, x.tq), alj: al });
+  if (out.length < 1.8e6) await env.DB.prepare('INSERT OR REPLACE INTO flota_meta (k,v) VALUES (?1,?2)').bind(ck, Date.now() + '|' + out).run().catch(() => {});
+  return new Response(out, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }
 // ---- Power BI: CSV sin sesión, con la clave PBI_KEY ----
 const csv = (rows, cols) => '﻿' + cols.join(',') + '\n' + rows.map(r => cols.map(c => { const v = r[c]; if (v == null) return ''; const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');

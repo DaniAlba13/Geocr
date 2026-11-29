@@ -18,8 +18,8 @@ const flDiv=m=>{if(m._d!==undefined)return m._d;if(m.lat==null||m.lon==null)retu
   m._fuera=Math.sqrt(bd);return m._d=best||'Sin ubicación'};
 const flH=h=>h==null||!isFinite(h)?'–':fmt(h,1);
 const flFecha=f=>f?f.toLocaleString('es-DO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
-async function flCargar(){if(FL.cargando)return;FL.cargando=true;fetch('/api/flota/pos?dias=14',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(p=>{if(p){FL.pos=p;flDraw()}}).catch(()=>{});
-  try{const r=await fetch('/api/flota?dias=185&carga='+(+FL_CFG.x||0.4),{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Entra a la plataforma para ver la flota.':'No se pudo leer la flota ('+r.status+').');FL.d=await r.json();flDraw()}
+async function flCargar(fresco){if(FL.cargando)return;FL.cargando=true;fetch('/api/flota/pos?dias=7',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(p=>{if(p){FL.pos=p;flDraw()}}).catch(()=>{});
+  try{const r=await fetch('/api/flota?dias='+(FL.dc=FL.per>30?185:35)+'&carga='+(+FL_CFG.x||0.4)+(fresco?'&fresco=1':''),{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Entra a la plataforma para ver la flota.':'No se pudo leer la flota ('+r.status+').');FL.d=await r.json();flDraw()}
   catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{FL.cargando=false}}
 /* ---- filtros: cada visual filtra por todos los filtros menos el propio (filtro cruzado) ---- */
 function flPasa(m,salvo){const F=FL.f,q=FL.q.toLowerCase();
@@ -180,9 +180,9 @@ function flInit(){if(flInit.ok)return;flInit.ok=true;
   $('#flCosB').onclick=()=>{FL.cos=!FL.cos;FL.sel=null;$('#flCosB').classList.toggle('on',FL.cos);$('#flCosB').setAttribute('aria-pressed',FL.cos);flDraw()};
   $('#flInfB').onclick=e=>{e.stopPropagation();$('#flInfM').hidden=!$('#flInfM').hidden};document.addEventListener('click',()=>{const x=$('#flInfM');if(x)x.hidden=true});
   $('#flInfPdf').onclick=()=>flPdf();$('#flInfCsv').onclick=()=>flCsvFlota();
-  $$('#flPer button').forEach(b=>b.onclick=()=>{FL.per=+b.dataset.d;$$('#flPer button').forEach(x=>x.classList.toggle('on',x===b));flDraw()});
+  $$('#flPer button').forEach(b=>b.onclick=()=>{FL.per=+b.dataset.d;$$('#flPer button').forEach(x=>x.classList.toggle('on',x===b));if(FL.per>30&&(FL.dc||0)<185){$('#flSt').textContent='Cargando el historial…';flCargar()}else flDraw()});
   $('#flSync').onclick=async()=>{const b=$('#flSync');b.disabled=true;b.classList.add('spin');$('#flSt').textContent='Sincronizando con John Deere…';
-    try{const r=await fetch('/api/flota/sync',{method:'POST'});const j=await r.json();if(!j.ok)throw new Error(j.error||'falló la sincronización');await flCargar()}catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{b.disabled=false;b.classList.remove('spin')}};
+    try{const r=await fetch('/api/flota/sync',{method:'POST'});const j=await r.json();if(!j.ok)throw new Error(j.error||'falló la sincronización');await flCargar(true)}catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{b.disabled=false;b.classList.remove('spin')}};
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#s-flota').classList.contains('on'))flDraw()},150)});
   setInterval(()=>{if($('#s-flota').classList.contains('on')&&!document.hidden)flCargar()},10*60e3)}
 function flShow(){flInit();if(FL.d)flDraw();flCargar()}
