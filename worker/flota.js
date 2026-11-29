@@ -309,18 +309,22 @@ async function probarMaquinas(env) {
 
 // ---- prueba: datos de cosecha (Harvest Monitor) por Field Operations ----
 async function probarCosecha(env) {
-  const P = 'https://partnerapi.deere.com/platform', A = 'application/vnd.deere.axiom.v3+json', out = [];
-  const get = async (n, u, corto) => { try { const x = await getJD(env, u, A); out.push({ prueba: n, estado: x.status, bytes: (x.txt || '').length, muestra: (x.txt || '').replace(/\s+/g, ' ').slice(0, corto || 2500) }); return x; } catch (e) { out.push({ prueba: n, error: String(e.message || e) }); return null; } };
-  // la operación de cosecha más reciente de un campo que tenga cosechas
-  let op = null;
-  for (const f of ['6e12f7d0-1bfa-4b0e-aa93-63c8cf542cac', 'ab37bd10-d960-4462-b91c-64f10024cba8']) {
-    const x = await getJD(env, `${P}/organizations/1750121/fields/${f}/fieldOperations?fieldOperationType=HARVEST`, A).catch(() => null);
-    const V = (x && x.json && x.json.values) || []; V.sort((a, b) => (b.startDate || '').localeCompare(a.startDate || '')); if (V[0]) { op = V[0]; break; }
+  // resumen de varias cosechas: ¿traen área, rendimiento, basura y velocidad con valores? (máx. ~45 llamadas)
+  const P = 'https://partnerapi.deere.com/platform', A = 'application/vnd.deere.axiom.v3+json', out = []; let n = 0;
+  const g = async u => { n++; try { return await getJD(env, u, A); } catch (e) { return null; } };
+  const v = m => m && m.value != null ? +(+m.value).toFixed(2) + ' ' + (m.unitId || '') : '–';
+  const u = new URL('https://x/?' + (env.__q || '')), off = 0;
+  const fl = await g(`${P}/organizations/1750121/fields?itemLimit=100&pageOffset=${off}`); const F = (fl && fl.json && fl.json.values) || [];
+  for (const f of F) {
+    if (n > 40) break;
+    const x = await g(`${P}/organizations/1750121/fields/${f.id}/fieldOperations?fieldOperationType=HARVEST`);
+    const O = ((x && x.json && x.json.values) || []).sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+    for (const o of O.slice(0, 2)) {
+      if (n > 40) break;
+      const r = await g(`${P}/fieldOperations/${o.id}/measurementTypes/HarvestYieldResult`); const m = r && r.json;
+      out.push({ campo: f.id.slice(0, 8), inicio: (o.startDate || '').slice(0, 10), cosechadora: (o.fieldOperationMachines || []).map(z => z.vin).join(','), estado: r && r.status,
+        area: v(m && m.area), rendimiento: v(m && m.averageYield), total: v(m && m.yield), basura: v(m && m.averageTrash), velocidad: v(m && m.averageSpeed) });
+    }
   }
-  if (!op) return J({ pruebas: [{ prueba: 'sin operaciones', estado: 0 }] });
-  out.push({ prueba: 'operación', id: op.id, inicio: op.startDate, fin: op.endDate, maquinas: (op.fieldOperationMachines || []).map(m => m.vin) });
-  const mt = await get('tipos de medición', `${P}/fieldOperations/${op.id}/measurementTypes`, 6000);
-  const T = (mt && mt.json && mt.json.values) || [];
-  for (const t of T.slice(0, 12)) { const self = ((t.links || []).find(l => l.rel === 'self') || {}).uri; if (self) await get('medición ' + (t.measurementName || t.measurementCategory || ''), self, 1500); }
-  return J({ pruebas: out });
+  return J({ llamadas: n, campos_revisados: F.length, cosechas: out });
 }
