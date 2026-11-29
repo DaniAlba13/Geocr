@@ -80,6 +80,8 @@ async function guardar(env, j, V) {
 
 // una corrida del cron: avanza los trabajos pendientes
 export async function avanzarHistoria(env) {
+  // en pausa mientras la cuenta de Cloudflare esté en el plan gratuito: se activa con la variable HIST_ACTIVO=1
+  if (String(env.HIST_ACTIVO || '') !== '1') return { llamadas: 0, pausa: 'historial en pausa (falta HIST_ACTIVO=1)' };
   const db = env.DB; await tablasHist(db); await planificar(env);
   await db.prepare("UPDATE flota_job SET estado='pendiente' WHERE estado='error' AND err LIKE '404%No Equipments%' AND upd < ?1").bind(iso(Date.now() - 6 * 36e5)).run();   // reintento cada 6 h
   const P = (await db.prepare("SELECT * FROM flota_job WHERE estado='pendiente' ORDER BY CASE tipo WHEN 'hoursOfOperation' THEN 0 WHEN 'alerts' THEN 1 ELSE 2 END, k LIMIT 40").all()).results || [];
