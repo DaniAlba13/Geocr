@@ -5,7 +5,7 @@
 // Rutas: GET /api/flota (tablero, con sesión) · POST /api/flota/sync (sincronizar ahora, con sesión)
 //        GET /pbi/<tabla>.csv?k=PBI_KEY (Power BI, sin sesión, con la clave del secret PBI_KEY)
 import { getJD } from './jd.js';
-import { horasHist, alertasJD, muestraHist, avanzarHistoria } from './historia.js';
+import { horasHist, alertasJD, muestraHist, avanzarHistoria, idsHistOk } from './historia.js';
 
 const EQ = 'https://equipmentapi.deere.com/isg/equipment';
 const aemp = env => String(env.JD_AEMP || 'https://partneraemp.deere.com').replace(/\/+$/, '');
@@ -164,7 +164,11 @@ export async function rutaFlota(request, env, path) {
   if (c0 && !u.searchParams.get('fresco')) { const i = c0.v.indexOf('|'), t = +c0.v.slice(0, i); if (Date.now() - t < 10 * 6e4) return new Response(c0.v.slice(i + 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
   const x = await datos(env, dias, X), D = porDia(x.dia), ya = new Set(D.map(r => r.id + '|' + r.fecha));
   // días anteriores a la telemetría propia: horas encendida del historial de John Deere (sin separar el ralentí)
-  (await horasHist(env, hoyRD(Date.now() - dias * 864e5)).catch(() => [])).forEach(h => { if (!ya.has(h.id + '|' + h.fecha) && h.horas > 0) D.push({ id: h.id, fecha: h.fecha, horas: h.horas, hist: 1 }); });
+  (await horasHist(env, hoyRD(Date.now() - dias * 864e5)).catch(() => [])).forEach(h => { if (!ya.has(h.id + '|' + h.fecha)) { ya.add(h.id + '|' + h.fecha); D.push({ id: h.id, fecha: h.fecha, horas: h.horas || 0, hist: 1 }); } });
+  // máquinas con historial completo: los días sin ningún período de motor también cuentan (0 h), si no la utilización saldría inflada
+  if (dias > 30) { const ok = await idsHistOk(env).catch(() => []), f0 = new Map();
+    D.forEach(r => { if (!r.hist) f0.set(r.id, f0.has(r.id) && f0.get(r.id) < r.fecha ? f0.get(r.id) : r.fecha); });
+    ok.forEach(id => { const lim = f0.get(id) || hoyRD(); for (let i = dias; i >= 1; i--) { const f = hoyRD(Date.now() - i * 864e5); if (f >= lim) break; if (!ya.has(id + '|' + f)) { ya.add(id + '|' + f); D.push({ id, fecha: f, horas: 0, hist: 1 }); } } }); }
   const al = await alertasJD(env, hoyRD(Date.now() - dias * 864e5) + 'T04:00:00Z', new Date(Date.now() + 864e5).toISOString()).catch(() => []);
   const out = JSON.stringify({ estado: x.estado, maq: x.maq, dia: estimaComb(D, x.maq, x.tq), alj: al });
   if (out.length < 1.8e6) await env.DB.prepare('INSERT OR REPLACE INTO flota_meta (k,v) VALUES (?1,?2)').bind(ck, Date.now() + '|' + out).run().catch(() => {});
@@ -306,14 +310,17 @@ async function probarMaquinas(env) {
 // ---- prueba: datos de cosecha (Harvest Monitor) por Field Operations ----
 async function probarCosecha(env) {
   const P = 'https://partnerapi.deere.com/platform', A = 'application/vnd.deere.axiom.v3+json', out = [];
-  const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z'), ini = iso(new Date(Date.now() - 120 * 864e5)), fin = iso(new Date());
-  const get = async (n, u) => { try { const x = await getJD(env, u, A); out.push({ prueba: n, estado: x.status, bytes: (x.txt || '').length, muestra: (x.txt || '').replace(/\s+/g, ' ').slice(0, 1500) }); return x; } catch (e) { out.push({ prueba: n, error: String(e.message || e) }); return null; } };
-  const org = await get('organización / permisos', `${P}/organizations/1750121`);
-  const op = await get('operaciones de cosecha (org)', `${P}/organizations/1750121/fieldOperations?fieldOperationType=HARVEST&startDate=${ini}&endDate=${fin}`);
-  const fl = await get('campos', `${P}/organizations/1750121/fields?itemLimit=5`);
-  const F = (fl && fl.json && fl.json.values) || [];
-  for (const f of F.slice(0, 3)) await get('cosecha en campo ' + (f.name || f.id), `${P}/organizations/1750121/fields/${f.id}/fieldOperations?fieldOperationType=HARVEST`);
-  const O = (op && op.json && op.json.values) || [];
-  if (O[0]) { const id = O[0].id; await get('detalle operación', `${P}/fieldOperations/${id}`); await get('tipos de medición', `${P}/fieldOperations/${id}/measurementTypes`); }
+  const get = async (n, u, corto) => { try { const x = await getJD(env, u, A); out.push({ prueba: n, estado: x.status, bytes: (x.txt || '').length, muestra: (x.txt || '').replace(/\s+/g, ' ').slice(0, corto || 2500) }); return x; } catch (e) { out.push({ prueba: n, error: String(e.message || e) }); return null; } };
+  // la operación de cosecha más reciente de un campo que tenga cosechas
+  let op = null;
+  for (const f of ['6e12f7d0-1bfa-4b0e-aa93-63c8cf542cac', 'ab37bd10-d960-4462-b91c-64f10024cba8']) {
+    const x = await getJD(env, `${P}/organizations/1750121/fields/${f}/fieldOperations?fieldOperationType=HARVEST`, A).catch(() => null);
+    const V = (x && x.json && x.json.values) || []; V.sort((a, b) => (b.startDate || '').localeCompare(a.startDate || '')); if (V[0]) { op = V[0]; break; }
+  }
+  if (!op) return J({ pruebas: [{ prueba: 'sin operaciones', estado: 0 }] });
+  out.push({ prueba: 'operación', id: op.id, inicio: op.startDate, fin: op.endDate, maquinas: (op.fieldOperationMachines || []).map(m => m.vin) });
+  const mt = await get('tipos de medición', `${P}/fieldOperations/${op.id}/measurementTypes`, 6000);
+  const T = (mt && mt.json && mt.json.values) || [];
+  for (const t of T.slice(0, 12)) { const self = ((t.links || []).find(l => l.rel === 'self') || {}).uri; if (self) await get('medición ' + (t.measurementName || t.measurementCategory || ''), self, 1500); }
   return J({ pruebas: out });
 }

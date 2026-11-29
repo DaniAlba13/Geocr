@@ -142,3 +142,9 @@ export async function muestraHist(env) {
     op: await q('SELECT * FROM flota_op ORDER BY ini DESC LIMIT 5'), hdia: await q('SELECT * FROM flota_hdia ORDER BY fecha DESC LIMIT 5'),
     loc: await q('SELECT * FROM flota_loc ORDER BY ts DESC LIMIT 3'), alertas: await q('SELECT * FROM flota_alerta ORDER BY ts DESC LIMIT 5') });
 }
+
+// máquinas con el historial de horas completo (para contar como "reportando" también los días sin trabajo)
+export async function idsHistOk(env) {
+  await tablasHist(env.DB);
+  return ((await env.DB.prepare("SELECT id FROM flota_job WHERE tipo='hoursOfOperation' AND estado='ok'").all()).results || []).map(r => r.id);
+}
