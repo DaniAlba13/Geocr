@@ -263,5 +263,46 @@ function flCosDraw(M){const el=$('#flCos');if(!el)return;el.hidden=!FL.cos;if(!F
   <div class="fl-cosg">${C.map(f=>{const m=f.m,lh=f.h?f.c/f.h:null;return`<button class="fl-cosc${FL.sel===m.id?' sel':''}" data-id="${xesc(m.id)}"><div class="fl-cosh"><b>${xesc(m.nombre||m.id)}</b><span class="fl-pill" style="--c:${FL_EC[f.est]}">${f.est}</span></div><small>${xesc(m.modelo||'')} · ${xesc(ub(m))}</small>
     <div class="fl-cosk"><div><small>Horas</small><b>${fmt(f.h,1)}</b></div><div><small>Ralentí</small><b style="color:${f.ri>.35?'#FF6B6B':f.ri>.2?'#FFD166':'#fff'}">${f.ri==null?'–':fmt(f.ri*100,0)+' %'}</b></div><div><small>Comb. est.</small><b>${fmt(flV(f.c),0)} ${U}</b></div><div><small>${U}/h</small><b>${lh?fmt(flV(lh),1):'–'}</b></div></div>
     ${f.al.length?`<div class="fl-cosa">${f.al.map(x=>`<span style="--c:${x[0]==='crit'?'#FF6B6B':x[0]==='warn'?'#FFD166':'#7FC4FF'}">${x[1]}</span>`).join('')}</div>`:''}</button>`}).join('')||'<div class="fl-empty">No hay cosechadoras con estos filtros.</div>'}</div>
-  <div class="fl-empty" style="margin-top:12px"><b>Datos del Harvest Monitor (pendiente de conexión)</b><span>Las cosechadoras CH con Harvest Monitor registran el porcentaje de basura (materia extraña), las pérdidas y la descarga del extractor primario, la velocidad del ventilador y las toneladas por hora. Esos datos no viajan por la telemetría de flota que usamos hoy (solo horas, ubicación y tanque): John Deere los guarda como datos de trabajo de cosecha en Operations Center. Para traerlos hay que habilitar el acceso a los datos de trabajo (Field Operations) en la aplicación de John Deere y volver a conectar la cuenta.</span></div></div>`;
+  </div><div id="flHM"></div>`;flHMDraw();
   $$('#flCos .fl-cosc').forEach(e=>e.onclick=()=>flSel(e.dataset.id))}
+
+// ---- Harvest Monitor: cosechas registradas por las cosechadoras en Operations Center (/api/flota/cosecha) ----
+const HM_AC=2.4710538,HM_P={'30':'30 días','90':'90 días','180':'6 meses',todo:'Todo'};
+function flHMCargar(correr){if(FL.hmCarg)return;FL.hmCarg=true;fetch('/api/flota/cosecha'+(correr?'?correr=1':''),{cache:'no-store'}).then(r=>r.ok?r.json():r.json().then(j=>{throw new Error(j.error||r.status)}))
+  .then(j=>{FL.hm=j;FL.hmErr=null}).catch(e=>{FL.hmErr=String(e.message||e)}).finally(()=>{FL.hmCarg=false;flHMDraw()})}
+const hmDia=t=>t?new Date(Date.parse(t)-4*36e5).toISOString().slice(0,10):'';
+function hmUb(o){if(o.lat!=null&&typeof pieceAt==='function'){const i=pieceAt(o.lon,o.lat);if(i>=0){const p=EMBED_PIECES[i];return{div:DIVN[p[0]]||'',tab:p[1]}}}return{div:'',tab:''}}
+function hmNom(){const M=new Map();((FL.d&&FL.d.maq)||[]).forEach(m=>[m.id,m.pin,m.serie].filter(Boolean).forEach(k=>M.set(String(k).toUpperCase().replace(/\s+/g,''),m)));return M}
+function hmOps(){const H=FL.hm;if(!H)return[];const p=FL.hmP||'todo',lim=p==='todo'?'':hmDia(new Date(Date.now()-(+p)*864e5).toISOString());
+  return H.ops.filter(o=>!lim||hmDia(o.inicio)>=lim).map(o=>({...o,dia:hmDia(o.inicio),ac:o.area!=null?o.area*HM_AC:null,tac:o.tha!=null&&o.tha>0?o.tha/HM_AC:null,maqs:(o.maq||'').split(',').filter(Boolean),...hmUb(o)}))}
+function hmRes(O){let ac=0,t=0,tb=0,b=0,av=0,v=0;O.forEach(o=>{if(o.ac>0){ac+=o.ac;if(o.vel>0){av+=o.ac;v+=o.vel*o.ac}}if(o.t>0){t+=o.t;if(o.basura>0){tb+=o.t;b+=o.basura*o.t}}});
+  const acT=O.reduce((s,o)=>s+(o.t>0&&o.ac>0?o.ac:0),0);return{n:O.length,ac,t,tac:acT?t/acT:null,bas:tb?b/tb:null,vel:av?v/av:null,cd:O.filter(o=>o.ac>0).length,cr:O.filter(o=>o.t>0).length}}
+function flHMDraw(){const el=$('#flHM');if(!el)return;if(!FL.hm&&!FL.hmErr){el.innerHTML='<div class="fl-c"><div class="fl-empty">Cargando cosechas del Harvest Monitor…</div></div>';flHMCargar();return}
+  const H=FL.hm||{estado:{},ops:[]},st=H.estado||{},O=hmOps(),R=hmRes(O),NM=hmNom(),nm=k=>{const m=NM.get(k);return m?(m.nombre||m.id):k};
+  const cal=R.tac!=null&&R.tac<15,sc='<span class="hm-sc" title="El sensor de rendimiento de las cosechadoras no está calibrado: los valores son solo de referencia">sin calibrar</span>';
+  const tot=st.total||5030,rev=Math.min(st.revisados||st.off||0,tot),pct=tot?Math.round(rev/tot*100):0;
+  const carga=st.vuelta?`Carga completa (${fmt(tot)} campos de Operations Center) · se actualiza sola cada pocas horas`:`Cargando: ${fmt(rev)} de ${fmt(tot)} campos de Operations Center revisados (${pct} %)`;
+  // por máquina (si cortan varias a la vez, el área y las toneladas se reparten por igual)
+  const PM=new Map();O.forEach(o=>{const k=o.maqs.length||1;(o.maqs.length?o.maqs:['(sin máquina)']).forEach(id=>{const a=PM.get(id)||{id,n:0,ac:0,t:0,act:0,tb:0,b:0,av:0,v:0,ult:''};a.n++;
+    if(o.ac>0){a.ac+=o.ac/k;if(o.vel>0){a.av+=o.ac/k;a.v+=o.vel*o.ac/k}}if(o.t>0){a.t+=o.t/k;if(o.ac>0)a.act+=o.ac/k;if(o.basura>0){a.tb+=o.t/k;a.b+=o.basura*o.t/k}}if(o.dia>a.ult)a.ult=o.dia;PM.set(id,a)})});
+  const PMa=[...PM.values()].sort((a,b)=>b.ac-a.ac);
+  // acres por día (últimos 40 días con datos)
+  const PD=new Map();O.forEach(o=>{if(o.ac>0)PD.set(o.dia,(PD.get(o.dia)||0)+o.ac)});const D=[...PD.entries()].sort((a,b)=>a[0]<b[0]?-1:1).slice(-40),mx=Math.max(1,...D.map(d=>d[1]));
+  const bars=D.length?`<div class="hm-bars">${D.map(([d,v])=>`<div class="hm-b" title="${d}: ${fmt(v,1)} ac"><span style="height:${Math.max(2,v/mx*100)}%"></span><small>${d.slice(8)}/${d.slice(5,7)}</small></div>`).join('')}</div>`:'<div class="fl-empty">Sin acres registrados en este período.</div>';
+  const kp=(t,v,s)=>`<div class="hm-k"><small>${t}</small><b>${v}</b><span>${s}</span></div>`;
+  el.innerHTML=`<div class="fl-c"><div class="fl-ch"><h2>Harvest Monitor <span class="fl-badge">${R.n}</span></h2><div class="hm-per">${Object.entries(HM_P).map(([k,v])=>`<button class="fl-tg${(FL.hmP||'todo')===k?' on':''}" data-p="${k}">${v}</button>`).join('')}<button class="fl-tg" id="hmCsv" title="Descargar las cosechas en Excel (CSV)">⬇ Excel</button><button class="fl-tg" id="hmUp" title="Revisar más campos ahora">${FL.hmCarg?'Actualizando…':'↻ Actualizar'}</button></div></div>
+  <p class="fl-nota">${carga}${st.err?` · <span style="color:#FFD166">Último aviso de John Deere: ${xesc(st.err)}</span>`:''}${FL.hmErr?` · <span style="color:#FF6B6B">${xesc(FL.hmErr)}</span>`:''}</p>
+  <div class="hm-kg">${kp('Acres registrados',fmt(R.ac,R.ac<100?1:0),`${R.cd} de ${R.n} cosechas con área`)}${kp('Toneladas registradas',fmt(R.t,R.t<100?1:0),`${R.cr} cosechas con rendimiento`)}
+  ${kp('Rendimiento',R.tac==null?'–':fmt(R.tac,1)+' t/ac',cal?sc:'promedio ponderado')}${kp('Basura',R.bas==null?'–':fmt(R.bas,1)+' %',cal?sc:'ponderada por toneladas')}${kp('Velocidad de corte',R.vel==null?'–':fmt(R.vel,1)+' km/h','ponderada por área')}</div>
+  ${cal?`<div class="hm-av"><b>El rendimiento y la basura todavía no son confiables.</b> Las cosechadoras reportan ${fmt(R.tac,1)} t/acre, cuando la caña rinde unas 25–35 t/acre: el sensor de rendimiento no está calibrado y muchas máquinas no graban mientras cortan. El área, la velocidad y las fechas sí sirven. Cuando el concesionario active y calibre el Harvest Monitor, este tablero se llena solo.</div>`:''}
+  <h3 class="hm-h">Acres cosechados por día</h3>${bars}
+  <h3 class="hm-h">Por cosechadora <small>si cortan varias a la vez, el área y las toneladas se reparten por igual</small></h3>
+  <div class="fl-tw"><table class="fl-t"><thead><tr><th>Cosechadora</th><th class="n">Cosechas</th><th class="n">Acres</th><th class="n">t/acre</th><th class="n">% basura</th><th class="n">km/h</th><th>Última</th></tr></thead><tbody>
+  ${PMa.map(a=>`<tr data-id="${xesc(a.id)}"><td><b>${xesc(nm(a.id))}</b>${nm(a.id)!==a.id?`<small>${xesc(a.id)}</small>`:''}</td><td class="n">${a.n}</td><td class="n">${fmt(a.ac,1)}</td><td class="n">${a.act?fmt(a.t/a.act,1):'–'}</td><td class="n">${a.tb?fmt(a.b/a.tb,1):'–'}</td><td class="n">${a.av?fmt(a.v/a.av,1):'–'}</td><td>${a.ult}</td></tr>`).join('')||'<tr><td colspan="7">Sin cosechas en este período.</td></tr>'}</tbody></table></div>
+  <h3 class="hm-h">Últimas cosechas</h3>
+  <div class="fl-tw"><table class="fl-t"><thead><tr><th>Fecha</th><th>Ubicación</th><th>Cosechadoras</th><th class="n">Acres</th><th class="n">t/acre</th><th class="n">% basura</th><th class="n">km/h</th><th>Variedad</th></tr></thead><tbody>
+  ${O.slice(0,80).map(o=>`<tr><td>${o.dia}</td><td>${o.tab?`${xesc(o.div)} · Tablón ${xesc(o.tab)}`:`<small>Campo ${xesc((o.nombre||o.campo||'').slice(0,8))}</small>`}</td><td>${o.maqs.map(k=>xesc(nm(k))).join(', ')||'–'}</td><td class="n">${o.ac>0?fmt(o.ac,1):'<small>sin registro</small>'}</td><td class="n">${o.tac?fmt(o.tac,2):'–'}</td><td class="n">${o.basura>0?fmt(o.basura,1):'–'}</td><td class="n">${o.vel>0?fmt(o.vel,1):'–'}</td><td>${xesc(o.variedad||'')}</td></tr>`).join('')||'<tr><td colspan="8">Todavía no hay cosechas cargadas. La carga avanza sola cada 5 minutos.</td></tr>'}</tbody></table></div></div>`;
+  $$('#flHM .hm-per [data-p]').forEach(b=>b.onclick=()=>{FL.hmP=b.dataset.p;flHMDraw()});
+  $('#hmUp').onclick=()=>{flHMCargar(true);flHMDraw()};
+  $('#hmCsv').onclick=()=>flCsvDesc(`cosechas_harvest_monitor_${new Date().toISOString().slice(0,10)}.csv`,[['Fecha','Fin','División','Tablón','Campo JD','Cosechadoras','Acres','Toneladas','t/acre','% basura','Velocidad km/h','Variedad']].concat(O.map(o=>[o.dia,hmDia(o.fin),o.div,o.tab,o.nombre||o.campo,o.maqs.map(nm).join(' + '),flN(o.ac,2),flN(o.t,2),flN(o.tac,2),flN(o.basura,2),flN(o.vel,2),o.variedad||''])));
+  $$('#flHM tbody tr[data-id]').forEach(r=>r.onclick=()=>{if(NM.has(r.dataset.id))flSel(NM.get(r.dataset.id).id)})}
