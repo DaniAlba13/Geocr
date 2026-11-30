@@ -86,6 +86,7 @@ button.pill.cadg{border:0;cursor:pointer;font:inherit;font-weight:700}button.pil
 canvas.map.zoomable{cursor:grab}canvas.map.zoomable.drag{cursor:grabbing}
 canvas.map{width:100%;display:block}
 .empty{padding:40px 24px;text-align:center;color:var(--muted);line-height:1.6}
+.md-f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}.md-fl{display:flex;flex-wrap:wrap;gap:12px}.md-fl label{display:flex;flex-direction:column;font-size:11px;font-weight:800;color:#0E2A47;text-transform:uppercase;letter-spacing:.04em;gap:4px}.md-fl select{min-width:170px}.md-fb{display:flex;gap:8px;align-items:center}.md-fb .btn{cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;display:inline-flex;align-items:center}.md-fb label.btn{background:#fff;color:#0070C9;border:1px solid #0070C9}#mdUpSt{width:100%;margin:0}.md-k{grid-template-columns:repeat(5,1fr);margin:14px 0}.md-h{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.md-big{display:flex;align-items:baseline;gap:12px;margin:8px 0 10px}.md-big b{font-size:40px;color:#0E2A47;font-weight:800}.md-big span{color:#6B7785}.md-bar{display:flex;height:22px;border-radius:8px;overflow:hidden;background:#E9EDF2}.md-bar.sm{height:12px;border-radius:6px}.md-bar span{height:100%}.md-leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12.5px;color:#3A4A5C}.md-leg i,.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}.md-g2{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin:16px 0}.md-g2 .card{margin:0}.md-eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}.md-ec{border:1px solid #E1E7EE;border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}.md-ec>b{font-size:22px;color:#0E2A47;margin-top:4px}.md-ec small{color:#6B7785;font-size:11.5px}.md-cal{display:flex;align-items:flex-end;gap:6px;height:220px;padding-top:8px;overflow-x:auto}.md-cb{flex:1;min-width:34px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border-radius:6px;padding:0 2px}.md-cb.fut{background:#F1F3F6}.md-cs{width:70%;flex:1;display:flex;flex-direction:column-reverse;justify-content:flex-start}.md-cs span{width:100%;display:block}.md-cs span:last-child{border-radius:3px 3px 0 0}.md-cb b{font-size:10.5px;color:#0E2A47}.md-cb small{font-size:10px;color:#6B7785}.md-t{width:100%;border-collapse:collapse;font-size:12.5px}.md-t th{text-align:left;font-size:11px;text-transform:uppercase;color:#6B7785;padding:7px 8px;border-bottom:1px solid #E1E7EE;position:sticky;top:0;background:#fff}.md-t td{padding:7px 8px;border-bottom:1px solid #EEF1F5}.md-t .n{text-align:right}.md-t tr.tot td{font-weight:800;border-top:2px solid #0E2A47}.md-mapw{position:relative;margin-top:8px}#mdMap{width:100%;display:block}.md-tip{position:absolute;display:none;background:#0E2A47;color:#fff;font-size:12px;padding:8px 10px;border-radius:8px;pointer-events:none;max-width:230px;z-index:5}@media(max-width:1000px){.md-k{grid-template-columns:repeat(2,1fr)}.md-g2{grid-template-columns:1fr}}
 .camx{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.caemp{margin-top:16px}.camh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.caeg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}.caec{border:1px solid #E1E7EE;border-top:4px solid var(--c);border-radius:12px;padding:12px 14px}.caeh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.caek{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.caek small{display:block;font-size:10.5px;color:#6B7785;text-transform:uppercase;letter-spacing:.04em;font-weight:700}.caek b{font-size:18px;color:#0E2A47}.caed{display:block;margin-top:8px;color:#6B7785;font-size:11.5px}.caeb{display:inline-block;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c);font-weight:800;font-size:12px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:10px}
 .legend i{display:inline-block;width:16px;height:12px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
@@ -568,7 +569,7 @@ body.splashing{overflow:hidden}
       <a href="#inicio">Inicio</a>
       <div class="dd"><button type="button">GIS</button><div class="ddm"><a href="#cartografia">Cartografía</a><a href="#mapas">Gestión de mapas</a><a href="#muestreo">Puntos de muestreo</a></div></div>
       <div class="dd"><button type="button">Teledetección</button><div class="ddm"><a href="#alertas">Monitoreo satelital NAX</a><a href="#surcos">Surcos y despoblación</a><a href="#malezas">Detección de malezas <span class="pr">Próximamente</span></a></div></div>
-      <div class="dd"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a></div></div>
+      <div class="dd"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a><a href="#madurante">Programa de madurante</a></div></div>
       <div class="dd"><button type="button">Maquinaria</button><div class="ddm"><a href="#flota">Flota John Deere</a><a href="#cosechadoras">Cosechadoras</a></div></div>
       <div class="dd"><button type="button">Cosecha</button><div class="ddm"><a href="#avance">Avance de cosecha</a><a href="#cosecha">Piezas terminadas</a></div></div>
       <div class="dd"><button type="button">Clima y riego</button><div class="ddm"><a href="#riego">Balance hídrico <span class="beta">BETA</span></a><a href="#lluvias">Mapas de lluvia</a></div></div>
@@ -995,6 +996,16 @@ body.splashing{overflow:hidden}
   </div>
 </section>
 
+<!-- ============ PROGRAMA DE MADURANTE ============ -->
+<section id="s-madurante">
+  <h1>Avance del programa de madurante</h1>
+  <p class="sub">Cuánto del programa de aplicación de madurante ya se aplicó, cuánto falta y qué hizo cada empresa, por división y por fecha.</p>
+  <p class="area">Área de Agricultura de Precisión</p>
+  <div class="card md-f"><div class="md-fl"><label>División<select id="md_div"></select></label><label>Empresa<select id="md_emp"></select></label><label>Estatus<select id="md_est"></select></label></div>
+    <div class="md-fb"><label class="btn ghost" title="Excel de avance de madurante (hoja BD)">Actualizar programa (Excel)<input type="file" id="mdFile" accept=".xlsx,.xls" hidden></label><button class="btn" id="mdXls">Descargar Excel</button></div><div class="note" id="mdUpSt"></div></div>
+  <div id="mdBody"></div>
+</section>
+
 <section id="s-calidad">
   <h1>Informes de calidad de aplicación · Drone</h1>
   <p class="sub">Crea un informe detallado de cada aplicación a partir de los archivos KML que genera el drone, y sigue qué tablones necesitan atención.</p>
@@ -1288,10 +1299,10 @@ async function readGeo(file){
 }
 
 /* ---------------- navegación ---------------- */
-const VIEWS=['inicio','mapas','cartografia','alertas','tasa-variada','calidad','muestreo','surcos','cosecha','riego','avance','malezas','flota'];
+const VIEWS=['madurante','inicio','mapas','cartografia','alertas','tasa-variada','calidad','muestreo','surcos','cosecha','riego','avance','malezas','flota'];
 function route(){let h=(location.hash||'#inicio').slice(1),sub='lluvias';const h0=h;window.FL_COS_IR=h==='cosechadoras';if(h==='cosechadoras')h='flota';if(h==='lluvias')h='mapas';if(h.startsWith('mapas-')){sub=h.slice(6);h='mapas'}const v=VIEWS.includes(h)?h:'inicio';if(v==='inicio')setTimeout(countUp,250);
   $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+v));{const hv=$$('#nav a').some(a=>a.getAttribute('href')==='#'+h0)?h0:v;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+hv))}$$('#nav .dd').forEach(d=>{d.classList.toggle('on',!!d.querySelector('a.on'));d.classList.remove('open')});
-  if(v==='flota')flShow();
+  if(v==='flota')flShow();if(v==='madurante')mdShow();
   if(v==='avance')avShow();
   if(v==='inicio'&&window.hmMapa)setTimeout(()=>{hmInit();hmMapa();hmCount()},30);
   if(v==='mapas')showSub(['lluvias','registro','otros','suelos','variedad','suelo','clase','corte','adm','mimapa','division'].includes(sub)?sub:'lluvias');if(v==='alertas')drawAlerts();if(v==='cartografia')cgDraw();if(v==='cosecha'){const on=$('#s-cosecha .msub button.on');showModSub('cosecha',on?on.dataset.v:'tab')}if(v==='riego'){const on=$('#s-riego .msub button.on');showModSub('riego',on?on.dataset.v:'tab')}if(['tasa-variada','muestreo','calidad','surcos'].includes(v)){const on=$(`#s-${v} .msub button.on`);showModSub(v,on?on.dataset.v:'tab')}}
@@ -1969,8 +1980,8 @@ function showSub(k){if(k==='corte')cgHistLoad();const lg={variedad:1,suelo:1,cla
 $$('#subnav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.s==='lluvias'?'mapas':'mapas-'+b.dataset.s});
 
 /* ================= REGISTRO (base de datos compartida) Y TABLEROS ================= */
-const COLL={tv:'reg_tasa',mu:'reg_muestreo',ca:'reg_calidad',su:'reg_surcos',ap:'reg_aplic'};
-const STORE={tv:[],mu:[],ca:[],su:[],ap:[]},LOADED={tv:false,mu:false,ca:false,su:false,ap:false};let DB=null,DBSTATE='cargando';
+const COLL={tv:'reg_tasa',mu:'reg_muestreo',ca:'reg_calidad',su:'reg_surcos',ap:'reg_aplic',pm:'prog_madurante'};
+const STORE={tv:[],mu:[],ca:[],su:[],ap:[],pm:[]},LOADED={tv:false,mu:false,ca:false,su:false,ap:false,pm:false};let DB=null,DBSTATE='cargando';
 const DEMO_ON={tv:false,mu:false,ca:false,su:false};
 const hoyISO=()=>iso(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));
 function localRegs(k){try{return JSON.parse(localStorage.getItem('geocr-'+k)||'[]')}catch(e){return[]}}
@@ -1992,7 +2003,7 @@ async function quienSoy(){try{if(window.claude&&claude.use){const u=await claude
 (async()=>{await null;try{if(window.claude&&claude.use)DB=await claude.use('db');else DB=await cfDB()}catch(e){DB=null}
   if(!DB){DBSTATE='local';Object.keys(COLL).forEach(k=>{STORE[k]=localRegs(k);LOADED[k]=true});redrawDash();return}
   DBSTATE='ok';Object.entries(COLL).forEach(([k,c])=>{const t=setTimeout(()=>{if(!LOADED[k]){DBSTATE='lento';redrawDash()}},10000);
-    DB.collection(c).orderBy('fecha','desc').limit(1000).onSnapshot(s=>{clearTimeout(t);LOADED[k]=true;STORE[k]=s.docs.map(d=>({id:d.id,...d.data()}));redrawDash(k==='ap'?'ca':k)},err=>{clearTimeout(t);LOADED[k]=true;DBSTATE='error';redrawDash(k)})})})();
+    DB.collection(c).orderBy('fecha','desc').limit(1000).onSnapshot(s=>{clearTimeout(t);LOADED[k]=true;STORE[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(k!=='pm')redrawDash(k==='ap'?'ca':k);if(['pm','ca','ap'].includes(k)&&window.mdDraw)mdDraw()},err=>{clearTimeout(t);LOADED[k]=true;DBSTATE='error';redrawDash(k)})})})();
 async function saveReg(k,obj){obj.creado=new Date().toISOString();
   if(DB){const ref=DB.collection(COLL[k]).doc();await ref.set(obj);return ref.id}
   const L=localRegs(k);obj.id='l'+Date.now();L.unshift(obj);try{localStorage.setItem('geocr-'+k,JSON.stringify(L))}catch(e){throw new Error('No se pudo guardar en este navegador.')}
@@ -2784,6 +2795,7 @@ __RIEGO__
 __SUELOSJS__
 __FLOTAJS__
 __AVANCEJS__
+__MADURANTEJS__
 __HOMEJS__
 /* ---------------- arranque ---------------- */
 /* ================= REGISTRO DE LLUVIAS (base compartida) ================= */

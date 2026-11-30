@@ -86,6 +86,7 @@ button.pill.cadg{border:0;cursor:pointer;font:inherit;font-weight:700}button.pil
 canvas.map.zoomable{cursor:grab}canvas.map.zoomable.drag{cursor:grabbing}
 canvas.map{width:100%;display:block}
 .empty{padding:40px 24px;text-align:center;color:var(--muted);line-height:1.6}
+.md-f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}.md-fl{display:flex;flex-wrap:wrap;gap:12px}.md-fl label{display:flex;flex-direction:column;font-size:11px;font-weight:800;color:#0E2A47;text-transform:uppercase;letter-spacing:.04em;gap:4px}.md-fl select{min-width:170px}.md-fb{display:flex;gap:8px;align-items:center}.md-fb .btn{cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;display:inline-flex;align-items:center}.md-fb label.btn{background:#fff;color:#0070C9;border:1px solid #0070C9}#mdUpSt{width:100%;margin:0}.md-k{grid-template-columns:repeat(5,1fr);margin:14px 0}.md-h{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.md-big{display:flex;align-items:baseline;gap:12px;margin:8px 0 10px}.md-big b{font-size:40px;color:#0E2A47;font-weight:800}.md-big span{color:#6B7785}.md-bar{display:flex;height:22px;border-radius:8px;overflow:hidden;background:#E9EDF2}.md-bar.sm{height:12px;border-radius:6px}.md-bar span{height:100%}.md-leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12.5px;color:#3A4A5C}.md-leg i,.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}.md-g2{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin:16px 0}.md-g2 .card{margin:0}.md-eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}.md-ec{border:1px solid #E1E7EE;border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}.md-ec>b{font-size:22px;color:#0E2A47;margin-top:4px}.md-ec small{color:#6B7785;font-size:11.5px}.md-cal{display:flex;align-items:flex-end;gap:6px;height:220px;padding-top:8px;overflow-x:auto}.md-cb{flex:1;min-width:34px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border-radius:6px;padding:0 2px}.md-cb.fut{background:#F1F3F6}.md-cs{width:70%;flex:1;display:flex;flex-direction:column-reverse;justify-content:flex-start}.md-cs span{width:100%;display:block}.md-cs span:last-child{border-radius:3px 3px 0 0}.md-cb b{font-size:10.5px;color:#0E2A47}.md-cb small{font-size:10px;color:#6B7785}.md-t{width:100%;border-collapse:collapse;font-size:12.5px}.md-t th{text-align:left;font-size:11px;text-transform:uppercase;color:#6B7785;padding:7px 8px;border-bottom:1px solid #E1E7EE;position:sticky;top:0;background:#fff}.md-t td{padding:7px 8px;border-bottom:1px solid #EEF1F5}.md-t .n{text-align:right}.md-t tr.tot td{font-weight:800;border-top:2px solid #0E2A47}.md-mapw{position:relative;margin-top:8px}#mdMap{width:100%;display:block}.md-tip{position:absolute;display:none;background:#0E2A47;color:#fff;font-size:12px;padding:8px 10px;border-radius:8px;pointer-events:none;max-width:230px;z-index:5}@media(max-width:1000px){.md-k{grid-template-columns:repeat(2,1fr)}.md-g2{grid-template-columns:1fr}}
 .camx{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.caemp{margin-top:16px}.camh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.caeg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}.caec{border:1px solid #E1E7EE;border-top:4px solid var(--c);border-radius:12px;padding:12px 14px}.caeh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.caek{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.caek small{display:block;font-size:10.5px;color:#6B7785;text-transform:uppercase;letter-spacing:.04em;font-weight:700}.caek b{font-size:18px;color:#0E2A47}.caed{display:block;margin-top:8px;color:#6B7785;font-size:11.5px}.caeb{display:inline-block;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c);font-weight:800;font-size:12px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:10px}
 .legend i{display:inline-block;width:16px;height:12px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
@@ -568,7 +569,7 @@ body.splashing{overflow:hidden}
       <a href="#inicio">Inicio</a>
       <div class="dd"><button type="button">GIS</button><div class="ddm"><a href="#cartografia">Cartografía</a><a href="#mapas">Gestión de mapas</a><a href="#muestreo">Puntos de muestreo</a></div></div>
       <div class="dd"><button type="button">Teledetección</button><div class="ddm"><a href="#alertas">Monitoreo satelital NAX</a><a href="#surcos">Surcos y despoblación</a><a href="#malezas">Detección de malezas <span class="pr">Próximamente</span></a></div></div>
-      <div class="dd"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a></div></div>
+      <div class="dd"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a><a href="#madurante">Programa de madurante</a></div></div>
       <div class="dd"><button type="button">Maquinaria</button><div class="ddm"><a href="#flota">Flota John Deere</a><a href="#cosechadoras">Cosechadoras</a></div></div>
       <div class="dd"><button type="button">Cosecha</button><div class="ddm"><a href="#avance">Avance de cosecha</a><a href="#cosecha">Piezas terminadas</a></div></div>
       <div class="dd"><button type="button">Clima y riego</button><div class="ddm"><a href="#riego">Balance hídrico <span class="beta">BETA</span></a><a href="#lluvias">Mapas de lluvia</a></div></div>
@@ -995,6 +996,16 @@ body.splashing{overflow:hidden}
   </div>
 </section>
 
+<!-- ============ PROGRAMA DE MADURANTE ============ -->
+<section id="s-madurante">
+  <h1>Avance del programa de madurante</h1>
+  <p class="sub">Cuánto del programa de aplicación de madurante ya se aplicó, cuánto falta y qué hizo cada empresa, por división y por fecha.</p>
+  <p class="area">Área de Agricultura de Precisión</p>
+  <div class="card md-f"><div class="md-fl"><label>División<select id="md_div"></select></label><label>Empresa<select id="md_emp"></select></label><label>Estatus<select id="md_est"></select></label></div>
+    <div class="md-fb"><label class="btn ghost" title="Excel de avance de madurante (hoja BD)">Actualizar programa (Excel)<input type="file" id="mdFile" accept=".xlsx,.xls" hidden></label><button class="btn" id="mdXls">Descargar Excel</button></div><div class="note" id="mdUpSt"></div></div>
+  <div id="mdBody"></div>
+</section>
+
 <section id="s-calidad">
   <h1>Informes de calidad de aplicación · Drone</h1>
   <p class="sub">Crea un informe detallado de cada aplicación a partir de los archivos KML que genera el drone, y sigue qué tablones necesitan atención.</p>
@@ -1288,10 +1299,10 @@ async function readGeo(file){
 }
 
 /* ---------------- navegación ---------------- */
-const VIEWS=['inicio','mapas','cartografia','alertas','tasa-variada','calidad','muestreo','surcos','cosecha','riego','avance','malezas','flota'];
+const VIEWS=['madurante','inicio','mapas','cartografia','alertas','tasa-variada','calidad','muestreo','surcos','cosecha','riego','avance','malezas','flota'];
 function route(){let h=(location.hash||'#inicio').slice(1),sub='lluvias';const h0=h;window.FL_COS_IR=h==='cosechadoras';if(h==='cosechadoras')h='flota';if(h==='lluvias')h='mapas';if(h.startsWith('mapas-')){sub=h.slice(6);h='mapas'}const v=VIEWS.includes(h)?h:'inicio';if(v==='inicio')setTimeout(countUp,250);
   $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+v));{const hv=$$('#nav a').some(a=>a.getAttribute('href')==='#'+h0)?h0:v;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+hv))}$$('#nav .dd').forEach(d=>{d.classList.toggle('on',!!d.querySelector('a.on'));d.classList.remove('open')});
-  if(v==='flota')flShow();
+  if(v==='flota')flShow();if(v==='madurante')mdShow();
   if(v==='avance')avShow();
   if(v==='inicio'&&window.hmMapa)setTimeout(()=>{hmInit();hmMapa();hmCount()},30);
   if(v==='mapas')showSub(['lluvias','registro','otros','suelos','variedad','suelo','clase','corte','adm','mimapa','division'].includes(sub)?sub:'lluvias');if(v==='alertas')drawAlerts();if(v==='cartografia')cgDraw();if(v==='cosecha'){const on=$('#s-cosecha .msub button.on');showModSub('cosecha',on?on.dataset.v:'tab')}if(v==='riego'){const on=$('#s-riego .msub button.on');showModSub('riego',on?on.dataset.v:'tab')}if(['tasa-variada','muestreo','calidad','surcos'].includes(v)){const on=$(`#s-${v} .msub button.on`);showModSub(v,on?on.dataset.v:'tab')}}
@@ -2131,8 +2142,8 @@ function showSub(k){if(k==='corte')cgHistLoad();const lg={variedad:1,suelo:1,cla
 $$('#subnav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.s==='lluvias'?'mapas':'mapas-'+b.dataset.s});
 
 /* ================= REGISTRO (base de datos compartida) Y TABLEROS ================= */
-const COLL={tv:'reg_tasa',mu:'reg_muestreo',ca:'reg_calidad',su:'reg_surcos',ap:'reg_aplic'};
-const STORE={tv:[],mu:[],ca:[],su:[],ap:[]},LOADED={tv:false,mu:false,ca:false,su:false,ap:false};let DB=null,DBSTATE='cargando';
+const COLL={tv:'reg_tasa',mu:'reg_muestreo',ca:'reg_calidad',su:'reg_surcos',ap:'reg_aplic',pm:'prog_madurante'};
+const STORE={tv:[],mu:[],ca:[],su:[],ap:[],pm:[]},LOADED={tv:false,mu:false,ca:false,su:false,ap:false,pm:false};let DB=null,DBSTATE='cargando';
 const DEMO_ON={tv:false,mu:false,ca:false,su:false};
 const hoyISO=()=>iso(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));
 function localRegs(k){try{return JSON.parse(localStorage.getItem('geocr-'+k)||'[]')}catch(e){return[]}}
@@ -2154,7 +2165,7 @@ async function quienSoy(){try{if(window.claude&&claude.use){const u=await claude
 (async()=>{await null;try{if(window.claude&&claude.use)DB=await claude.use('db');else DB=await cfDB()}catch(e){DB=null}
   if(!DB){DBSTATE='local';Object.keys(COLL).forEach(k=>{STORE[k]=localRegs(k);LOADED[k]=true});redrawDash();return}
   DBSTATE='ok';Object.entries(COLL).forEach(([k,c])=>{const t=setTimeout(()=>{if(!LOADED[k]){DBSTATE='lento';redrawDash()}},10000);
-    DB.collection(c).orderBy('fecha','desc').limit(1000).onSnapshot(s=>{clearTimeout(t);LOADED[k]=true;STORE[k]=s.docs.map(d=>({id:d.id,...d.data()}));redrawDash(k==='ap'?'ca':k)},err=>{clearTimeout(t);LOADED[k]=true;DBSTATE='error';redrawDash(k)})})})();
+    DB.collection(c).orderBy('fecha','desc').limit(1000).onSnapshot(s=>{clearTimeout(t);LOADED[k]=true;STORE[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(k!=='pm')redrawDash(k==='ap'?'ca':k);if(['pm','ca','ap'].includes(k)&&window.mdDraw)mdDraw()},err=>{clearTimeout(t);LOADED[k]=true;DBSTATE='error';redrawDash(k)})})})();
 async function saveReg(k,obj){obj.creado=new Date().toISOString();
   if(DB){const ref=DB.collection(COLL[k]).doc();await ref.set(obj);return ref.id}
   const L=localRegs(k);obj.id='l'+Date.now();L.unshift(obj);try{localStorage.setItem('geocr-'+k,JSON.stringify(L))}catch(e){throw new Error('No se pudo guardar en este navegador.')}
@@ -4057,11 +4068,93 @@ function avInit(){if(avInit.ok)return;avInit.ok=true;
   setInterval(()=>{if($('#s-avance').classList.contains('on')&&!document.hidden&&!AV.play)avCargar()},15*60e3)}
 function avShow(){avInit();if(AV.rows||AV.maq)avDraw();avCargar()}
 
+/* ================= AVANCE DEL PROGRAMA DE MADURANTE =================
+   Programa de aplicación (Excel "Avances madurante": hoja BD) guardado en la colección prog_madurante (doc "actual").
+   Lo aplicado se reparte por empresa cruzando cada tablón con las evaluaciones de calidad (KML por empresa)
+   y con las aplicaciones registradas sin KML (reg_aplic). Sin datos de cobertura: solo avance en acres. */
+const MD={div:'',emp:'',est:'',col:'est',vkey:null};
+const MD_EC={Aplicado:'#1F9D55',Programado:'#F2B544','Nuevas áreas':'#4FB3BF'},MD_EST=['Aplicado','Programado','Nuevas áreas'];
+const mdTab=t=>String(t==null?'':t).replace(/^0+/,'')||'0';
+function mdDoc(){const d=(STORE.pm||[]).find(x=>x.id==='actual')||(STORE.pm||[])[0];if(!d||!Array.isArray(d.filas))return null;
+  const C=d.cols||['id','div','tablon','pieza','distrito','clase','variedad','acres','estatus','fecha'],ix=k=>C.indexOf(k);
+  const F=d.filas.map(r=>({id:r[ix('id')],div:+r[ix('div')],tab:mdTab(r[ix('tablon')]),pz:+r[ix('pieza')],dis:r[ix('distrito')]||'',clase:r[ix('clase')]||'',vr:r[ix('variedad')]||'',ac:+r[ix('acres')]||0,est:r[ix('estatus')]||'',fecha:r[ix('fecha')]||''}));
+  return{...d,F}}
+/* empresa de cada tablón aplicado: evaluación de calidad (KML) o aplicación registrada sin KML */
+function mdEmpresas(){const m=new Map(),put=(div,tab,e,f)=>{if(!e)return;const k=(+div||'*')+'|'+mdTab(tab),o=m.get(k);if(!o||(f||'')>o.f)m.set(k,{e,f:f||''})};
+  (STORE.ca||[]).forEach(r=>(r.tabs||[]).forEach(t=>put(t.division,t.tablon,r.empresa,r.fecha)));(STORE.ap||[]).forEach(a=>put(a.division,a.tablon,a.empresa,a.fecha));return m}
+const mdEmpDe=(M,r)=>{const o=M.get(r.div+'|'+r.tab)||M.get('*|'+r.tab);return o?o.e:'Sin identificar'};
+const mdCol=e=>e==='Sin identificar'?'#9AA5B1':caEmpCol(e);
+function mdFiltro(F){return F.filter(r=>(!MD.div||r.div===+MD.div)&&(!MD.est||r.est===MD.est)&&(!MD.emp||(r.est==='Aplicado'&&r.emp===MD.emp)))}
+function mdShow(){mdInit();mdDraw()}
+function mdInit(){if(mdInit.ok)return;mdInit.ok=true;
+  $('#mdFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('#mdUpSt');st.textContent='Leyendo…';
+    try{const S=await readTable(f),sh=S.find(s=>/^bd$/i.test(s.name))||S.find(s=>s.rows.some(r=>r.some(v=>/^estatus$/i.test(String(v||'').trim()))));if(!sh)throw new Error('No encontré la hoja con la columna "Estatus" (hoja BD).');
+      const hi=sh.rows.findIndex(r=>r.some(v=>/^tablon$/i.test(String(v||'').trim()))),H=sh.rows[hi].map(v=>String(v||'').trim().toUpperCase()),c=re=>H.findIndex(h=>re.test(h));
+      const ci={id:c(/^ID$/),div:c(/^DIVISION_CODE$/),tab:c(/^TABLON$/),pz:c(/^PIEZA$/),dis:c(/^DISTR_NAME$/),cl:c(/^CLASE_PROGRAMA$/),vr:c(/^VARIEDAD$/),ac:c(/^ACRES$/),est:c(/^ESTATUS$/),fe:c(/^FECHA/)};
+      if([ci.div,ci.tab,ci.ac,ci.est].some(x=>x<0))throw new Error('Faltan columnas: DIVISION_CODE, TABLON, ACRES o Estatus.');
+      const fd=v=>v instanceof Date?iso(v):typeof v==='number'?iso(new Date(Date.UTC(1899,11,30)+v*864e5)):v?String(v).slice(0,10):null;
+      const filas=sh.rows.slice(hi+1).filter(r=>r[ci.div]!=null&&r[ci.tab]!=null).map(r=>[String(r[ci.id]??''),+r[ci.div],String(r[ci.tab]),+r[ci.pz]||0,ci.dis>=0?r[ci.dis]:'',ci.cl>=0?r[ci.cl]:'',ci.vr>=0?r[ci.vr]:'',+r[ci.ac]||0,String(r[ci.est]||'').trim(),ci.fe>=0?fd(r[ci.fe]):null]);
+      if(!filas.length)throw new Error('La hoja no tiene filas.');
+      await DB.collection('prog_madurante').doc('actual').set({fuente:f.name,corte:iso(new Date()),subido:new Date().toISOString(),cols:['id','div','tablon','pieza','distrito','clase','variedad','acres','estatus','fecha'],filas});
+      st.textContent=`Programa actualizado: ${fmt(filas.length)} filas de ${f.name}.`}catch(err){st.textContent='No se pudo leer: '+(err.message||err)}};
+  $('#mdXls').onclick=()=>{const D=mdDoc();if(!D)return;const M=mdEmpresas(),F=mdFiltro(D.F.map(r=>({...r,emp:r.est==='Aplicado'?mdEmpDe(M,r):''})));
+    const head=['División','Distrito','Tablón','Pieza','Clase','Variedad','Acres','Estatus','Fecha (ejecutada/programada)','Empresa'],rows=F.map(r=>[DIVN[r.div]||r.div,r.dis,r.tab,r.pz,r.clase,r.vr,r.ac,r.est,r.fecha,r.emp]);
+    const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map(h=>({wch:Math.max(10,h.length+2)}));XLSX.utils.book_append_sheet(wb,ws,'Programa');XLSX.writeFile(wb,`avance_programa_madurante_${iso(new Date())}.xlsx`)};
+  ['div','emp','est'].forEach(k=>$('#md_'+k).onchange=e=>{MD[k]=e.target.value;mdDraw()})}
+function mdDraw(){if(!$('#s-madurante')||!$('#s-madurante').classList.contains('on'))return;mdInit();const D=mdDoc(),el=$('#mdBody');
+  if(!D){el.innerHTML=`<div class="card"><p class="note">${LOADED.pm?'Todavía no hay un programa cargado. Sube el Excel de avance de madurante (hoja BD).':'Cargando el programa…'}</p></div>`;return}
+  const M=mdEmpresas(),ALL=D.F.map(r=>({...r,emp:r.est==='Aplicado'?mdEmpDe(M,r):''}));
+  // filtros
+  const divs=[...new Set(ALL.map(r=>r.div))].sort((a,b)=>NX_DIVORD.indexOf(DIVN[a])-NX_DIVORD.indexOf(DIVN[b])),emps=CA_EMPS.concat(ALL.some(r=>r.emp==='Sin identificar')?['Sin identificar']:[]);
+  const opt=(id,lab,L,f)=>{const s=$('#'+id),v=MD[id.slice(3)];s.innerHTML=`<option value="">${lab}</option>`+L.map(x=>`<option value="${x}"${String(x)===String(v)?' selected':''}>${f?f(x):x}</option>`).join('')};
+  opt('md_div','Todas',divs,d=>DIVN[d]||d);opt('md_emp','Todas',emps);opt('md_est','Todos',MD_EST);
+  const F=mdFiltro(ALL),Fd=ALL.filter(r=>!MD.div||r.div===+MD.div),sum=(L,f)=>L.reduce((s,r)=>s+(f(r)?r.ac:0),0);
+  const ap=sum(Fd,r=>r.est==='Aplicado'),pr=sum(Fd,r=>r.est==='Programado'),nu=sum(Fd,r=>r.est==='Nuevas áreas'),prog=ap+pr,pct=prog?ap/prog*100:0;
+  const hoy=iso(new Date()),fut=[...new Set(Fd.filter(r=>r.est!=='Aplicado'&&r.fecha&&r.fecha>=hoy).map(r=>r.fecha))].sort(),prox=fut[0],proxAc=prox?sum(Fd,r=>r.est!=='Aplicado'&&r.fecha===prox):0;
+  const fin=fut.length?fut[fut.length-1]:null,dF=d=>d?coDF(d):'–';
+  const E=emps.map(e=>{const L=Fd.filter(r=>r.emp===e);return{e,ac:sum(L,()=>1),n:new Set(L.map(r=>r.div+'|'+r.tab)).size,dv:[...new Set(L.map(r=>DIVN[r.div]))].filter(Boolean),ult:L.reduce((m,r)=>r.fecha>m?r.fecha:m,''),pri:L.reduce((m,r)=>!m||r.fecha<m?r.fecha:m,'')}}).filter(x=>x.ac>0);
+  const kp=(t,v,s,c)=>`<div class="kpi"><small>${t}</small><div${c?` style="color:${c}"`:''}>${v}</div><em>${s}</em></div>`;
+  const barra=`<div class="md-bar">${E.map(x=>`<span style="width:${prog?x.ac/prog*100:0}%;background:${mdCol(x.e)}" title="${x.e}: ${fmt(x.ac)} ac"></span>`).join('')}<span style="width:${prog?pr/prog*100:0}%;background:#E9EDF2" title="Pendiente: ${fmt(pr)} ac"></span></div>
+    <div class="md-leg">${E.map(x=>`<span><i style="background:${mdCol(x.e)}"></i>${x.e} <b>${fmt(x.ac)} ac</b> · ${fmt(prog?x.ac/prog*100:0,1)} %</span>`).join('')}<span><i style="background:#E9EDF2;border:1px solid #CBD3DC"></i>Pendiente <b>${fmt(pr)} ac</b> · ${fmt(prog?pr/prog*100:0,1)} %</span></div>`;
+  // por división
+  const DV=divs.filter(d=>!MD.div||d===+MD.div).map(d=>{const L=ALL.filter(r=>r.div===d),a=sum(L,r=>r.est==='Aplicado'),p=sum(L,r=>r.est==='Programado');return{d,a,p,t:a+p,n:sum(L,r=>r.est==='Nuevas áreas'),pe:emps.map(e=>sum(L,r=>r.emp===e))}});
+  const divT=`<table class="md-t"><tr><th>División</th><th class="n">Programa</th><th class="n">Aplicado</th><th class="n">Pendiente</th><th style="width:34%">Avance</th><th class="n">%</th><th class="n">Áreas nuevas</th></tr>${DV.map(x=>`<tr><td><b>${DIVN[x.d]||x.d}</b></td><td class="n">${fmt(x.t)}</td><td class="n">${fmt(x.a)}</td><td class="n">${fmt(x.p)}</td><td><div class="md-bar sm">${x.pe.map((v,i)=>v?`<span style="width:${x.t?v/x.t*100:0}%;background:${mdCol(emps[i])}" title="${emps[i]}: ${fmt(v)} ac"></span>`:'').join('')}</div></td><td class="n"><b style="color:${x.t&&x.a/x.t>=.8?'#1F9D55':x.t&&x.a/x.t>=.5?'#C98A00':'#D64545'}">${fmt(x.t?x.a/x.t*100:0,0)} %</b></td><td class="n">${x.n?fmt(x.n):'–'}</td></tr>`).join('')}
+    ${DV.length>1?`<tr class="tot"><td>Total</td><td class="n">${fmt(prog)}</td><td class="n">${fmt(ap)}</td><td class="n">${fmt(pr)}</td><td></td><td class="n">${fmt(pct,0)} %</td><td class="n">${fmt(nu)}</td></tr>`:''}</table>`;
+  // calendario: aplicado (por empresa) y programado, por fecha
+  const FC=[...new Set(Fd.filter(r=>r.fecha).map(r=>r.fecha))].sort(),vals=FC.map(f=>({f,E:emps.map(e=>sum(Fd,r=>r.fecha===f&&r.emp===e)),p:sum(Fd,r=>r.fecha===f&&r.est==='Programado'),n:sum(Fd,r=>r.fecha===f&&r.est==='Nuevas áreas')})),mx=Math.max(1,...vals.map(v=>v.E.reduce((a,b)=>a+b,0)+v.p+v.n));
+  const cal=`<div class="md-cal">${vals.map(v=>`<div class="md-cb${v.f>hoy?' fut':''}" title="${dF(v.f)}: ${fmt(v.E.reduce((a,b)=>a+b,0)+v.p+v.n)} ac"><div class="md-cs">${v.n?`<span style="height:${v.n/mx*100}%;background:${MD_EC['Nuevas áreas']}"></span>`:''}${v.p?`<span style="height:${v.p/mx*100}%;background:${MD_EC.Programado}"></span>`:''}${v.E.map((x,i)=>x?`<span style="height:${x/mx*100}%;background:${mdCol(emps[i])}"></span>`:'').join('')}</div><b>${fmt(v.E.reduce((a,b)=>a+b,0)+v.p+v.n)}</b><small>${v.f.slice(8)}/${v.f.slice(5,7)}</small></div>`).join('')}</div>
+    <p class="note">Barras de color: acres aplicados por empresa · amarillo: programado · turquesa: áreas nuevas. Las fechas futuras tienen fondo gris.</p>`;
+  const ord={Programado:0,'Nuevas áreas':1,Aplicado:2},tbl=F.slice().sort((a,b)=>(ord[a.est]-ord[b.est])||(a.est==='Aplicado'?b.fecha.localeCompare(a.fecha):a.fecha.localeCompare(b.fecha))||a.div-b.div||+a.tab-+b.tab||a.pz-b.pz);
+  el.innerHTML=`<div class="kpis md-k">${kp('Programa total',fmt(prog)+' ac',`${fmt(new Set(Fd.filter(r=>r.est!=='Nuevas áreas').map(r=>r.div+'|'+r.tab)).size)} tablones`)}${kp('Aplicado',fmt(ap)+' ac',`${fmt(pct,1)} % del programa`,'#1F9D55')}${kp('Pendiente',fmt(pr)+' ac',fin?`programado hasta el ${dF(fin)}`:'sin fechas programadas','#C98A00')}${kp('Áreas nuevas',fmt(nu)+' ac','por incorporar al programa','#2E8C96')}${kp('Próxima aplicación',prox?dF(prox):'–',prox?`${fmt(proxAc)} ac programados`:'sin fechas próximas')}</div>
+  <div class="card"><div class="md-h"><h2>Avance del programa</h2><span class="note">Corte: ${dF(D.corte)} · ${xesc(D.fuente||'')}</span></div><div class="md-big"><b>${fmt(pct,1)} %</b><span>${fmt(ap)} de ${fmt(prog)} acres aplicados</span></div>${barra}</div>
+  <div class="md-g2"><div class="card"><h2>Aplicado por empresa</h2><div class="md-eg">${E.map(x=>`<div class="md-ec" style="--c:${mdCol(x.e)}"><span class="caeb" style="--c:${mdCol(x.e)}">${x.e}</span><b>${fmt(x.ac)} ac</b><small>${fmt(ap?x.ac/ap*100:0,1)} % de lo aplicado · ${fmt(x.n)} ${x.n===1?'tablón':'tablones'}</small><small>${x.dv.join(' · ')}</small><small>${x.pri?`del ${dF(x.pri)} al ${dF(x.ult)}`:''}</small></div>`).join('')||'<p class="note">Sin acres aplicados.</p>'}</div>
+    ${E.some(x=>x.e==='Sin identificar')?'<p class="note">“Sin identificar”: tablones aplicados según el programa que no aparecen en ninguna evaluación de calidad ni en las aplicaciones registradas por empresa.</p>':''}</div>
+    <div class="card"><h2>Calendario de aplicación</h2>${cal}</div></div>
+  <div class="card"><h2>Avance por división</h2><div class="scroll">${divT}</div></div>
+  <div class="card"><div class="md-h"><h2>Mapa del programa</h2><span class="note">Clic en una pieza para ver su detalle</span></div><div class="md-mapw"><canvas id="mdMap"></canvas><div class="md-tip" id="mdTip"></div></div>
+    <div class="legend">${E.map(x=>`<span><i style="background:${mdCol(x.e)}"></i>Aplicado · ${x.e}</span>`).join('')}<span><i style="background:${MD_EC.Programado}"></i>Programado</span><span><i style="background:${MD_EC['Nuevas áreas']}"></i>Áreas nuevas</span></div></div>
+  <div class="card"><div class="md-h"><h2>Detalle del programa <span class="caeb" style="--c:#0070C9">${fmt(F.length)} piezas · ${fmt(sum(F,()=>1))} ac</span></h2></div><div class="scroll" style="max-height:460px"><table class="md-t"><tr><th>División</th><th>Tablón</th><th class="n">Pieza</th><th>Clase</th><th>Variedad</th><th class="n">Acres</th><th>Estatus</th><th>Fecha</th><th>Empresa</th></tr>
+    ${tbl.map(r=>`<tr><td>${DIVN[r.div]||r.div}</td><td><b>${r.tab}</b></td><td class="n">${r.pz}</td><td>${xesc(r.clase)}</td><td>${xesc(r.vr)}</td><td class="n">${fmt(r.ac)}</td><td><span class="caeb" style="--c:${MD_EC[r.est]||'#6B7785'}">${r.est}</span></td><td>${dF(r.fecha)}</td><td>${r.emp?`<span class="caeb" style="--c:${mdCol(r.emp)}">${r.emp}</span>`:''}</td></tr>`).join('')}</table></div></div>`;
+  mdMapa(ALL)}
+function mdMapa(ALL){const cv=$('#mdMap');if(!cv)return;const K=new Map();ALL.forEach(r=>{const c=r.est==='Aplicado'?mdCol(r.emp):MD_EC[r.est];if(c)K.set(r.div+'|'+r.tab+'|'+r.pz,{c,r})});
+  const vis=r=>(!MD.div||r.div===+MD.div)&&(!MD.est||r.est===MD.est)&&(!MD.emp||r.emp===MD.emp);
+  const im=imap(cv,{maxH:560});MD.im=im;
+  im.draw=v=>{const ctx=v.ctx,ring=r=>{r.forEach((q,i)=>{const[x,y]=v.px(q[0],q[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()},poly=P=>{ctx.beginPath();P.forEach(p=>p.forEach(ring))},zr=im.home?v.scale/im.home.sc:1;
+    if(!v.sat){ctx.fillStyle='#F4F6F9';ctx.fillRect(0,0,v.W,v.H);poly(EMBED_LAYERS.mask);ctx.fillStyle='#E6EAF0';ctx.fill('evenodd')}
+    const g=new Map();EMBED_PIECES.forEach((p,i)=>{if(!v.vis(i))return;const o=K.get(p[0]+'|'+mdTab(p[1])+'|'+(+p[2]));if(!o||!vis(o.r))return;if(!g.has(o.c))g.set(o.c,[]);g.get(o.c).push(p[3])});
+    g.forEach((rs,c)=>{ctx.beginPath();rs.forEach(ring);ctx.globalAlpha=v.sat?.88:1;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=v.sat?'rgba(255,255,255,.7)':'rgba(14,42,71,.35)';ctx.lineWidth=.6;ctx.stroke()});
+    EMBED_LAYERS.divs.forEach(d=>{poly(d.polys);ctx.strokeStyle=v.sat?'rgba(255,255,255,.75)':'#0E2A47';ctx.lineWidth=1.2;ctx.stroke()});
+    if(zr<=6){ctx.font='800 11px Inter,Arial';ctx.textAlign='center';EMBED_LAYERS.divs.forEach(d=>{const[x,y]=v.px(d.lab[0],d.lab[1]);ctx.lineWidth=3;ctx.strokeStyle=v.sat?'rgba(15,35,56,.85)':'rgba(255,255,255,.9)';ctx.strokeText(d.name,x,y);ctx.fillStyle=v.sat?'#fff':'#0E2A47';ctx.fillText(d.name,x,y)})}};
+  if(!cv._mdClick){cv._mdClick=1;cv.addEventListener('click',e=>{if(!im.v||!im.v.geo)return;const r=cv.getBoundingClientRect(),[lo,la]=im.v.geo(e.clientX-r.left,e.clientY-r.top),i=pieceAt(lo,la),t=$('#mdTip');if(i<0){t.style.display='none';return}
+    const p=EMBED_PIECES[i],o=K.get(p[0]+'|'+mdTab(p[1])+'|'+(+p[2]));t.innerHTML=`<b>${DIVN[p[0]]||''} · Tablón ${p[1]} · Pieza ${p[2]}</b><br>${o?`${o.r.est} · ${fmt(o.r.ac)} ac · ${coDF(o.r.fecha)}${o.r.emp?' · '+o.r.emp:''}<br>${xesc(o.r.clase)} · ${xesc(o.r.vr)}`:'Fuera del programa de madurante'}`;t.style.left=Math.min(e.clientX-r.left+12,r.width-230)+'px';t.style.top=(e.clientY-r.top+12)+'px';t.style.display='block'})}
+  const key=MD.div||'all';if(MD.vkey!==key){const sel=MD.div?EMBED_PIECES.filter(p=>p[0]===+MD.div):[],bb=bboxPts(sel.length?sel.flatMap(p=>p[3]):EMBED_LAYERS.mask.flatMap(p=>p[0]));if(im.fit(bb,im.H||undefined))MD.vkey=key}
+  im.render()}
+
 /* ================= INICIO (portada) ================= */
 const HM_GR=[
   ['GIS','Cartografía, mapas y muestreo',[['cartografia','Cartografía','Busca cualquier tablón o pieza y ve su ficha completa.'],['mapas','Gestión de mapas','Lluvias, mapas temáticos y análisis de suelo listos para imprimir.'],['muestreo','Puntos de muestreo','Muestreo aleatorio representativo por ambiente.']]],
   ['Teledetección','Satélite y dron',[['alertas','Monitoreo satelital NAX','Qué piezas necesitan atención, cada día.'],['surcos','Surcos y despoblación','Conteo de plantas y fallas a partir del vuelo de dron.'],['malezas','Detección de malezas','Focos de maleza para aplicación localizada.',1]]],
-  ['Aplicaciones','Dron',[['tasa-variada','Mapas de prescripción','Tasa variada para el dron desde las zonas NAX.'],['calidad','Calidad de aplicación','Cobertura, uniformidad y dosis de cada vuelo, por empresa.']]],
+  ['Aplicaciones','Dron',[['tasa-variada','Mapas de prescripción','Tasa variada para el dron desde las zonas NAX.'],['calidad','Calidad de aplicación','Cobertura, uniformidad y dosis de cada vuelo, por empresa.'],['madurante','Programa de madurante','Avance del programa: aplicado, pendiente y por empresa.']]],
   ['Maquinaria','Telemetría de flota',[['flota','Flota John Deere','Horas, ralentí y combustible de cada máquina.'],['cosechadoras','Cosechadoras','Harvest Monitor: acres, rendimiento y basura por máquina.',0,'',1]]],
   ['Cosecha','Zafra',[['avance','Avance de cosecha','El mapa se ilumina a medida que se cosecha.'],['cosecha','Piezas terminadas','Informe de cada quincena: TCA, rendimiento y más.']]],
   ['Clima y riego','Agua y lluvia',[['riego','Balance hídrico','Lámina a aplicar por pieza con datos de clima.',0,'BETA'],['lluvias','Mapas de lluvia','Lluvia por pieza de los pluviómetros, lista en PDF.',0,'',1]]]];
@@ -4070,7 +4163,7 @@ function hmInit(){const el=$('#hm');if(!el||el._ok)return;el._ok=1;
   // mismos acres y piezas que Cartografía (área de la cartografía oficial; sin los polígonos sin división ni tablón)
   let ac,np;try{ac=CG.reduce((s,u)=>s+(u.ac||0),0);np=CG.length}catch(e){const L=[...SU_PZ.values()].filter(o=>+o.p[0]>0);ac=L.reduce((s,o)=>s+o.ac,0);np=L.length}
   $('#hmStats').innerHTML=[[fmt(ac,0),'acres en la plataforma'],[fmt(np),'piezas georreferenciadas'],[String(HM_GR.reduce((t,g)=>t+g[2].filter(x=>!x[3]&&!x[5]).length,0)),'herramientas'],['—','máquinas conectadas','hmMaq']].map(([v,t,id])=>`<div class="hm-st"><b${id?` id="${id}"`:''} data-n="${v}">${v}</b><span>${t}</span></div>`).join('');
-  $('#hmGrid').innerHTML=HM_GR.map(([g,sub,L])=>`<div class="hm-g"><div class="hm-gh"><b>${g}</b><span>${sub}</span></div>${L.map(([id,t,d,prox,tag])=>`<a class="hm-m${prox?' prox':''}" href="#${id}"><i><svg viewBox="0 0 24 24">${HM_IC(id==='flota'||id==='avance'||id==='cosechadoras'?'cosecha':id==='malezas'?'surcos':id==='lluvias'?'mapas':id)}</svg></i><span><b>${t}${tag?` <em class="beta">${tag}</em>`:''}${prox?' <em class="pr">Próximamente</em>':''}</b><small>${d}</small></span><u>→</u></a>`).join('')}</div>`).join('');
+  $('#hmGrid').innerHTML=HM_GR.map(([g,sub,L])=>`<div class="hm-g"><div class="hm-gh"><b>${g}</b><span>${sub}</span></div>${L.map(([id,t,d,prox,tag])=>`<a class="hm-m${prox?' prox':''}" href="#${id}"><i><svg viewBox="0 0 24 24">${HM_IC(id==='flota'||id==='avance'||id==='cosechadoras'?'cosecha':id==='malezas'?'surcos':id==='lluvias'?'mapas':id==='madurante'?'calidad':id)}</svg></i><span><b>${t}${tag?` <em class="beta">${tag}</em>`:''}${prox?' <em class="pr">Próximamente</em>':''}</b><small>${d}</small></span><u>→</u></a>`).join('')}</div>`).join('');
   const q=$('#hmQ');const ir=()=>{const v=q.value.trim();location.hash='#cartografia';if(!v)return;setTimeout(()=>{const c=$('#cgQ');if(!c)return;c.value=v;['input','change'].forEach(t=>c.dispatchEvent(new Event(t,{bubbles:true})));c.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))},350)};
   q.onkeydown=e=>{if(e.key==='Enter')ir()};$('#hmGo').onclick=ir;
   hmMapa();hmVivo();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#s-inicio').classList.contains('on'))hmMapa()},200)});
