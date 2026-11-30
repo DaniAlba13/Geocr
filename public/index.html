@@ -572,7 +572,7 @@ body.splashing{overflow:hidden}
       <div class="dd"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a><a href="#madurante">Programa de madurante</a></div></div>
       <div class="dd"><button type="button">Maquinaria</button><div class="ddm"><a href="#flota">Flota John Deere</a><a href="#cosechadoras">Cosechadoras</a></div></div>
       <div class="dd"><button type="button">Cosecha</button><div class="ddm"><a href="#avance">Avance de cosecha</a><a href="#cosecha">Piezas terminadas</a></div></div>
-      <div class="dd"><button type="button">Clima y riego</button><div class="ddm"><a href="#riego">Balance hídrico <span class="beta">BETA</span></a><a href="#lluvias">Mapas de lluvia</a></div></div>
+      <a href="#riego">Riego inteligente <span class="beta">BETA</span></a>
     </nav>
   </div>
   <div class="stripe"></div>
@@ -4157,7 +4157,7 @@ const HM_GR=[
   ['Aplicaciones','Dron',[['tasa-variada','Mapas de prescripción','Tasa variada para el dron desde las zonas NAX.'],['calidad','Calidad de aplicación','Cobertura, uniformidad y dosis de cada vuelo, por empresa.'],['madurante','Programa de madurante','Avance del programa: aplicado, pendiente y por empresa.']]],
   ['Maquinaria','Telemetría de flota',[['flota','Flota John Deere','Horas, ralentí y combustible de cada máquina.'],['cosechadoras','Cosechadoras','Harvest Monitor: acres, rendimiento y basura por máquina.',0,'',1]]],
   ['Cosecha','Zafra',[['avance','Avance de cosecha','El mapa se ilumina a medida que se cosecha.'],['cosecha','Piezas terminadas','Informe de cada quincena: TCA, rendimiento y más.']]],
-  ['Clima y riego','Agua y lluvia',[['riego','Balance hídrico','Lámina a aplicar por pieza con datos de clima.',0,'BETA'],['lluvias','Mapas de lluvia','Lluvia por pieza de los pluviómetros, lista en PDF.',0,'',1]]]];
+  ['Riego inteligente','Balance hídrico con clima y satélite',[['riego','Balance hídrico','Lámina a aplicar por pieza con lluvia, evapotranspiración y pronóstico.',0,'BETA']]]];
 const HM_IC=id=>{const a=HOME_APPS.find(x=>x.id===id);return a?a.ic:'<circle cx="12" cy="12" r="8" fill="#E3EEF8" stroke="#0E2A47" stroke-width="1.4"/><path d="M8 12h8M12 8v8" stroke="#0070C9" stroke-width="1.6"/>'};
 function hmInit(){const el=$('#hm');if(!el||el._ok)return;el._ok=1;
   // mismos acres y piezas que Cartografía (área de la cartografía oficial; sin los polígonos sin división ni tablón)
