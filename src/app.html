@@ -495,7 +495,7 @@ body.splashing{overflow:hidden}
 .hm-lv{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(14,42,71,.12);border:1px solid #E6ECF2;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s;border-top:3px solid var(--c)}.hm-lv:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(14,42,71,.16)}
 .hm-lv span{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#6B7785;text-transform:uppercase;letter-spacing:.06em}.hm-lv span i{width:7px;height:7px;border-radius:50%;background:var(--c)}.hm-lv b{display:block;font-size:28px;font-weight:800;color:#0E2A47;margin:6px 0 2px;letter-spacing:-.02em}.hm-lv small{font-size:12.5px;color:#6B7785}
 .hm-sec{margin:40px 0 14px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.hm-sec h2{font-size:24px;margin:0;color:#0E2A47;letter-spacing:-.02em}.hm-sec span{font-size:13.5px;color:#6B7785}
-.hm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start}
+.hm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .hm-g{background:#fff;border:1px solid #E6ECF2;border-radius:16px;padding:16px 12px 10px}.hm-gh{padding:0 6px 10px;border-bottom:1px solid #EEF1F5;margin-bottom:6px}.hm-gh b{display:block;font-size:15px;color:#0E2A47}.hm-gh span{font-size:12px;color:#8794A3}
 .hm-m{display:grid;grid-template-columns:38px minmax(0,1fr) 14px;gap:10px;align-items:center;padding:10px 6px;border-radius:10px;text-decoration:none;color:inherit;transition:background .15s}.hm-m:hover{background:#F1F6FB}.hm-m:hover u{transform:translateX(3px);color:#0070C9}
 .hm-m i{width:38px;height:38px;border-radius:10px;background:#F1F5F9;display:flex;align-items:center;justify-content:center}.hm-m i svg{width:22px;height:22px}.hm-m b{display:block;font-size:13.5px;color:#0E2A47;line-height:1.3}.hm-m small{display:block;font-size:12px;color:#6B7785;line-height:1.4;margin-top:2px}
@@ -567,10 +567,11 @@ body.splashing{overflow:hidden}
     <nav id="nav">
       <a href="#inicio">Inicio</a>
       <div class="dd"><button type="button">GIS</button><div class="ddm"><a href="#cartografia">Cartografía</a><a href="#mapas">Gestión de mapas</a><a href="#muestreo">Puntos de muestreo</a></div></div>
-      <div class="dd"><button type="button">Teledetección</button><div class="ddm"><a href="#surcos">Surcos y despoblación</a><a href="#malezas">Detección de malezas <span class="pr">Próximamente</span></a></div></div>
-      <div class="dd"><button type="button">Monitoreo</button><div class="ddm"><a href="#alertas">Monitoreo satelital NAX</a><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a></div></div>
-      <div class="dd"><button type="button">Cosecha</button><div class="ddm"><a href="#avance">Avance de cosecha</a><a href="#cosecha">Piezas terminadas</a><a href="#flota">Flota John Deere</a></div></div>
-      <a href="#riego">Riego <span class="beta">BETA</span></a>
+      <div class="dd"><button type="button">Teledetección</button><div class="ddm"><a href="#alertas">Monitoreo satelital NAX</a><a href="#surcos">Surcos y despoblación</a><a href="#malezas">Detección de malezas <span class="pr">Próximamente</span></a></div></div>
+      <div class="dd"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a></div></div>
+      <div class="dd"><button type="button">Maquinaria</button><div class="ddm"><a href="#flota">Flota John Deere</a><a href="#cosechadoras">Cosechadoras</a></div></div>
+      <div class="dd"><button type="button">Cosecha</button><div class="ddm"><a href="#avance">Avance de cosecha</a><a href="#cosecha">Piezas terminadas</a></div></div>
+      <div class="dd"><button type="button">Clima y riego</button><div class="ddm"><a href="#riego">Balance hídrico <span class="beta">BETA</span></a><a href="#lluvias">Mapas de lluvia</a></div></div>
     </nav>
   </div>
   <div class="stripe"></div>
@@ -1085,7 +1086,7 @@ body.splashing{overflow:hidden}
 <section id="s-flota">
   <div class="fl-wrap">
     <div class="fl-head">
-      <div><div class="fl-eyebrow">Cosecha · Telemetría John Deere</div><h1>Flota John Deere</h1><div class="fl-st" id="flSt"></div></div>
+      <div><div class="fl-eyebrow">Maquinaria · Telemetría John Deere</div><h1>Flota John Deere</h1><div class="fl-st" id="flSt"></div></div>
       <div class="fl-acc"><span class="fl-inf"><button type="button" class="fl-btn fl-btn-p" id="flInfB" aria-haspopup="true">⬇ Informe</button><span class="fl-infm" id="flInfM" hidden><button type="button" id="flInfPdf">Informe de alertas (PDF)</button><button type="button" id="flInfCsv">Datos por máquina (Excel)</button><small>Usa el período y los filtros que tengas puestos.</small></span></span><button type="button" class="fl-btn" id="flSync" title="Traer ahora los datos de John Deere">⟳ Sincronizar</button></div>
       <div class="fl-ctl">
         <div class="fl-seg" id="flPer"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="30">30 días</button><button data-d="90">90 días</button><button data-d="180">6 meses</button></div>
@@ -1288,8 +1289,8 @@ async function readGeo(file){
 
 /* ---------------- navegación ---------------- */
 const VIEWS=['inicio','mapas','cartografia','alertas','tasa-variada','calidad','muestreo','surcos','cosecha','riego','avance','malezas','flota'];
-function route(){let h=(location.hash||'#inicio').slice(1),sub='lluvias';if(h==='lluvias')h='mapas';if(h.startsWith('mapas-')){sub=h.slice(6);h='mapas'}const v=VIEWS.includes(h)?h:'inicio';if(v==='inicio')setTimeout(countUp,250);
-  $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));$$('#nav .dd').forEach(d=>{d.classList.toggle('on',!!d.querySelector('a.on'));d.classList.remove('open')});
+function route(){let h=(location.hash||'#inicio').slice(1),sub='lluvias';const h0=h;window.FL_COS_IR=h==='cosechadoras';if(h==='cosechadoras')h='flota';if(h==='lluvias')h='mapas';if(h.startsWith('mapas-')){sub=h.slice(6);h='mapas'}const v=VIEWS.includes(h)?h:'inicio';if(v==='inicio')setTimeout(countUp,250);
+  $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+v));{const hv=$$('#nav a').some(a=>a.getAttribute('href')==='#'+h0)?h0:v;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+hv))}$$('#nav .dd').forEach(d=>{d.classList.toggle('on',!!d.querySelector('a.on'));d.classList.remove('open')});
   if(v==='flota')flShow();
   if(v==='avance')avShow();
   if(v==='inicio'&&window.hmMapa)setTimeout(()=>{hmInit();hmMapa();hmCount()},30);

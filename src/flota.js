@@ -186,7 +186,7 @@ function flInit(){if(flInit.ok)return;flInit.ok=true;
     try{const r=await fetch('/api/flota/sync',{method:'POST'});const j=await r.json();if(!j.ok)throw new Error(j.error||'falló la sincronización');await flCargar(true)}catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{b.disabled=false;b.classList.remove('spin')}};
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#s-flota').classList.contains('on'))flDraw()},150)});
   setInterval(()=>{if($('#s-flota').classList.contains('on')&&!document.hidden)flCargar()},10*60e3)}
-function flShow(){flInit();if(FL.d)flDraw();flCargar()}
+function flShow(){flInit();const c=!!window.FL_COS_IR;if(c!==!!FL.cos||c){FL.cos=c;FL.sel=null;const b=$('#flCosB');if(b){b.classList.toggle('on',c);b.setAttribute('aria-pressed',c)}}if(FL.d)flDraw();flCargar();if(c)setTimeout(()=>{const e=$('#flCos');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)}
 
 /* ================= informes descargables y apartado de cosechadoras ================= */
 /* alertas de diagnóstico John Deere (DTC) */
