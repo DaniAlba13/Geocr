@@ -4065,7 +4065,8 @@ const HM_GR=[
   ['Riego','Agua y clima',[['riego','Balance hídrico','Lámina a aplicar por pieza con datos de clima.',0,'BETA']]]];
 const HM_IC=id=>{const a=HOME_APPS.find(x=>x.id===id);return a?a.ic:'<circle cx="12" cy="12" r="8" fill="#E3EEF8" stroke="#0E2A47" stroke-width="1.4"/><path d="M8 12h8M12 8v8" stroke="#0070C9" stroke-width="1.6"/>'};
 function hmInit(){const el=$('#hm');if(!el||el._ok)return;el._ok=1;
-  const ac=[...SU_PZ.values()].reduce((s,o)=>s+o.ac,0),np=SU_PZ.size;
+  // mismos acres y piezas que Cartografía (área de la cartografía oficial; sin los polígonos sin división ni tablón)
+  let ac,np;try{ac=CG.reduce((s,u)=>s+(u.ac||0),0);np=CG.length}catch(e){const L=[...SU_PZ.values()].filter(o=>+o.p[0]>0);ac=L.reduce((s,o)=>s+o.ac,0);np=L.length}
   $('#hmStats').innerHTML=[[fmt(ac,0),'acres en la plataforma'],[fmt(np),'piezas georreferenciadas'],[String(HM_GR.reduce((t,g)=>t+g[2].filter(x=>!x[3]).length,0)),'herramientas'],['—','máquinas conectadas','hmMaq']].map(([v,t,id])=>`<div class="hm-st"><b${id?` id="${id}"`:''} data-n="${v}">${v}</b><span>${t}</span></div>`).join('');
   $('#hmGrid').innerHTML=HM_GR.map(([g,sub,L])=>`<div class="hm-g"><div class="hm-gh"><b>${g}</b><span>${sub}</span></div>${L.map(([id,t,d,prox,tag])=>`<a class="hm-m${prox?' prox':''}" href="#${id}"><i><svg viewBox="0 0 24 24">${HM_IC(id==='flota'||id==='avance'?'cosecha':id==='malezas'?'surcos':id)}</svg></i><span><b>${t}${tag?` <em class="beta">${tag}</em>`:''}${prox?' <em class="pr">Próximamente</em>':''}</b><small>${d}</small></span><u>→</u></a>`).join('')}</div>`).join('');
   const q=$('#hmQ');const ir=()=>{const v=q.value.trim();location.hash='#cartografia';if(!v)return;setTimeout(()=>{const c=$('#cgQ');if(!c)return;c.value=v;['input','change'].forEach(t=>c.dispatchEvent(new Event(t,{bubbles:true})));c.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))},350)};
