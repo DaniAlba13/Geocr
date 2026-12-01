@@ -570,7 +570,8 @@ def download_datos_campana_anterior():
     # "anomalies", que no se usa en ninguna comparacion historico vs. actual) -
     # asi se puede comparar Humedad/NDVI/Biomasa/TCA, no solo TCH como antes.
     productos_anterior = ["ndvi", "sugarcane_humidity", "sugarcane_humidity_noclouds",
-                           "yield_sugarcane", "lai_20m", "lai_level_2_20m"]
+                           "yield_sugarcane", "lai_20m", "lai_level_2_20m",
+                           "ripening_level_2", "ripening"]   # índice de maduración (si la campaña lo publica)
 
     ids_campana_anterior = ids_campana_por_nombre.get(campana_anterior, [])
     if not ids_campana_anterior:

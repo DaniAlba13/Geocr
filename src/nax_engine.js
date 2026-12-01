@@ -4,7 +4,9 @@ const NX_HUM='moisture_percentage_optical_and_sar';
 const NX_RANGOS={
   [NX_HUM]:{n:'Humedad',k:'hum',d:'Este modelo estima el contenido de humedad del suelo a partir de sensores ópticos y de radar, permitiendo identificar de forma temprana los campos con déficit hídrico que podrían requerir riego o atención agronómica.',t:[[72,'Bien','#2E7D32'],[70,'Revisar','#EF6C00'],[-Infinity,'Alerta por deficit de humedad','#C62828']]},
   ndvi_optical:{n:'NDVI (vigor vegetal)',k:'ndvi',d:'El NDVI mide el vigor vegetativo del cultivo a partir de imágenes satelitales, permitiendo identificar zonas con crecimiento saludable frente a otras con posibles deficiencias nutricionales, hídricas o de manejo.',t:[[0.57,'Vigor alto','#2E7D32'],[0.53,'Vigor normal','#9E9D24'],[0.50,'Vigor bajo','#EF6C00'],[-Infinity,'Vigor critico','#C62828']]},
-  biomass_optical:{n:'Biomasa (Área Foliar)',k:'bio',d:'Este modelo estima la biomasa foliar del cultivo, un indicador del desarrollo y la densidad de la cobertura vegetal, útil para monitorear el crecimiento a lo largo del ciclo y detectar variaciones respecto al comportamiento esperado.',t:[[1.5,'Biomasa alta','#2E7D32'],[1.0,'Biomasa normal','#9E9D24'],[0.5,'Biomasa baja','#EF6C00'],[-Infinity,'Biomasa critica','#C62828']]}};
+  biomass_optical:{n:'Biomasa (Área Foliar)',k:'bio',d:'Este modelo estima la biomasa foliar del cultivo, un indicador del desarrollo y la densidad de la cobertura vegetal, útil para monitorear el crecimiento a lo largo del ciclo y detectar variaciones respecto al comportamiento esperado.',t:[[1.5,'Biomasa alta','#2E7D32'],[1.0,'Biomasa normal','#9E9D24'],[0.5,'Biomasa baja','#EF6C00'],[-Infinity,'Biomasa critica','#C62828']]},
+  ripening:{n:'Índice de maduración',k:'rip',d:'Este modelo estima el grado de maduración de la caña (acumulación de sacarosa) a partir de imágenes satelitales, en una escala de 0 a 1 donde los valores más altos indican caña más madura. Sirve para priorizar la aplicación de madurante y la programación de la cosecha. Se evalúa en caña de 7 meses o más; los umbrales son preliminares y se ajustan con la experiencia de campo.',t:[[0.95,'Maduro','#2E7D32'],[0.85,'En maduración','#9E9D24'],[0.70,'Maduración baja','#EF6C00'],[-Infinity,'Inmaduro','#C62828']]}};
+const NX_RIPMIN=7; /* meses: el índice de maduración solo se evalúa y proyecta en caña de esta edad o más */
 const NX_FAC=2.47,NX_TCAMIN=10,NX_DPM=30.44;
 function nxCSV(text){const rows=[];let row=[],f='',q=false,i=0,n=text.length;
   while(i<n){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
@@ -24,7 +26,7 @@ function nxNormalize(csv){const H=csv.h,ix=n=>H.indexOf(n),get=(r,n)=>{const i=i
   const madC=H.filter(c=>/ripen|madur/i.test(c));const madCol=madC.length?madC.reduce((a,b)=>numCount(b)>numCount(a)?b:a):null;
   const tshC=H.filter(c=>/tsh|yield_sugarcane/i.test(c)&&c!=='estimated_crop_yield'&&c!=='crop_yield');const tshCol=tshC.length?tshC.reduce((a,b)=>numCount(b)>numCount(a)?b:a):null;
   /* NDVI y Biomasa: si NAX deja el índice con otro nombre, se usa la columna candidata con más valores (igual que reporte.py) */
-  const colDe={[NX_HUM]:humCol};[['ndvi_optical','ndvi'],['biomass_optical','biomass']].forEach(([k,t])=>{const cs=H.filter(c=>c.toLowerCase().includes(t));if(!cs.length)return;const best=cs.reduce((a,b)=>numCount(b)>numCount(a)?b:a);colDe[k]=(ix(k)>=0&&numCount(k)>=numCount(best))?k:best});
+  const colDe={[NX_HUM]:humCol,ripening:madCol};[['ndvi_optical','ndvi'],['biomass_optical','biomass']].forEach(([k,t])=>{const cs=H.filter(c=>c.toLowerCase().includes(t));if(!cs.length)return;const best=cs.reduce((a,b)=>numCount(b)>numCount(a)?b:a);colDe[k]=(ix(k)>=0&&numCount(k)>=numCount(best))?k:best});
   const mets=Object.keys(NX_RANGOS).filter(m=>!!colDe[m]);
   const hasName=ix('name')>=0,hasTab=ix('grouping_unit_04')>=0,hasIrr=ix('irrigation')>=0;
   if(!hasName&&!hasTab)throw new Error('El archivo no trae las columnas name ni grouping_unit_04.');
@@ -56,10 +58,11 @@ function nxClasificar(v,t){if(!isFinite(v))return'Sin dato';for(const[u,e]of t)i
 let NX_TODAY=null;const nxHoy=()=>NX_TODAY||(()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())})();
 /* proceso completo -> snapshot compacto */
 function nxProcesar(F){
-  const act=nxNormalize(F.hist),mets=act.mets,cols=[...mets,'tcaN','tcaR','tcaI','mad'];
+  const hoy0=nxHoy(),act=nxNormalize(F.hist),mets=act.mets,cols=[...mets,'tcaN','tcaR','tcaI','mad'];
   const maestro=nxMaestro(F.maestro);const ret=F.ret?nxNormalize(F.ret):null;/* dato más cercano por pieza antes del rango (robot diario) */
   let rows=nxUltima(ret?[...ret.recs,...act.recs]:act.recs,cols);const antes=rows.length;rows=nxCompletar(rows,maestro,mets);
-  mets.forEach(m=>nxProyectar(rows,m));nxProyectar(rows,'tcaN','Estimado NAX',NX_TCAMIN);
+  mets.forEach(m=>nxProyectar(rows,m));
+  if(mets.includes('ripening'))rows.forEach(r=>{if(r.ripening_o==='Proyectado'&&isFinite(r.fi)&&(hoy0-r.fi)/864e5/NX_DPM<NX_RIPMIN){r.ripening=NaN;r.ripening_o='Sin dato'}});nxProyectar(rows,'tcaN','Estimado NAX',NX_TCAMIN);
   const hoy=nxHoy();
   const ts=act.recs.map(r=>r.ts).filter(isFinite);const rango=[iso(new Date(Math.min(...ts))),iso(new Date(Math.max(...ts)))];
   // campaña anterior
@@ -71,7 +74,7 @@ function nxProcesar(F){
       tN:isFinite(r.tcaN)?+r.tcaN.toFixed(3):null,tNo:r.tcaN_o,tI:isFinite(r.tcaI)?+r.tcaI.toFixed(3):null,tR:isFinite(r.tcaR)?+r.tcaR.toFixed(3):null,mad:isFinite(r.mad)?+r.mad.toFixed(4):null};
     mets.forEach(m=>{const k=NX_RANGOS[m].k;o[k]=isFinite(r[m])?+r[m].toFixed(4):null;o[k+'o']=r[m+'_o']});return o});
   return{v:1,fecha:new Date().toISOString(),hoy:iso(new Date(hoy)),rango,mets:mets.map(m=>NX_RANGOS[m].k),P,ant,agregadas:rows.length-antes,maestro:!!maestro}}
-const NX_OR=['Satelital','Proyectado','Estimado NAX','Sin dato'],NX_ORK=/^(humo|ndvio|bioo|tNo)$/; /* columnas de origen del dato (no confundir con 'bio') */
+const NX_OR=['Satelital','Proyectado','Estimado NAX','Sin dato'],NX_ORK=/^(humo|ndvio|bioo|ripo|tNo)$/; /* columnas de origen del dato (no confundir con 'bio') */
 function nxPack(S){const D=[...new Set([...S.P.map(p=>p.div),...(S.ant?[...Object.values(S.ant.obs).flat(),...S.ant.tca].map(a=>a[0]):[])])],di=d=>D.indexOf(d),cols=Object.keys(S.P[0]);
   const enc=(c,v)=>c==='div'?di(v):NX_ORK.test(c)?NX_OR.indexOf(v):v;
   return{...S,v:2,D,cols,P:S.P.map(p=>cols.map(c=>enc(c,p[c]))),ant:S.ant&&{obs:Object.fromEntries(Object.entries(S.ant.obs).map(([k,a])=>[k,a.map(x=>[di(x[0]),x[1]])])),tca:S.ant.tca.map(x=>[di(x[0]),x[1],x[2]])}}}
