@@ -662,7 +662,7 @@ body.splashing{overflow:hidden}
     <div class="card">
       <h2>Período</h2>
       <div class="seg" id="modeSeg">
-        <button data-m="mes">Mes</button><button data-m="meses">Rango meses</button><button data-m="lluvia" class="on">Año lluvia</button>
+        <button data-m="mes">Solo un mes</button><button data-m="meses">Rango meses</button><button data-m="lluvia" class="on">Año lluvia</button>
         <button data-m="cal">Año calend.</button><button data-m="fechas">Fechas</button>
       </div>
       <div id="ctl-mes"><label>Mes</label><select id="fMes"></select></div>
@@ -709,8 +709,8 @@ body.splashing{overflow:hidden}
         <div class="scroll"><table id="rainTable"></table></div>
       </div>
       <div class="card" style="margin-top:16px">
-        <h2>Mapas por mes del período</h2>
-        <p class="note">Un mapa IDW por cada mes del período seleccionado. Haz clic en un mes para verlo en grande con el formato completo.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2>Mapas por mes del período</h2><div class="seg" id="mmAcSeg"><button data-a="1" class="on">Acumulado</button><button data-a="0">Solo el mes</button></div></div>
+        <p class="note" id="mmNota">Un mapa IDW por cada mes del período, con la lluvia acumulada desde el inicio del período hasta ese mes (ej. año calendario: noviembre = enero a noviembre). Haz clic en un mes para verlo en grande con el formato completo.</p>
         <div id="monthMaps" class="mmgrid"></div>
         <div class="legend" id="mmLegend"></div>
       </div>
@@ -1561,7 +1561,7 @@ function setupControls(){
   const first=R.recs.reduce((a,r)=>r.s<a?r.s:a,'9999'),last=R.recs.reduce((a,r)=>r.e>a?r.e:a,'0000');
   ['fD1','fD2'].forEach(id=>{$('#'+id).min=first;$('#'+id).max=last}); $('#fD2').value=last; $('#fD1').value=ms[Math.max(0,ms.length-3)]+'-01';
 }
-let mode='lluvia',unit='in',cls='cr';
+let mode='lluvia',unit='in',cls='cr',MM_AC=true;
 const U=v=>unit==='mm'?v*25.4:v, UN=()=>unit==='mm'?'mm':'in', UD=()=>unit==='mm'?0:2;
 function period(){let a,b,t;
   if(mode==='mes'){const m=$('#fMes').value;a=m+'-01';b=m+'-'+lastDay(+m.slice(0,4),+m.slice(5,7));t='Lluvia de '+ymLabel(m)}
@@ -1761,10 +1761,10 @@ function drawMonthly(P){
   if(!loc.length){box.innerHTML='<p class="note">Aparecen al cargar la capa de pluviómetros y el contorno de Central Romana.</p>';return}
   const ms=months().filter(m=>m+'-01'>=P.a&&m+'-01'<=P.b);
   if(ms.length<2){box.innerHTML='<p class="note">Elige un período de dos o más meses (rango de meses, año lluvia o año calendario) para ver un mapa por cada mes.</p>';return}
-  box.innerHTML=ms.map(m=>`<div class="mm" data-m="${m}"><canvas></canvas><div class="mmc"><b>${MESES_C[+m.slice(5,7)-1]} ${m.slice(0,4)}</b><span></span><button class="mmpdf" data-m="${m}" title="Descargar PDF">PDF</button></div></div>`).join('');
+  box.innerHTML=ms.map(m=>`<div class="mm" data-m="${m}"><canvas></canvas><div class="mmc"><b>${MM_AC&&m!==ms[0]?MESES_C[+ms[0].slice(5,7)-1].slice(0,3)+' – ':''}${MESES_C[+m.slice(5,7)-1]} ${m.slice(0,4)}</b><span></span><button class="mmpdf" data-m="${m}" title="Descargar PDF">PDF</button></div></div>`).join('');
   const clip=R.boundary||(R.divs&&R.divs.length?R.divs.flatMap(d=>d.polys):null),UT=(lon,lat)=>llToUtm(lon,lat);
   const pts=loc.map(g=>UT(g.lon,g.lat)).concat(clip?polyPts(clip).map(q=>UT(q[0],q[1])):[]);let bb=bboxPts(pts);const pd=Math.max(bb[2]-bb[0],bb[3]-bb[1])*.04;bb=[bb[0]-pd,bb[1]-pd,bb[2]+pd,bb[3]+pd];
-  const data=ms.map(m=>{const A=accumulate(m+'-01',m+'-'+lastDay(+m.slice(0,4),+m.slice(5,7)));return loc.filter(g=>isFinite(A.vals.get(g.id))).map(g=>{const[E,N]=UT(g.lon,g.lat);return{E,N,val:A.vals.get(g.id)}})});
+  const a0=P.a.slice(0,7)+'-01',ini=m=>MM_AC?a0:m+'-01',data=ms.map(m=>{const A=accumulate(ini(m),m+'-'+lastDay(+m.slice(0,4),+m.slice(5,7)));return loc.filter(g=>isFinite(A.vals.get(g.id))).map(g=>{const[E,N]=UT(g.lon,g.lat);return{E,N,val:A.vals.get(g.id)}})});
   const gmax=Math.max(...data.flat().map(g=>U(g.val)),1e-6),pw=+$('#fPow').value||2;
   const absBr=niceBreaks(gmax,7).map((t,i)=>[t,BLUES[i+1]]);
   $$('#monthMaps .mm').forEach((el,i)=>{
@@ -1781,17 +1781,18 @@ function drawMonthly(P){
     if(R.divs)R.divs.forEach(d=>{path(d.polys);ctx.strokeStyle='#333';ctx.lineWidth=.8;ctx.stroke()});
     if(clip){path(clip);ctx.strokeStyle='#111';ctx.lineWidth=1.2;ctx.stroke()}
     loc.forEach(g=>{const[x,y]=px(g.lon,g.lat);ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fillStyle='#111';ctx.fill()});
-    el.onclick=()=>{mode='mes';$('#fMes').value=ms[i];$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m==='mes'));showCtl();drawRain();$('#rainMap').scrollIntoView({behavior:'smooth',block:'start'})};
+    el.onclick=()=>{if(MM_AC&&i>0){mode='meses';$('#fM1').value=ms[0];$('#fM2').value=ms[i]}else{mode='mes';$('#fMes').value=ms[i]}$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));showCtl();drawRain();$('#rainMap').scrollIntoView({behavior:'smooth',block:'start'})};
   });
   $$('#monthMaps .mmpdf').forEach(bt=>bt.onclick=async ev=>{ev.stopPropagation();const m=bt.dataset.m,st=$('#pngSt');if(!window.jspdf){st.textContent='No se pudo cargar el generador de PDF.';return}
-    const c=mapPage(m+'-01',m+'-'+lastDay(+m.slice(0,4),+m.slice(5,7)),'mes');if(!c){st.textContent='Ese mes no tiene datos válidos.';return}
-    await saveFile(`Mapa_de_lluvias_${MESES_C[+m.slice(5,7)-1]}_${m.slice(0,4)}.pdf`,pdfFrom([c]),st)});
+    const P0=period(),ms0=months().filter(x=>x+'-01'>=P0.a&&x+'-01'<=P0.b),ac=MM_AC&&m!==ms0[0],c=mapPage(ac?ms0[0]+'-01':m+'-01',m+'-'+lastDay(+m.slice(0,4),+m.slice(5,7)),ac?'meses':'mes');if(!c){st.textContent='Ese mes no tiene datos válidos.';return}
+    await saveFile(`Mapa_de_lluvias_${ac?MESES_C[+ms0[0].slice(5,7)-1]+'_a_':''}${MESES_C[+m.slice(5,7)-1]}_${m.slice(0,4)}.pdf`,pdfFrom([c]),st)});
   $('#mmLegend').innerHTML=cls==='abs'?absBr.map(([t,c],i)=>`<span><i style="background:${c}"></i>${absBr[i+1]?fmt(t,UD())+' - '+fmt(absBr[i+1][0],UD()):'> '+fmt(t,UD())} ${unit==='mm'?'mm':'plg'}</span>`).join('')
-    :'<span><i style="background:#FF0000"></i>&lt; 80 % de la media del mes</span><span><i style="background:#FF7F00"></i>80–90 %</span><span><i style="background:#FFFF00"></i>90–100 %</span><span><i style="background:#1E5E14"></i>100–110 %</span><span><i style="background:#000080"></i>&gt; 110 %</span>';
+    :'<span><i style="background:#FF0000"></i>&lt; 80 % de la media del mapa</span><span><i style="background:#FF7F00"></i>80–90 %</span><span><i style="background:#FFFF00"></i>90–100 %</span><span><i style="background:#1E5E14"></i>100–110 %</span><span><i style="background:#000080"></i>&gt; 110 %</span>';
 }
 function showCtl(){['mes','meses','lluvia','cal','fechas'].forEach(m=>$('#ctl-'+m).style.display=m===mode?'block':'none')}
 const seg=(id,cb)=>$$(id+' button').forEach(b=>b.onclick=()=>{$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset);drawRain()});
-seg('#modeSeg',d=>{mode=d.m;showCtl()});seg('#unitSeg',d=>unit=d.u);
+seg('#modeSeg',d=>{mode=d.m;showCtl()});
+$$('#mmAcSeg button').forEach(b=>b.onclick=()=>{MM_AC=b.dataset.a==='1';$$('#mmAcSeg button').forEach(x=>x.classList.toggle('on',x===b));$('#mmNota').textContent=MM_AC?'Un mapa IDW por cada mes del período, con la lluvia acumulada desde el inicio del período hasta ese mes (ej. año calendario: noviembre = enero a noviembre). Haz clic en un mes para verlo en grande con el formato completo.':'Un mapa IDW por cada mes del período, solo con la lluvia de ese mes. Haz clic en un mes para verlo en grande con el formato completo.';drawRain()});seg('#unitSeg',d=>unit=d.u);
 ['fMes','fM1','fM2','fLluvia','fCal','fD1','fD2','fPow','fAutor','fTab'].forEach(id=>$('#'+id).addEventListener('change',drawRain));
 function msg(t,err){const s=$('#upStatus');s.textContent=t;s.className='status'+(err?' err':'')}
 function saveLoc(){try{localStorage.setItem('apcr-loc',JSON.stringify([...R.gauges.values()].filter(g=>g.lon!==undefined).map(g=>[g.id,g.lon,g.lat])));if(R.boundary)localStorage.setItem('apcr-bnd',JSON.stringify(R.boundary));if(R.divs)localStorage.setItem('apcr-div',JSON.stringify(R.divs))}catch(e){}}
@@ -1932,7 +1933,7 @@ const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-
 async function dlMapsPdf(all){const st=$('#pngSt');if(!window.jspdf){st.textContent='No se pudo cargar el generador de PDF.';return}
   st.textContent='Generando PDF…';await new Promise(r=>setTimeout(r,30));
   const P=period(),pages=[],c0=mapPage(P.a,P.b,mode);if(c0)pages.push(c0);
-  if(all){for(const m of months().filter(m=>m+'-01'>=P.a&&m+'-01'<=P.b)){const c=mapPage(m+'-01',m+'-'+lastDay(+m.slice(0,4),+m.slice(5,7)),'mes');if(c)pages.push(c);await new Promise(r=>setTimeout(r,0))}}
+  if(all){const L=months().filter(m=>m+'-01'>=P.a&&m+'-01'<=P.b);for(const m of L){const ac=MM_AC&&m!==L[0],c=mapPage(ac?L[0]+'-01':m+'-01',m+'-'+lastDay(+m.slice(0,4),+m.slice(5,7)),ac?'meses':'mes');if(c)pages.push(c);await new Promise(r=>setTimeout(r,0))}}
   if(!pages.length){st.textContent='No hay datos para ese período.';return}
   await saveFile(`Mapa_de_lluvias_${slug(periodText({...P,mode}))}${all?'_y_meses':''}.pdf`,pdfFrom(pages),st)}
 $('#dlPdf').onclick=()=>dlMapsPdf(false);$('#dlPdfAll').onclick=()=>dlMapsPdf(true);
