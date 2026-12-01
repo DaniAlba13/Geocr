@@ -2113,7 +2113,7 @@ __NAXENGINE__
 /* --- análisis sobre el snapshot (lo que se dibuja) --- */
 const NX_BYK=Object.fromEntries(Object.entries(NX_RANGOS).map(([c,r])=>[r.k,r]));
 const NX_SIN='#B0B0B0';
-const nxCat=(k,v)=>nxClasificar(v==null?NaN:v,NX_BYK[k].t);
+const nxCat=(k,v)=>nxClasificar(v==null?NaN:v,NX_BYK[k].c||NX_BYK[k].t);
 const nxColor=(k,c)=>{const t=NX_BYK[k].t.find(x=>x[1]===c);return t?t[2]:NX_SIN};
 const nxEdadM=(p,hoy)=>p.fi?(hoy-Date.parse(p.fi))/864e5/NX_DPM:NaN;
 const nxStd=a=>{if(a.length<2)return NaN;const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
@@ -2169,7 +2169,7 @@ $('#alRun').onclick=async()=>{const st=$('#alSt'),b=$('#alRun');b.disabled=true;
 function nxBox(svg,k,cur,prev){const H=210,W=svgSize(svg,H),L=46,R=12,T=14,B=28;const all=[...cur,...(prev||[])];if(!all.length){svg.innerHTML='<text x="4" y="22" font-size="12" fill="#5B6673">Sin valores observados</text>';return}
   const th=NX_BYK[k].t.slice(0,-1).map(t=>t[0]);let lo=Math.min(...all,...th),hi=Math.max(...all,...th);const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;const y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   let h='';niceBreaks(hi-lo,5).length;const step=(hi-lo)/5;for(let i=0;i<=5;i++){const v=lo+step*i;h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF1F5"/><text x="${L-5}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="#5B6673">${fmt(v,k==='hum'?0:2)}</text>`}
-  NX_BYK[k].t.slice(0,-1).forEach(([u,e,c])=>{h+=`<line x1="${L}" x2="${W-R}" y1="${y(u)}" y2="${y(u)}" stroke="${c}" stroke-dasharray="5 3" stroke-width="1.3"><title>${e}: ≥ ${u}</title></line>`});
+  NX_BYK[k].t.slice(0,-1).forEach(([u,e,c])=>{h+=`<line x1="${L}" x2="${W-R}" y1="${y(u)}" y2="${y(u)}" stroke="${c}" stroke-dasharray="5 3" stroke-width="1.3"><title>${e}: ${NX_BYK[k].inv?"<":"≥"} ${u}</title></line>`});
   const sets=[prev&&prev.length>=5?['Campaña anterior',prev,'#85B4DF']:null,['Campaña actual',cur,'#0053A0']].filter(Boolean),bw=Math.min(90,(W-L-R)/sets.length*.45);
   sets.forEach(([t,a,c],i)=>{const s=[...a].sort((x,z)=>x-z),q1=nxQ(s,.25),q2=nxQ(s,.5),q3=nxQ(s,.75),iq=q3-q1,wl=s.find(v=>v>=q1-1.5*iq),wh=[...s].reverse().find(v=>v<=q3+1.5*iq),cx=L+(W-L-R)*(i+.5)/sets.length;
     h+=`<line x1="${cx}" x2="${cx}" y1="${y(wh)}" y2="${y(q3)}" stroke="#0E2A47"/><line x1="${cx}" x2="${cx}" y1="${y(q1)}" y2="${y(wl)}" stroke="#0E2A47"/><line x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${y(wh)}" y2="${y(wh)}" stroke="#0E2A47"/><line x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${y(wl)}" y2="${y(wl)}" stroke="#0E2A47"/>
