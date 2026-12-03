@@ -952,8 +952,8 @@ body.splashing{overflow:hidden}
       </div>
       <div class="card"><div class="mapwrap"><canvas class="map" id="tvMap"></canvas></div><div class="legend" id="tvLegend"></div></div>
       <div class="card" style="margin-top:16px"><h2>Resumen por tablón</h2><div class="scroll"><table id="tvTable"></table></div></div>
-      <div class="card" style="margin-top:16px"><h2>Prescripción (GeoJSON con campo <code>dosis</code>)</h2>
-        <textarea id="tvOut" readonly></textarea><button class="btn sec" id="btnCopy" style="margin-top:6px">Copiar</button> <span class="status" id="copySt"></span></div>
+      <div class="card" style="margin-top:16px"><h2>Estado de la prescripción</h2>
+        <div class="pbar" id="tvBar"><div class="pbar-t"><span id="tvBarTx">Sube las zonas NAX (shp o GeoJSON) para generar la prescripción.</span><b id="tvBarPct">0 %</b></div><div class="pbar-o"><i id="tvBarFill"></i></div></div></div>
     </div>
   </div>
   </div>
@@ -1834,10 +1834,9 @@ function drawTv(){if(!$('#s-tasa-variada').classList.contains('on')||!$('#tv-too
   $('#tvT').textContent=tabs.size;$('#tvA').textContent=fmt(tA,1);$('#tvAp').textContent=fmt(tAp,1);$('#tvL').textContent=fmt(tL,1);
   $('#tvLegend').innerHTML=TV.classes.map(c=>`<span><i style="background:${col(TV.dose[c])}"></i>${c}: ${fmt(TV.dose[c],2)} L/acre</span>`).join('');
   $('#tvTable').innerHTML=`<tr><th>Tablón</th><th class="n">Acres</th><th class="n">Acres aplicados</th><th class="n">Dosis media (L/acre)</th><th class="n">${$('#tvProd').value||'Producto'} (L)</th></tr>`+[...tabs].map(([t,T])=>`<tr><td>${t}</td><td class="n">${fmt(T.ac,1)}</td><td class="n">${fmt(T.ap,1)}</td><td class="n">${fmt(T.ap?T.L/T.ap:0,2)}</td><td class="n">${fmt(T.L,1)}</td></tr>`).join('');
-  $('#tvOut').value=JSON.stringify({type:'FeatureCollection',features:out});TV.last={tabs,tA,tAp,tL,out}}
+  TV.last={tabs,tA,tAp,tL,out};if(TV.listo)tvBar.fin(`Prescripción lista: ${tabs.size} ${tabs.size===1?'tablón':'tablones'} · ${fmt(tA,1)} ac · ${fmt(tL,1)} L de ${$('#tvProd').value||'producto'}. Ajusta las dosis o descarga el shp.`)}
 $('#tvProd').oninput=drawTv;
-$('#upZ').onchange=async e=>{const s=$('#zStatus');try{const gj=await readGeo(e.target.files[0]);if(!gj.features.length)throw new Error('Sin polígonos');TV.fc=gj;detectKeys();MU=null;['#muTag','#tvTag'].forEach(id=>{$(id).className='tag real';$(id).textContent='ZONAS CARGADAS'});s.className='status';s.textContent=`${gj.features.length} zonas · clase: ${TV.key}${TV.tabKey?' · tablón: '+TV.tabKey:''}`;drawTv()}catch(err){s.className='status err';s.textContent=err.message}};
-$('#btnCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#tvOut').value);$('#copySt').textContent='Copiado'}catch(e){$('#tvOut').select();$('#copySt').textContent='Selecciona y copia con Ctrl+C'}};
+$('#upZ').onchange=async e=>{const s=$('#zStatus');TV.listo=false;tvBar.set(0.08,'Leyendo las zonas NAX…',0.45,3);const pz=ms=>new Promise(r=>setTimeout(r,ms));try{await pz(60);const gj=await readGeo(e.target.files[0]);tvBar.set(0.5,'Reconociendo tablones y ambientes…',0.75,2);await pz(250);if(!gj.features.length)throw new Error('Sin polígonos');TV.fc=gj;detectKeys();MU=null;['#muTag','#tvTag'].forEach(id=>{$(id).className='tag real';$(id).textContent='ZONAS CARGADAS'});s.className='status';s.textContent=`${gj.features.length} zonas · clase: ${TV.key}${TV.tabKey?' · tablón: '+TV.tabKey:''}`;tvBar.set(0.8,'Calculando la dosis por zona y el producto por tablón…',0.95,1.5);await pz(300);TV.listo=true;drawTv();if(!TV.last)tvBar.fin('Las zonas se cargaron; abre la herramienta para ver el mapa.')}catch(err){s.className='status err';s.textContent=err.message;tvBar.fin('No se pudieron leer las zonas: '+err.message,true)}};
 
 /* ================= DESCARGAS ================= */
 let DL=null;(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
@@ -2864,12 +2863,13 @@ $('#tvFecha').value=hoyISO();
 $('#tvReg').onclick=async()=>{const st=$('#tvSt');try{if(!TV.last)throw new Error('Primero calcula la prescripción.');const fija=parseFloat($('#tvFija').value);if(!(fija>0))throw new Error('Indica la dosis convencional (tasa fija) para calcular el ahorro.');
   const L=TV.last,feats=TV.fc.features.map(f=>({...f,geometry:reprojGeom(f.geometry)})),recs=featRecs(feats),Lf=L.tA*fija;
   const tabs=TV.tabKey?[...new Set(TV.fc.features.map(f=>String(f.properties[TV.tabKey])))]:tabsOfRecs(recs);
-  await saveReg('tv',{fecha:$('#tvFecha').value||hoyISO(),producto:$('#tvProd').value||'Producto',tablones:tabs,division:divOfRecs(recs),recs,acres_total:L.tA,acres_apl:L.tAp,litros:L.tL,dosis_fija:fija,litros_fija:Lf,ahorro_pct:Lf?(1-L.tL/Lf)*100:0,zonas:TV.fc.features.length,dosis:TV.dose});
-  st.className='status';st.textContent='Aplicación registrada en el tablero.'}catch(e){st.className='status err';st.textContent=e.message||'No tienes permiso para registrar.'}};
+  tvBar.set(0.2,'Registrando la aplicación en el tablero…',0.9,2);await saveReg('tv',{fecha:$('#tvFecha').value||hoyISO(),producto:$('#tvProd').value||'Producto',tablones:tabs,division:divOfRecs(recs),recs,acres_total:L.tA,acres_apl:L.tAp,litros:L.tL,dosis_fija:fija,litros_fija:Lf,ahorro_pct:Lf?(1-L.tL/Lf)*100:0,zonas:TV.fc.features.length,dosis:TV.dose});
+  st.className='status';st.textContent='Aplicación registrada en el tablero.';tvBar.fin('Aplicación registrada en el tablero.')}catch(e){st.className='status err';st.textContent=e.message||'No tienes permiso para registrar.';if(TV.last)tvBar.fin(e.message||'No se pudo registrar',true)}};
 $('#tvShp').onclick=async()=>{const st=$('#tvSt');if(!TV.last)return;if(!window.JSZip){st.textContent='No se pudo cargar el compresor .zip.';return}
+  tvBar.set(0.1,'Generando el shapefile de prescripción…',0.9,2);await new Promise(r=>setTimeout(r,80));
   const f=TV.last.out.map(o=>({polys:geomToPolys(o.geometry),attrs:{TABLON:TV.tabKey?o.properties[TV.tabKey]:'',AMBIENTE:o.properties[TV.key],DOSIS_LAC:o.properties.dosis,DOSIS_LHA:o.properties.dosis*2.4710538,ACRES:o.properties.acres}}));
   const blob=await shpZip('prescripcion',f,[{n:'TABLON',t:'C',l:12},{n:'AMBIENTE',t:'C',l:24},{n:'DOSIS_LAC',t:'N',l:10,d:3},{n:'DOSIS_LHA',t:'N',l:10,d:3},{n:'ACRES',t:'N',l:10,d:3}]);
-  saveFile(`Prescripcion_${slug($('#tvProd').value||'producto')}_${$('#tvFecha').value||stamp()}.zip`,blob,st)};
+  await saveFile(`Prescripcion_${slug($('#tvProd').value||'producto')}_${$('#tvFecha').value||stamp()}.zip`,blob,st);tvBar.fin(`Prescripción descargada (shp): ${f.length} zonas, lista para cargar en el dron.`)};
 // --- muestreo ---
 $('#muFecha').value=hoyISO();
 $('#muReg').onclick=async()=>{const st=$('#muDl');try{if(!MU||!MU.pts.length)throw new Error('Primero genera los puntos.');const recs=[...new Set(MU.pts.map(p=>{const i=pieceAt(p.lon,p.lat);return i>=0?EMBED_PIECES[i][4]:undefined}).filter(x=>x!==undefined))];
@@ -2901,9 +2901,9 @@ function showCaPreview(){if(!CARS.length||!CARS.includes(CAR)){CARS=[CAR];CARI=0
   $('#caDlPdf').textContent=CARS.length>1?`Descargar informe PDF (tablón ${CAR.nombre})`:'Descargar informe PDF';
   $('#caDlPdf').style.display=CAR.pdf?'':'none';$('#caDlZip').style.display=CAR.zip?'':'none';$('#caSt3').textContent='';$('#caPrev').scrollIntoView({behavior:'smooth',block:'start'})}
 /* Barra de progreso: la animación corre en el compositor, así sigue avanzando aunque Python ocupe la página */
-const caBar={set(p,tx,to,secs){const f=$('#caBarFill');$('#caBar').hidden=false;$('#caBar').classList.remove('done','err');if(tx)$('#caBarTx').textContent=tx;$('#caBarPct').textContent=Math.round(p*100)+' %';
+const mkBar=k=>({set(p,tx,to,secs){const f=$('#'+k+'BarFill');$('#'+k+'Bar').hidden=false;$('#'+k+'Bar').classList.remove('done','err');if(tx)$('#'+k+'BarTx').textContent=tx;$('#'+k+'BarPct').textContent=Math.round(p*100)+' %';
     f.style.transition='none';f.style.transform=`scaleX(${p})`;void f.offsetWidth;if(to!=null&&to>p){f.style.transition=`transform ${secs||6}s cubic-bezier(.25,.6,.35,1)`;f.style.transform=`scaleX(${to})`}},
-  fin(tx,err){const f=$('#caBarFill');f.style.transition='transform .3s';f.style.transform='scaleX(1)';$('#caBar').classList.add(err?'err':'done');$('#caBarTx').textContent=tx;$('#caBarPct').textContent=err?'':'100 %'}};
+  fin(tx,err){const f=$('#'+k+'BarFill');f.style.transition='transform .3s';f.style.transform='scaleX(1)';$('#'+k+'Bar').classList.add(err?'err':'done');$('#'+k+'BarTx').textContent=tx;$('#'+k+'BarPct').textContent=err?'':'100 %'}}),caBar=mkBar('ca'),tvBar=mkBar('tv');
 $('#caLogT').onclick=e=>{e.preventDefault();const l=$('#caLog');l.hidden=!l.hidden;e.target.textContent=l.hidden?'Ver detalle':'Ocultar detalle'};
 $('#caRun').onclick=async()=>{const files=[...$('#caFiles').files],say=t=>{$('#caSt').className='status';$('#caSt').textContent=t};const btn=$('#caRun');
   $('#caAv').hidden=true;try{if(!files.length)throw new Error('Sube primero los KML del drone.');if(!$('#caEmpSel').value)throw new Error('Elige la empresa que hizo la aplicación (SkyAgro, Servidrone o SAD).');btn.disabled=true;let hasShp=files.some(f=>/\.shp$/i.test(f.name)),bb=[1e9,1e9,-1e9,-1e9],nk=0;
