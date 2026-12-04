@@ -64,7 +64,7 @@ function avMapa(){const cv=$('#avMap'),nuevo=!cv._im,im=imap(cv,{maxH:680,bg:'#0
       if(AV.maq&&AV.fecha===AV.max)AV.maq.filter(m=>/cosech/i.test(flTipo(m))&&m.lat!=null).forEach(m=>{const[x,y]=v.px(m.lon,m.lat),ok=flEst(m)!=='Sin reportar';ctx.beginPath();ctx.rect(x-5,y-5,10,10);ctx.fillStyle=ok?'#FFFFFF':'#8FA3B8';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ok?AV_C.cos:'#5B6B7C';ctx.stroke();
         if(zr>3){ctx.font='700 11px Inter,Arial';ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='rgba(15,35,56,.85)';ctx.strokeText(m.nombre||'',x+8,y+4);ctx.fillStyle='#fff';ctx.fillText(m.nombre||'',x+8,y+4);ctx.textAlign='center'}})}}
   const sel=AV.div?EMBED_PIECES.filter(p=>p[0]===+AV.div):[],bb=bboxPts(sel.length?sel.flatMap(p=>p[3]):EMBED_LAYERS.mask.flatMap(p=>p[0])),key=AV.div||'all';
-  if(AV.vkey!==key&&im.fit(bb,im.H||undefined))AV.vkey=key;
+  if(im._vkey!==key&&im.fit(bb,im.H||undefined))im._vkey=key;
   im.render()}
 function avIr(k){const[d,t,p]=k.split('|'),L=EMBED_PIECES.filter(q=>q[0]===+d&&String(q[1])===t&&+q[2]===+p),im=$('#avMap')._im;if(!L.length||!im||!im.buscar)return;
   im.buscar(L,`${DIVN[d]||'Div. '+d} · Tablón ${t} · Pieza ${p}`);$('#avMap').scrollIntoView({behavior:'smooth',block:'center'})}
