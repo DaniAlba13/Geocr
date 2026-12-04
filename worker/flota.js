@@ -132,8 +132,14 @@ async function datos(env, dias, X) {
 function porDia(D) {
   const g = new Map(); D.forEach(r => { if (!g.has(r.id)) g.set(r.id, []); g.get(r.id).push(r); });
   const out = []; const dif = (a, b) => (a != null && b != null && a >= b) ? a - b : null;
+  // un día no puede tener más de 24 h de motor: si la diferencia contra el día anterior es mayor (contador reiniciado, lectura vieja o
+  // una lectura previa en 0), se usa solo lo del mismo día; si tampoco es creíble, el día queda sin dato en vez de un valor absurdo
+  const h24 = v => (v != null && v <= 24.5) ? v : null;
   g.forEach(L => { L.sort((a, b) => a.fecha < b.fecha ? -1 : 1); L.forEach((r, i) => { const p = i ? L[i - 1] : null;
-    out.push({ id: r.id, fecha: r.fecha, horas: dif(r.h_fin, p ? p.h_fin : r.h_ini), ralenti: dif(r.r_fin, p ? p.r_fin : r.r_ini), comb: dif(r.c_fin, p ? p.c_fin : r.c_ini), comb24: r.c24 ?? null,
+    let h = p ? h24(dif(r.h_fin, p.h_fin)) : null, ra = p ? dif(r.r_fin, p.r_fin) : null, c = p ? dif(r.c_fin, p.c_fin) : null;
+    if (h == null) { h = h24(dif(r.h_fin, r.h_ini)); ra = dif(r.r_fin, r.r_ini); c = dif(r.c_fin, r.c_ini); }
+    if (h == null) { ra = null; c = null; } else { ra = h24(ra); if (ra != null && ra > h) ra = h; }
+    out.push({ id: r.id, fecha: r.fecha, horas: h, ralenti: ra, comb: c, comb24: r.c24 ?? null,
       horas_acum: r.h_fin, lat: r.lat, lon: r.lon }); }); });
   return out;
 }
