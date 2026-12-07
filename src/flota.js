@@ -178,7 +178,7 @@ function flInit(){if(flInit.ok)return;flInit.ok=true;
   ['flPr','flSrv'].forEach(id=>$('#'+id).onchange=()=>{const v=x=>{x=parseFloat(String(x).replace(',','.'));return isFinite(x)&&x>0?x:null};FL_CFG.pr=v($('#flPr').value);FL_CFG.srv=v($('#flSrv').value)||250;
     try{localStorage.setItem('agroap-fl-cfg',JSON.stringify(FL_CFG))}catch(e){}flDraw()});
   const flUn=()=>$$('.fl-un button').forEach(b=>b.classList.toggle('on',b.dataset.u===(FL_CFG.u==='L'?'L':'gal')));flUn();$$('.fl-un button').forEach(b=>b.onclick=()=>{FL_CFG.u=b.dataset.u;try{localStorage.setItem('agroap-fl-cfg',JSON.stringify(FL_CFG))}catch(e){}flUn();flDraw()});
-  $('#flCosB').onclick=()=>{FL.cos=!FL.cos;FL.sel=null;$('#flCosB').classList.toggle('on',FL.cos);$('#flCosB').setAttribute('aria-pressed',FL.cos);flDraw()};
+  $('#flCosB').onclick=()=>{location.hash=FL.cos?'#flota':'#cosechadoras'};   // Cosechadoras es un apartado propio (Cosecha): el botón lleva de una vista a la otra
   $('#flInfB').onclick=e=>{e.stopPropagation();$('#flInfM').hidden=!$('#flInfM').hidden};document.addEventListener('click',()=>{const x=$('#flInfM');if(x)x.hidden=true});
   $('#flInfPdf').onclick=()=>flPdf();$('#flInfCsv').onclick=()=>flCsvFlota();
   $$('#flPer button').forEach(b=>b.onclick=()=>{FL.per=+b.dataset.d;$$('#flPer button').forEach(x=>x.classList.toggle('on',x===b));if(FL.per>30&&(FL.dc||0)<185){$('#flSt').textContent='Cargando el historial…';flCargar()}else flDraw()});
@@ -186,7 +186,7 @@ function flInit(){if(flInit.ok)return;flInit.ok=true;
     try{const r=await fetch('/api/flota/sync',{method:'POST'});const j=await r.json();if(!j.ok)throw new Error(j.error||'falló la sincronización');await flCargar(true)}catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{b.disabled=false;b.classList.remove('spin')}};
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#s-flota').classList.contains('on'))flDraw()},150)});
   setInterval(()=>{if($('#s-flota').classList.contains('on')&&!document.hidden)flCargar()},10*60e3)}
-function flShow(){flInit();const c=!!window.FL_COS_IR;{const ey=$('#s-flota .fl-eyebrow'),h=$('#s-flota h1');if(ey)ey.textContent=c?'Cosecha · Telemetría John Deere':'Maquinaria · Telemetría John Deere';if(h)h.textContent=c?'Cosechadoras':'Flota John Deere'}if(c!==!!FL.cos||c){FL.cos=c;FL.sel=null;const b=$('#flCosB');if(b){b.classList.toggle('on',c);b.setAttribute('aria-pressed',c)}}if(FL.d)flDraw();flCargar();if(c)setTimeout(()=>{const e=$('#flCos');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)}
+function flShow(){flInit();const c=!!window.FL_COS_IR;{const ey=$('#s-flota .fl-eyebrow'),h=$('#s-flota h1');if(ey)ey.textContent=c?'Cosecha · Telemetría John Deere':'Maquinaria · Telemetría John Deere';if(h)h.textContent=c?'Cosechadoras':'Flota John Deere'}if(c!==!!FL.cos||c){FL.cos=c;FL.sel=null}{const b=$('#flCosB');if(b){b.classList.remove('on');b.removeAttribute('aria-pressed');b.textContent=c?'← Toda la flota':'Ver cosechadoras →';b.title=c?'Volver al control general de la flota (Maquinaria)':'Ir al apartado de cosechadoras (Cosecha)'}}if(FL.d)flDraw();flCargar();if(c)setTimeout(()=>{const e=$('#flCos');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)}
 
 /* ================= informes descargables y apartado de cosechadoras ================= */
 /* alertas de diagnóstico John Deere (DTC) */
