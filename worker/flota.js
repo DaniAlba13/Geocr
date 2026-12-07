@@ -153,6 +153,7 @@ export async function rutaFlota(request, env, path) {
   if (path[1] === 'combustible') return diagComb(env);
   if (path[1] === 'historia') return probarHistoria(env);
   if (path[1] === 'historia2') return probarMaquinas(env);
+  if (path[1] === 'medidas-prueba') return probarMedidas(env, new URL(request.url).searchParams.get('q') || '');
   if (path[1] === 'cosecha') return rutaCosecha(env, new URL(request.url));   // cosechas del Harvest Monitor (tablero de cosechadoras); ?correr=1 avanza la carga
   if (path[1] === 'cosecha-prueba') return probarCosecha(env);   // prueba: operaciones de cosecha (Field Operations, permiso ag2)   // prueba: ¿John Deere entrega histórico (series de tiempo)?   // diagnóstico: qué dice John Deere del combustible de cada máquina
   if (path[1] === 'historial') {   // avance y muestra de la carga del historial; ?correr=1 avanza una parte ahora
@@ -313,6 +314,29 @@ async function probarMaquinas(env) {
     }
   }
   return J({ org: st.org, pruebas: out });
+}
+
+// ---- prueba 3: medidas de máquina de JDLink (factor de carga, AutoTrac, Smart Clean, ventilador, rpm, combustible por estado…) ----
+async function probarMedidas(env, q) {
+  const out = [], fin = new Date(), ini = new Date(Date.now() - 7 * 864e5), iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const r = await getJD(env, `${EQ}?organizationIds=1750121&itemLimit=100`, 'application/json'), V = (r.json && r.json.values) || [];
+  const want = q ? q.split(',') : ['25106', '25103', '24079', '23134'];
+  const sel = V.filter(v => want.some(w => String(v.name || '').includes(w))).slice(0, 2);
+  out.push({ paso: 'equipos', total: V.length, elegidos: sel.map(v => [v.name, v.id, v.modelName || (v.model && v.model.name) || '']), muestra: sel.length ? '' : JSON.stringify(V.slice(0, 3).map(v => v.name)) });
+  for (const v of sel) {
+    const id = v.id;
+    for (const [n, u, acc] of [
+      ['machineMeasurements', `https://partnerapi.deere.com/platform/machines/${id}/machineMeasurements`],
+      ['machineMeasurements 7d', `https://partnerapi.deere.com/platform/machines/${id}/machineMeasurements?startDate=${iso(ini)}&endDate=${iso(fin)}`],
+      ['deviceStateReports', `https://partnerapi.deere.com/platform/machines/${id}/deviceStateReports`],
+      ['eq measurements', `https://equipmentapi.deere.com/isg/equipment/${id}/measurements?startDate=${iso(ini)}&endDate=${iso(fin)}`],
+      ['eq machineMeasurements', `https://equipmentapi.deere.com/isg/equipment/${id}/machineMeasurements?startDate=${iso(ini)}&endDate=${iso(fin)}`],
+      ['eq utilization', `https://equipmentapi.deere.com/isg/equipment/${id}/utilization?startDate=${iso(ini)}&endDate=${iso(fin)}`]]) {
+      try { const x = await getJD(env, u, acc); out.push({ equipo: v.name, api: n, estado: x.status, bytes: (x.txt || '').length, muestra: (x.txt || '').replace(/\s+/g, ' ').slice(0, 1800) }); }
+      catch (e) { out.push({ equipo: v.name, api: n, error: String(e.message || e) }); }
+    }
+  }
+  return J({ pruebas: out });
 }
 
 // ---- prueba: datos de cosecha (Harvest Monitor) por Field Operations ----
