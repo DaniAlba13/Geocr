@@ -40,3 +40,35 @@ export async function migrarCalidad(db) {
   st.push(db.prepare("INSERT INTO docs (coll,id,data,fecha,upd) VALUES ('_mig',?1,?2,?3,?3)").bind(MIG, JSON.stringify(res), ahora));
   for (let i = 0; i < st.length; i += 50) await db.batch(st.slice(i, i + 50));
 }
+
+// Migración 2 (07/12/2026): los tablones que el programa de madurante da por "Aplicado" y que no aparecen en ninguna
+// evaluación de calidad (KML) ni en las aplicaciones registradas quedaban "Sin identificar": Agricultura de Precisión
+// confirmó que son de SAD. Se registran como aplicaciones de SAD sin KML (colección reg_aplic).
+const MIG2 = 'ca_emp_2';
+const nt = t => String(t == null ? '' : t).replace(/^0+/, '') || '0';
+export async function migrarSinIdentificar(db) {
+  const ya = await db.prepare("SELECT 1 FROM docs WHERE coll='_mig' AND id=?1").bind(MIG2).first();
+  if (ya) return;
+  const prog = await db.prepare("SELECT data FROM docs WHERE coll='prog_madurante' AND id='actual'").first();
+  if (!prog) return;                                   // sin programa todavía: se intenta en la próxima consulta
+  let P; try { P = JSON.parse(prog.data); } catch (e) { return; }
+  const C = P.cols || ['id', 'div', 'tablon', 'pieza', 'distrito', 'clase', 'variedad', 'acres', 'estatus', 'fecha'], ix = k => C.indexOf(k);
+  const cub = new Set(), add = (div, tab) => cub.add((+div || '*') + '|' + nt(tab));
+  for (const r of (await db.prepare("SELECT data FROM docs WHERE coll='reg_calidad'").all()).results || []) { try { (JSON.parse(r.data).tabs || []).forEach(t => add(t.division, t.tablon)); } catch (e) {} }
+  for (const r of (await db.prepare("SELECT data FROM docs WHERE coll='reg_aplic'").all()).results || []) { try { const a = JSON.parse(r.data); add(a.division, a.tablon); } catch (e) {} }
+  const G = new Map();                                 // tablón aplicado sin empresa → acres y primera fecha
+  for (const f of P.filas || []) {
+    if (String(f[ix('estatus')] || '').trim() !== 'Aplicado') continue;
+    const div = +f[ix('div')], tab = nt(f[ix('tablon')]), k = div + '|' + tab;
+    if (cub.has(k) || cub.has('*|' + tab)) continue;
+    const g = G.get(k) || { div, tab, ac: 0, fecha: null, pz: [] };
+    g.ac += +f[ix('acres')] || 0; const fe = f[ix('fecha')]; if (fe && (!g.fecha || fe < g.fecha)) g.fecha = fe; g.pz.push(+f[ix('pieza')] || 0); G.set(k, g);
+  }
+  const ahora = new Date().toISOString(), st = [];
+  for (const g of G.values()) {
+    const doc = { fecha: g.fecha || P.corte || ahora.slice(0, 10), empresa: 'SAD', tablon: g.tab, division: String(g.div), acres: +g.ac.toFixed(2), piezas: g.pz.sort((a, b) => a - b), producto: 'Madurante', fuente: 'Programa de madurante: aplicado sin KML, confirmado como SAD (07/12/2026)' };
+    st.push(db.prepare('INSERT INTO docs (coll,id,data,fecha,upd) VALUES (?1,?2,?3,?4,?5) ON CONFLICT(coll,id) DO NOTHING').bind('reg_aplic', `sad-${g.div}-${g.tab}`, JSON.stringify(doc), doc.fecha, ahora));
+  }
+  st.push(db.prepare("INSERT INTO docs (coll,id,data,fecha,upd) VALUES ('_mig',?1,?2,?3,?3) ON CONFLICT(coll,id) DO NOTHING").bind(MIG2, JSON.stringify({ fecha: ahora, sad: [...G.values()].map(g => [g.div, g.tab, +g.ac.toFixed(2), g.fecha]) }), ahora));
+  for (let i = 0; i < st.length; i += 50) await db.batch(st.slice(i, i + 50));
+}

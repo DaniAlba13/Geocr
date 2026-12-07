@@ -1,6 +1,6 @@
 // API de GeoCR (Cloudflare Workers o Pages): guarda los registros compartidos en D1 (binding "DB").
 // Rutas:  GET /api/ping · GET /api/me · /api/db/<coleccion>[/<id>] · POST /api/ingest (robot NAX, con token)
-import { migrarCalidad } from './mig_calidad.js';
+import { migrarCalidad, migrarSinIdentificar } from './mig_calidad.js';
 import { sembrarPrograma } from './prog_madurante.js';
 const J = (o, s = 200) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 // Colecciones que solo pueden modificar los correos de EDITORES (variable de Cloudflare, separados por coma).
@@ -60,6 +60,7 @@ export async function onRequest({ request, env, params }) {
     const dir = u.searchParams.get('dir') === 'asc' ? 'ASC' : 'DESC';
     if (c === 'prog_madurante') { try { await sembrarPrograma(db); } catch (e) { console.log('Programa madurante:', e && e.message); } }
     if (c === 'reg_calidad' || c === 'reg_aplic') { try { await migrarCalidad(db); } catch (e) { console.log('Migración calidad:', e && e.message); } }
+    if (c === 'reg_aplic' || c === 'prog_madurante') { try { await migrarCalidad(db); await sembrarPrograma(db); await migrarSinIdentificar(db); } catch (e) { console.log('Migración SAD:', e && e.message); } }
     const { results } = await db.prepare(`SELECT id, data FROM docs WHERE coll=?1 ORDER BY fecha ${dir} LIMIT ?2`).bind(c, lim).all();
     return J('[' + results.map(r => '{"id":' + JSON.stringify(r.id) + ',"data":' + r.data + '}').join(',') + ']');
   }
