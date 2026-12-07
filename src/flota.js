@@ -322,7 +322,7 @@ function flHMDraw(){const el=$('#flHM');if(!el)return;if(!FL.hm&&!FL.hmErr){el.i
 /* ---- frentes de cosecha mecanizada (asignación 26-27): cosechadoras y tractores de cada frente ---- */
 const flFreKey=m=>String(m.nombre||'').trim().replace(/^0+/,'');
 function flFre(m){const a=(typeof FL_FRENTE!=='undefined')&&(FL_FRENTE[flFreKey(m)]||FL_FRENTE[String(m.nombre||'').trim()]);return a?a[0]:''}
-function flFreDraw(){const el=$('#flFre');if(!el||!FL.d)return;const R=flRango(0),U=flU(),base=FL.d.maq.filter(m=>flPasa(m,'fre')),todos=Object.entries(FL_FRENTE);
+function flFreDraw(){const el=$('#flFre');if(!el||!FL.d)return;el.hidden=!FL.cos;if(!FL.cos)return;const c0=FL.cos;FL.cos=false;const base0=FL.d.maq.filter(m=>flPasa(m,'fre'));FL.cos=c0;const R=flRango(0),U=flU(),base=base0,todos=Object.entries(FL_FRENTE);
   const frs=[...new Set(todos.map(([,v])=>v[0]))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
   const rows=frs.map(fr=>{const M=base.filter(m=>flFre(m)===fr),ids=new Set(M.map(m=>m.id)),A=flAgg(ids,R),as=todos.filter(([,v])=>v[0]===fr),cos=as.filter(([,v])=>v[2]==='cosechadora'),tr=as.filter(([,v])=>v[2]==='tractor');
     const Mc=M.filter(m=>flEsCos(m)),Ac=flAgg(new Set(Mc.map(m=>m.id)),R),rep=M.filter(m=>flEst(m)==='Reportando').length,dias=Math.max(1,FL.per);
