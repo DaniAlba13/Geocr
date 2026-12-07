@@ -1107,7 +1107,6 @@ body.splashing{overflow:hidden}
     </div>
     <div class="fl-act" id="flAct"></div>
     <div id="flCos" hidden></div>
-    <div id="flFre"></div>
     <div class="fl-top">
       <div class="fl-kpis" id="flKpis"></div>
       <div class="fl-c fl-gc"><div class="fl-ch"><h2>Utilización de la flota</h2><span class="fl-cs" id="flGs"></span></div><div id="flGauge"></div></div>
@@ -3938,7 +3937,7 @@ function flCosDraw(M){const el=$('#flCos');if(!el)return;el.hidden=!FL.cos;if(!F
   <div class="fl-cosg">${C.map(f=>{const m=f.m,lh=f.h?f.c/f.h:null;return`<button class="fl-cosc${FL.sel===m.id?' sel':''}" data-id="${xesc(m.id)}"><div class="fl-cosh"><b>${xesc(m.nombre||m.id)}</b><span class="fl-pill" style="--c:${FL_EC[f.est]}">${f.est}</span></div><small>${xesc(m.modelo||'')} · ${xesc(ub(m))}</small>
     <div class="fl-cosk"><div><small>Horas</small><b>${fmt(f.h,1)}</b></div><div><small>Ralentí</small><b style="color:${f.ri>.35?'#FF6B6B':f.ri>.2?'#FFD166':'#fff'}">${f.ri==null?'–':fmt(f.ri*100,0)+' %'}</b></div><div><small>Comb. est.</small><b>${fmt(flV(f.c),0)} ${U}</b></div><div><small>${U}/h</small><b>${lh?fmt(flV(lh),1):'–'}</b></div></div>
     ${f.al.length?`<div class="fl-cosa">${f.al.map(x=>`<span style="--c:${x[0]==='crit'?'#FF6B6B':x[0]==='warn'?'#FFD166':'#7FC4FF'}">${x[1]}</span>`).join('')}</div>`:''}</button>`}).join('')||'<div class="fl-empty">No hay cosechadoras con estos filtros.</div>'}</div>
-  </div><div id="flHM"></div>`;flHMDraw();
+  </div><div id="flFre"></div><div id="flHM"></div>`;flHMDraw();
   $$('#flCos .fl-cosc').forEach(e=>e.onclick=()=>{FL.hmM=FL.sel===e.dataset.id?'':e.dataset.id;flSel(e.dataset.id)})}
 
 // ---- Harvest Monitor: cosechas registradas por las cosechadoras en Operations Center (/api/flota/cosecha) ----
