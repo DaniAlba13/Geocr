@@ -570,8 +570,8 @@ body.splashing{overflow:hidden}
       <div class="dd"><button type="button">GIS</button><div class="ddm"><a href="#cartografia">Cartografía</a><a href="#mapas">Gestión de mapas</a><a href="#muestreo">Puntos de muestreo</a></div></div>
       <div class="dd"><button type="button">Teledetección</button><div class="ddm"><a href="#alertas">Monitoreo satelital NAX</a><a href="#surcos">Surcos y despoblación</a><a href="#malezas">Detección de malezas <span class="pr">Próximamente</span></a></div></div>
       <div class="dd"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a><a href="#madurante">Programa de madurante</a></div></div>
-      <div class="dd"><button type="button">Maquinaria</button><div class="ddm"><a href="#flota">Flota John Deere</a><a href="#cosechadoras">Cosechadoras</a></div></div>
-      <div class="dd"><button type="button">Cosecha</button><div class="ddm"><a href="#avance">Avance de cosecha</a><a href="#cosecha">Piezas terminadas</a></div></div>
+      <a href="#flota">Maquinaria</a>
+      <div class="dd"><button type="button">Cosecha</button><div class="ddm"><a href="#avance">Avance de cosecha</a><a href="#cosecha">Piezas terminadas</a><a href="#cosechadoras">Cosechadoras</a></div></div>
       <a href="#riego">Riego inteligente <span class="beta">BETA</span></a>
     </nav>
   </div>
@@ -3861,7 +3861,7 @@ function flInit(){if(flInit.ok)return;flInit.ok=true;
     try{const r=await fetch('/api/flota/sync',{method:'POST'});const j=await r.json();if(!j.ok)throw new Error(j.error||'falló la sincronización');await flCargar(true)}catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{b.disabled=false;b.classList.remove('spin')}};
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#s-flota').classList.contains('on'))flDraw()},150)});
   setInterval(()=>{if($('#s-flota').classList.contains('on')&&!document.hidden)flCargar()},10*60e3)}
-function flShow(){flInit();const c=!!window.FL_COS_IR;if(c!==!!FL.cos||c){FL.cos=c;FL.sel=null;const b=$('#flCosB');if(b){b.classList.toggle('on',c);b.setAttribute('aria-pressed',c)}}if(FL.d)flDraw();flCargar();if(c)setTimeout(()=>{const e=$('#flCos');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)}
+function flShow(){flInit();const c=!!window.FL_COS_IR;{const ey=$('#s-flota .fl-eyebrow'),h=$('#s-flota h1');if(ey)ey.textContent=c?'Cosecha · Telemetría John Deere':'Maquinaria · Telemetría John Deere';if(h)h.textContent=c?'Cosechadoras':'Flota John Deere'}if(c!==!!FL.cos||c){FL.cos=c;FL.sel=null;const b=$('#flCosB');if(b){b.classList.toggle('on',c);b.setAttribute('aria-pressed',c)}}if(FL.d)flDraw();flCargar();if(c)setTimeout(()=>{const e=$('#flCos');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)}
 
 /* ================= informes descargables y apartado de cosechadoras ================= */
 /* alertas de diagnóstico John Deere (DTC) */
@@ -4188,8 +4188,8 @@ const HM_GR=[
   ['GIS','Cartografía, mapas y muestreo',[['cartografia','Cartografía','Busca cualquier tablón o pieza y ve su ficha completa.'],['mapas','Gestión de mapas','Lluvias, mapas temáticos y análisis de suelo listos para imprimir.'],['muestreo','Puntos de muestreo','Muestreo aleatorio representativo por ambiente.']]],
   ['Teledetección','Satélite y dron',[['alertas','Monitoreo satelital NAX','Qué piezas necesitan atención, cada día.'],['surcos','Surcos y despoblación','Conteo de plantas y fallas a partir del vuelo de dron.'],['malezas','Detección de malezas','Focos de maleza para aplicación localizada.',1]]],
   ['Aplicaciones','Dron',[['tasa-variada','Mapas de prescripción','Tasa variada para el dron desde las zonas NAX.'],['calidad','Calidad de aplicación','Cobertura, uniformidad y dosis de cada vuelo, por empresa.'],['madurante','Programa de madurante','Avance del programa: aplicado, pendiente y por empresa.']]],
-  ['Maquinaria','Telemetría de flota',[['flota','Flota John Deere','Horas, ralentí y combustible de cada máquina.'],['cosechadoras','Cosechadoras','Harvest Monitor: acres, rendimiento y basura por máquina.',0,'',1]]],
-  ['Cosecha','Zafra',[['avance','Avance de cosecha','El mapa se ilumina a medida que se cosecha.'],['cosecha','Piezas terminadas','Informe de cada quincena: TCA, rendimiento y más.']]],
+  ['Maquinaria','Telemetría de flota',[['flota','Flota John Deere','Horas, ralentí y combustible de cada máquina.']]],
+  ['Cosecha','Zafra',[['avance','Avance de cosecha','El mapa se ilumina a medida que se cosecha.'],['cosecha','Piezas terminadas','Informe de cada quincena: TCA, rendimiento y más.'],['cosechadoras','Cosechadoras','Harvest Monitor y frentes: acres, velocidad y basura por máquina.',0,'',1]]],
   ['Riego inteligente','Balance hídrico con clima y satélite',[['riego','Balance hídrico','Lámina a aplicar por pieza con lluvia, evapotranspiración y pronóstico.',0,'BETA']]]];
 const HM_IC=id=>{const a=HOME_APPS.find(x=>x.id===id);return a?a.ic:'<circle cx="12" cy="12" r="8" fill="#E3EEF8" stroke="#0E2A47" stroke-width="1.4"/><path d="M8 12h8M12 8v8" stroke="#0070C9" stroke-width="1.6"/>'};
 function hmInit(){const el=$('#hm');if(!el||el._ok)return;el._ok=1;
