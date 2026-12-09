@@ -7,7 +7,7 @@
 import { getJD } from './jd.js';
 
 const P = 'https://partnerapi.deere.com/platform', ORG = '1750121', AX = 'application/vnd.deere.axiom.v3+json';
-const POR_PAG = 30, MAX_LLAMADAS = 40;
+const POR_PAG = 30, MAX_LLAMADAS = 150;   // Workers Paid: hasta 1 000 llamadas por ejecución
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const clave = s => String(s || '').toUpperCase().replace(/\s+/g, '');
 
@@ -56,9 +56,16 @@ export async function avanzarCosecha(env, max = MAX_LLAMADAS) {
   const W = [], ahora = new Date().toISOString(); let hechos = 0, nuevas = 0, cortado = false;
   for (const f of F) {
     if (n >= max) { cortado = true; break; }
-    const x = await g(`${P}/organizations/${ORG}/fields/${f.id}/fieldOperations?fieldOperationType=HARVEST`);
+    // John Deere entrega las operaciones de 10 en 10 y sin orden de fecha: hay que recorrer todas las páginas
+    let x = await g(`${P}/organizations/${ORG}/fields/${f.id}/fieldOperations?fieldOperationType=HARVEST`);
     if (x.status !== 200 && x.status !== 404) { cortado = true; st.err = `operaciones: ${x.status}`; break; }
     const O = (x.json && x.json.values) || [], pend = [];
+    for (let i = 0; i < 30 && x.status === 200; i++) {
+      const nx = ((x.json && x.json.links) || []).find(l => l.rel === 'nextPage'); if (!nx) break;
+      x = await g(nx.uri); if (x.status !== 200) { cortado = true; st.err = `operaciones (página): ${x.status}`; break; }
+      O.push(...((x.json && x.json.values) || []));
+    }
+    if (cortado) break;
     for (const o of O) { const ver = o.modifiedTime || o.endDate || o.startDate || ''; if (prev.get(o.id) !== ver) pend.push([o, ver]); }
     if (n + pend.length > max && hechos) { cortado = true; break; }   // el campo se revisa completo en la próxima corrida
     const [lat, lon] = centro(f);
