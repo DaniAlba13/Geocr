@@ -153,6 +153,7 @@ export async function rutaFlota(request, env, path) {
   if (path[1] === 'combustible') return diagComb(env);
   if (path[1] === 'historia') return probarHistoria(env);
   if (path[1] === 'historia2') return probarMaquinas(env);
+  if (path[1] === 'medidas-prueba2') return probarMedidas2(env, new URL(request.url).searchParams.get('q') || '');
   if (path[1] === 'medidas-prueba') return probarMedidas(env, new URL(request.url).searchParams.get('q') || '');
   if (path[1] === 'cosecha') return rutaCosecha(env, new URL(request.url));   // cosechas del Harvest Monitor (tablero de cosechadoras); ?correr=1 avanza la carga
   if (path[1] === 'cosecha-prueba') return probarCosecha(env);   // prueba: operaciones de cosecha (Field Operations, permiso ag2)   // prueba: ¿John Deere entrega histórico (series de tiempo)?   // diagnóstico: qué dice John Deere del combustible de cada máquina
@@ -359,4 +360,25 @@ async function probarCosecha(env) {
     }
   }
   return J({ llamadas: n, campos_revisados: F.length, cosechas: out });
+}
+
+// ---- prueba 2: ¿qué recursos ofrece John Deere para una cosechadora? (enlaces, variantes de nombre, tipos de medición de cosecha) ----
+async function probarMedidas2(env, q) {
+  const PL = 'https://partnerapi.deere.com/platform', AX = 'application/vnd.deere.axiom.v3+json', out = [], fin = new Date(), ini = new Date(Date.now() - 3 * 864e5), iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const res = (x, n = 900) => ({ estado: x.status, rels: ((x.json && x.json.links) || []).map(l => l.rel), claves: x.json && typeof x.json === 'object' ? Object.keys(x.json).slice(0, 30) : [], muestra: (x.txt || '').replace(/\s+/g, ' ').slice(0, n) });
+  const pr = async (n, u, acc) => { try { out.push({ api: n, url: u.replace(PL, ''), ...res(await getJD(env, u, acc)) }); } catch (e) { out.push({ api: n, error: String(e.message || e) }); } };
+  const r = await getJD(env, `${EQ}?organizationIds=1750121&itemLimit=100`, 'application/json'), V = (r.json && r.json.values) || [];
+  const v = V.find(x => String(x.name || '').includes(q || '25106')) || V.find(x => /CH5|CH6/i.test(JSON.stringify(x)));
+  if (!v) return J({ error: 'equipo no encontrado', nombres: V.slice(0, 10).map(x => x.name) });
+  const id = v.id; out.push({ equipo: v.name, id, claves_equipo: Object.keys(v), vin: v.serialNumber || v.vin || v.identificationNumber || '' });
+  await pr('organización', `${PL}/organizations/1750121`, AX);
+  await pr('máquina (enlaces)', `${PL}/machines/${id}`, AX);
+  for (const n of ['engineHours', 'hoursOfOperation', 'operatingHours', 'distanceTraveled', 'deviceStateReports', 'machineMeasurements', 'measurements', 'machineMeasurementDefinitions', 'sensorData', 'machineUtilization', 'utilization', 'fuelUsage', 'fuelLevels', 'loadFactor', 'engineSpeed'])
+    await pr('máquina/' + n, `${PL}/machines/${id}/${n}?startDate=${iso(ini)}&endDate=${iso(fin)}`, AX);
+  await pr('machineMeasurements (json)', `${PL}/machines/${id}/machineMeasurements`, 'application/json');
+  await pr('org machines (enlaces 1)', `${PL}/organizations/1750121/machines?itemLimit=1`, AX);
+  // tipos de medición disponibles en la última cosecha registrada
+  const c = await env.DB.prepare("SELECT id FROM cos_op ORDER BY inicio DESC LIMIT 1").first().catch(() => null);
+  if (c) { await pr('cosecha: operación', `${PL}/fieldOperations/${c.id}`, AX); await pr('cosecha: tipos de medición', `${PL}/fieldOperations/${c.id}/measurementTypes`, AX); }
+  return J({ pruebas: out });
 }
