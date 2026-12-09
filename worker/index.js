@@ -51,7 +51,9 @@ export default {
       if (H === 10 || H === 18) ctx.waitUntil(dispararRobot(env, `0 ${H} * * *`));
       ctx.waitUntil(syncFlota(env).catch(e => console.log('Flota:', e && e.message)).then(() => avanzarHistoria(env)).catch(e => console.log('Historial:', e && e.message)));
     } else if (event.cron === '*/5 * * * *') {
-      if (env.HIST_ACTIVO === '1') ctx.waitUntil(avanzarHistoria(env).catch(e => console.log('Historial:', e && e.message)).then(() => avanzarCosecha(env)).catch(e => console.log('Cosechas:', e && e.message)));
+      // Workers Paid: varias páginas de campos por corrida (una vuelta completa en ~3 h) mientras quede cupo de llamadas
+      const cosechas = async () => { let usadas = 0; for (let i = 0; i < 6 && usadas < 450; i++) { const r = await avanzarCosecha(env); usadas += (r && r.llamadas) || 0; if (!r || r.err || r.pausa) break; } };
+      if (env.HIST_ACTIVO === '1') ctx.waitUntil(avanzarHistoria(env).catch(e => console.log('Historial:', e && e.message)).then(cosechas).catch(e => console.log('Cosechas:', e && e.message)));
       else ctx.waitUntil(avanzarCosecha(env).catch(e => console.log('Cosechas:', e && e.message)));   // plan gratuito: un solo trabajo por corrida (límite de 50 llamadas)
     }
     else ctx.waitUntil(dispararRobot(env, event.cron));
