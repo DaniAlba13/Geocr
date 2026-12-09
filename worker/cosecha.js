@@ -7,7 +7,7 @@
 import { getJD } from './jd.js';
 
 const P = 'https://partnerapi.deere.com/platform', ORG = '1750121', AX = 'application/vnd.deere.axiom.v3+json';
-const POR_PAG = 60, MAX_LLAMADAS = 250;   // Workers Paid: hasta 1 000 llamadas por ejecución
+const POR_PAG = 30, MAX_LLAMADAS = 250;   // Workers Paid: hasta 1 000 llamadas por ejecución
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const clave = s => String(s || '').toUpperCase().replace(/\s+/g, '');
 
@@ -87,7 +87,8 @@ export async function avanzarCosecha(env, max = MAX_LLAMADAS) {
   }
   // avanzar el cursor; al terminar la lista de campos se empieza otra vuelta
   st.off = off + hechos; st.total = total; st.ult = ahora; if (!cortado) st.err = null;
-  if (F.length < POR_PAG && !cortado && hechos === F.length) { st.off = 0; st.vuelta = (st.vuelta || 0) + 1; st.fin_vuelta = ahora; }
+  const hayMas = ((pg.json && pg.json.links) || []).some(l => l.rel === 'nextPage') || (total && off + F.length < total);
+  if (!hayMas && !cortado && hechos === F.length) { st.off = 0; st.vuelta = (st.vuelta || 0) + 1; st.fin_vuelta = ahora; }
   st.revisados = Math.max(st.revisados || 0, st.vuelta ? (total || 0) : st.off);
   W.push(guardarEstado(db, st));
   for (let i = 0; i < W.length; i += 50) await db.batch(W.slice(i, i + 50));
