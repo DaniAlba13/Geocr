@@ -568,6 +568,7 @@ body.splashing{overflow:hidden}
 .ntT{position:fixed;right:18px;bottom:18px;z-index:210;display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;max-width:380px;background:#0E2A47;color:#fff;border-left:5px solid #F2A900;border-radius:10px;padding:12px 14px;box-shadow:0 12px 34px rgba(14,42,71,.4);animation:ntEntra .35s ease-out}
 .ntT.crit{border-left-color:#EE3B33}.ntT b{grid-column:1/2;font-size:13.5px}.ntT span{grid-column:1/2;font-size:12px;opacity:.85}.ntT button{grid-row:1/3;grid-column:2;border:0;border-radius:6px;background:#0070C9;color:#fff;font:600 12px Inter,Arial;padding:7px 12px;cursor:pointer}.ntT .x{grid-column:3;background:none;padding:4px;font-size:14px;opacity:.7}
 @keyframes ntEntra{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.hm-dia{margin:0;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 6px 0 14px;border:1px solid #2A4360;border-radius:8px;color:#B9CDE2;font-weight:700;font-size:13px;cursor:pointer}.hm-dia.on{background:#FF9F1C;border-color:#FF9F1C;color:#0E2A47}.hm-dia input{background:transparent;border:0;color:inherit;font:inherit;color-scheme:dark;padding:2px}.hm-dia.on input{color-scheme:light}
 </style>
 </head>
 <body class="splashing">
@@ -3963,14 +3964,14 @@ function flCosDraw(M){const el=$('#flCos');if(!el)return;el.hidden=!FL.cos;if(!F
   $$('#flCos .fl-cosc').forEach(e=>e.onclick=()=>{FL.hmM=FL.sel===e.dataset.id?'':e.dataset.id;flSel(e.dataset.id)})}
 
 // ---- Harvest Monitor: cosechas registradas por las cosechadoras en Operations Center (/api/flota/cosecha) ----
-const HM_AC=2.4710538,HM_P={'30':'30 días','90':'90 días','180':'6 meses',todo:'Todo'};
+const HM_AC=2.4710538,HM_P={'1':'Hoy','7':'7 días','30':'30 días','90':'90 días','180':'6 meses',todo:'Todo'};
 function flHMCargar(correr){if(FL.hmCarg)return;FL.hmCarg=true;fetch('/api/flota/cosecha'+(correr?'?correr=1':''),{cache:'no-store'}).then(r=>r.ok?r.json():r.json().then(j=>{throw new Error(j.error||r.status)}))
   .then(j=>{FL.hm=j;FL.hmErr=null}).catch(e=>{FL.hmErr=String(e.message||e)}).finally(()=>{FL.hmCarg=false;flHMDraw()})}
 const hmDia=t=>t?new Date(Date.parse(t)-4*36e5).toISOString().slice(0,10):'';
 function hmUb(o){if(o.lat!=null&&typeof pieceAt==='function'){const i=pieceAt(o.lon,o.lat);if(i>=0){const p=EMBED_PIECES[i];return{div:DIVN[p[0]]||'',tab:p[1]}}}return{div:'',tab:''}}
 function hmNom(){const M=new Map();((FL.d&&FL.d.maq)||[]).forEach(m=>[m.id,m.pin,m.serie].filter(Boolean).forEach(k=>M.set(String(k).toUpperCase().replace(/\s+/g,''),m)));return M}
-function hmOps(){const H=FL.hm;if(!H)return[];const p=FL.hmP||'todo',lim=p==='todo'?'':hmDia(new Date(Date.now()-(+p)*864e5).toISOString());
-  return H.ops.filter(o=>!lim||hmDia(o.inicio)>=lim).map(o=>({...o,dia:hmDia(o.inicio),ac:o.area!=null?o.area*HM_AC:null,tac:o.tha!=null&&o.tha>0?o.tha/HM_AC:null,maqs:(o.maq||'').split(',').filter(Boolean),...hmUb(o)}))}
+function hmOps(){const H=FL.hm;if(!H)return[];const p=FL.hmP||'todo',dia1=p.startsWith('d:')?p.slice(2):'',lim=dia1||(p==='todo'?'':hmDia(new Date(Date.now()-(+p-1)*864e5).toISOString()));
+  return H.ops.filter(o=>(!lim||hmDia(o.inicio)>=lim)&&(!dia1||hmDia(o.inicio)===dia1)).map(o=>({...o,dia:hmDia(o.inicio),ac:o.area!=null?o.area*HM_AC:null,tac:o.tha!=null&&o.tha>0?o.tha/HM_AC:null,maqs:(o.maq||'').split(',').filter(Boolean),...hmUb(o)}))}
 function hmRes(O){let ac=0,t=0,tb=0,b=0,av=0,v=0,act=0;O.forEach(o=>{const w=o.w||1,a=o.ac>0?o.ac*w:0,tt=o.t>0?o.t*w:0;ac+=a;if(a&&o.vel>0){av+=a;v+=o.vel*a}if(tt){t+=tt;if(a)act+=a;if(o.basura>0){tb+=tt;b+=o.basura*tt}}});
   return{n:O.length,ac,t,tac:act?t/act:null,bas:tb?b/tb:null,vel:av?v/av:null,cd:O.filter(o=>o.ac>0).length,cr:O.filter(o=>o.t>0).length}}
 function flHMDraw(){const el=$('#flHM');if(!el)return;if(!FL.hm&&!FL.hmErr){el.innerHTML='<div class="fl-c"><div class="fl-empty">Cargando cosechas del Harvest Monitor…</div></div>';flHMCargar();return}
@@ -3994,7 +3995,7 @@ function flHMDraw(){const el=$('#flHM');if(!el)return;if(!FL.hm&&!FL.hmErr){el.i
   const vel=`<div class="hm-v2"><div><h3 class="hm-h">Velocidad de avance por mes <small>km/h · promedio ponderado por área</small></h3>${vbar(vM,k=>MES[+k.slice(5,7)-1]+' '+k.slice(2,4))}</div><div><h3 class="hm-h">Velocidad de avance por día <small>últimos 20 días con cosecha</small></h3>${vbar(vD,k=>k.slice(8)+'/'+k.slice(5,7))}</div></div>`;
   const bars=D.length?`<div class="hm-bars">${D.map(([d,v])=>`<div class="hm-b" title="${d}: ${fmt(v,1)} ac"><span style="height:${Math.max(2,v/mx*100)}%"></span><small>${d.slice(8)}/${d.slice(5,7)}</small></div>`).join('')}</div>`:'<div class="fl-empty">Sin acres registrados en este período.</div>';
   const kp=(t,v,s)=>`<div class="hm-k"><small>${t}</small><b>${v}</b><span>${s}</span></div>`,M=sel?MB.get(sel):null;
-  el.innerHTML=`<div class="fl-c"><div class="fl-ch"><h2>Harvest Monitor${sel?` · ${xesc(nm(sel))}`:''} <span class="fl-badge">${R.n}</span></h2><div class="hm-per">${Object.entries(HM_P).map(([k,v])=>`<button class="fl-tg${(FL.hmP||'todo')===k?' on':''}" data-p="${k}">${v}</button>`).join('')}<button class="fl-tg" id="hmCsv" title="Descargar las cosechas en Excel (CSV)">⬇ Excel</button><button class="fl-tg" id="hmUp" title="Revisar más campos ahora">${FL.hmCarg?'Actualizando…':'↻ Actualizar'}</button></div></div>
+  el.innerHTML=`<div class="fl-c"><div class="fl-ch"><h2>Harvest Monitor${sel?` · ${xesc(nm(sel))}`:''} <span class="fl-badge">${R.n}</span></h2><div class="hm-per">${Object.entries(HM_P).map(([k,v])=>`<button class="fl-tg${(FL.hmP||'todo')===k?' on':''}" data-p="${k}">${v}</button>`).join('')}<label class="hm-dia${(FL.hmP||'').startsWith('d:')?' on':''}" title="Ver un día específico">Día <input type="date" id="hmDia" value="${(FL.hmP||'').startsWith('d:')?FL.hmP.slice(2):''}" max="${hmDia(new Date().toISOString())}"></label><button class="fl-tg" id="hmCsv" title="Descargar las cosechas en Excel (CSV)">⬇ Excel</button><button class="fl-tg" id="hmUp" title="Revisar más campos ahora">${FL.hmCarg?'Actualizando…':'↻ Actualizar'}</button></div></div>
   <div class="hm-sel"><label>Ver <select id="hmMaq"><option value="">Todas las cosechadoras (${CO.length})</option>${PMa.map(a=>`<option value="${xesc(a.id)}"${a.id===sel?' selected':''}>${xesc(nm(a.id))}${a.n?` · ${a.n} cosecha${a.n>1?'s':''}`:' · sin registros'}</option>`).join('')}</select></label>${sel?`<button class="fl-tg" id="hmTodas">✕ Ver todas</button><span class="fl-cs">${xesc(M&&M.modelo||'')} ${xesc(sel)}</span>`:`<span class="fl-cs">${conD} de ${CO.length} cosechadoras con cosechas registradas</span>`}</div>
   <p class="fl-nota">${carga}${st.err?` · <span style="color:#FFD166">Último aviso de John Deere: ${xesc(st.err)}</span>`:''}${FL.hmErr?` · <span style="color:#FF6B6B">${xesc(FL.hmErr)}</span>`:''}</p>
   <div class="hm-kg">${kp('Acres registrados',fmt(R.ac,R.ac<100?1:0),`${R.cd} de ${R.n} cosechas con área`)}${kp('Toneladas registradas',fmt(R.t,R.t<100?1:0),`${R.cr} cosechas con rendimiento`)}
@@ -4009,6 +4010,7 @@ function flHMDraw(){const el=$('#flHM');if(!el)return;if(!FL.hm&&!FL.hmErr){el.i
   <div class="fl-tw"><table class="fl-t"><thead><tr><th>Fecha</th><th>Ubicación</th><th>Cosechadoras</th><th class="n">Acres</th><th class="n">t/acre</th><th class="n">% basura</th><th class="n">km/h</th><th>Variedad</th></tr></thead><tbody>
   ${O.slice(0,sel?300:80).map(o=>`<tr><td>${o.dia}</td><td>${o.tab?`${xesc(o.div)} · Tablón ${xesc(o.tab)}`:`<small>Campo ${xesc((o.nombre||o.campo||'').slice(0,8))}</small>`}</td><td>${o.mid.map(k=>k===sel?`<b>${xesc(nm(k))}</b>`:xesc(nm(k))).join(', ')||'–'}</td><td class="n">${o.ac>0?fmt(o.ac,1):'<small>sin registro</small>'}</td><td class="n">${o.tac?fmt(o.tac,2):'–'}</td><td class="n">${o.basura>0?fmt(o.basura,1):'–'}</td><td class="n">${o.vel>0?fmt(o.vel,1):'–'}</td><td>${xesc(o.variedad||'')}</td></tr>`).join('')||'<tr><td colspan="8">Todavía no hay cosechas cargadas. La carga avanza sola cada 5 minutos.</td></tr>'}</tbody></table></div></div>`;
   $$('#flHM .hm-per [data-p]').forEach(b=>b.onclick=()=>{FL.hmP=b.dataset.p;flHMDraw()});
+  {const di=$('#hmDia');if(di)di.onchange=()=>{FL.hmP=di.value?'d:'+di.value:'todo';flHMDraw()}}
   $('#hmUp').onclick=()=>{flHMCargar(true);flHMDraw()};
   const ver=id=>{FL.hmM=id;flHMDraw();$('#flHM').scrollIntoView({behavior:'smooth',block:'start'})};
   $('#hmMaq').onchange=e=>ver(e.target.value);if($('#hmTodas'))$('#hmTodas').onclick=()=>ver('');
