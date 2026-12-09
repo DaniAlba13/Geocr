@@ -92,6 +92,18 @@ export async function rutaCosecha(env, url) {
   await tablasCos(env.DB);
   let corrida = null;
   if (url.searchParams.get('correr')) { try { corrida = await avanzarCosecha(env); } catch (e) { corrida = { error: String(e && e.stack || e) }; } }
+  if (url.searchParams.get('diag')) {   // diagnóstico: ¿John Deere pagina las operaciones de cosecha de un campo?
+    const top = (await env.DB.prepare('SELECT campo, COUNT(*) n, MAX(inicio) ult FROM cos_op GROUP BY campo ORDER BY n DESC LIMIT 3').all()).results || [];
+    const out = { top, campos: [] };
+    for (const c of top.slice(0, 2)) {
+      let u = `${P}/organizations/${ORG}/fields/${c.campo}/fieldOperations?fieldOperationType=HARVEST`, pags = [];
+      for (let i = 0; u && i < 6; i++) { const x = await getJD(env, u, AX); const V = (x.json && x.json.values) || [];
+        pags.push({ st: x.status, n: V.length, total: x.json && x.json.total, ini: V.map(o => o.startDate).sort().slice(0, 1).concat(V.map(o => o.startDate).sort().slice(-1)), rels: ((x.json && x.json.links) || []).map(l => l.rel) });
+        const nx = ((x.json && x.json.links) || []).find(l => l.rel === 'nextPage'); u = nx ? nx.uri : null; }
+      out.campos.push({ campo: c.campo, pags });
+    }
+    return J(out);
+  }
   const desde = url.searchParams.get('desde') || '2000-01-01';
   const r = await env.DB.prepare('SELECT id,campo,nombre,inicio,fin,maq,area,t,tha,basura,vel,humedo,variedad,lat,lon,est FROM cos_op WHERE inicio >= ?1 ORDER BY inicio DESC LIMIT 4000').bind(desde).all();
   return J({ estado: await leerEstado(env.DB), corrida, ops: r.results || [] });
