@@ -345,28 +345,30 @@ function flInfDlg(maqId){if(!FL.d){alert('Espera a que carguen los datos de la f
   const OPC=CS?[['frentes','Todos los frentes'],['frente','Un frente'],['maq','Una cosechadora']]:[['flota','Toda la flota'],['tipo','Un tipo de máquina'],['maq','Una máquina']];
   const alc=maqId&&M.some(m=>m.id===maqId)?'maq':CS?'frentes':'flota';
   d.innerHTML=`<div class="fl-dlgc" role="dialog" aria-modal="true" aria-labelledby="flIdT"><div class="fl-dlgh"><h2 id="flIdT">Generar informe</h2><button type="button" class="fl-dlgx" aria-label="Cerrar">✕</button></div>
+  ${CS?`<label>Tipo de informe</label><div class="fl-seg fl-idK"><button type="button" data-k="al" class="on">Alertas</button><button type="button" data-k="graf">Indicadores con gráficas</button></div>`:''}
   <label>Alcance</label><div class="fl-seg fl-idA">${OPC.map(([k,t])=>`<button type="button" data-a="${k}"${k===alc?' class="on"':''}>${t}</button>`).join('')}</div>
   <div class="fl-idS" data-s="flota"><small>Usa los filtros que tengas puestos: ${xesc(flFiltrosTxt())}.</small></div>
   <div class="fl-idS" data-s="tipo"><select id="flIdT2">${TP.map(t=>`<option${FL.f.tipo.size===1&&FL.f.tipo.has(t)?' selected':''}>${xesc(t)}</option>`).join('')}</select></div>
   <div class="fl-idS" data-s="frentes"><small>Un resumen por frente de cosecha (cosechadoras y tractores asignados) y las alertas de cada uno.</small></div>
   <div class="fl-idS" data-s="frente"><select id="flIdFr">${FR.map(f=>`<option${FL.f.fre.size===1&&FL.f.fre.has(f)?' selected':''}>${xesc(f)}</option>`).join('')}</select></div>
   <div class="fl-idS" data-s="maq"><select id="flIdM">${M.map(m=>`<option value="${xesc(m.id)}"${m.id===(maqId||FL.sel)?' selected':''}>${xesc(m.nombre||m.id)} · ${xesc(m.modelo||flTipo(m))}${flFre(m)?' · '+xesc(flFre(m)):''}</option>`).join('')}</select></div>
-  <label>Contenido</label><div class="fl-seg fl-idC"><button type="button" data-c="corto" class="on">Resumido: alertas y parámetros clave</button><button type="button" data-c="completo">Completo</button></div>
+  <div class="fl-idCw"><label>Contenido</label><div class="fl-seg fl-idC"><button type="button" data-c="corto" class="on">Resumido: alertas y parámetros clave</button><button type="button" data-c="completo">Completo</button></div></div>
   <label for="flIdN">Anotación <small>(opcional, aparece al inicio del informe)</small></label><textarea id="flIdN" rows="4" maxlength="1500" placeholder="Ej.: la 24081 estuvo en el taller el martes; revisar el ralentí del Frente 2 con los operadores."></textarea>
   <label for="flIdP">Firma o responsable <small>(opcional)</small></label><input id="flIdP" maxlength="80" placeholder="Nombre y cargo">
   <p class="fl-idPer">Período: ${(()=>{const[a,b]=flRango(0);return a.split('-').reverse().join('/')+' al '+b.split('-').reverse().join('/')})()} · se cambia arriba en el tablero.</p>
   <div class="fl-dlgb"><button type="button" class="fl-btn" data-x>Cancelar</button><button type="button" class="fl-btn fl-btn-p" id="flIdGo">Generar PDF</button></div></div>`;
   try{$('#flIdN').value=localStorage.getItem('flInfNota')||'';$('#flIdP').value=localStorage.getItem('flInfFirma')||''}catch(e){}
-  let A=alc,C='corto';const vis=()=>$$('#flInfDlg .fl-idS').forEach(e=>e.hidden=e.dataset.s!==A);vis();
+  let A=alc,C='corto',K='al';$$('#flInfDlg .fl-idK button').forEach(b=>b.onclick=()=>{K=b.dataset.k;$$('#flInfDlg .fl-idK button').forEach(x=>x.classList.toggle('on',x===b));$('#flInfDlg .fl-idCw').hidden=K==='graf'});const vis=()=>$$('#flInfDlg .fl-idS').forEach(e=>e.hidden=e.dataset.s!==A);vis();
   $$('#flInfDlg .fl-idA button').forEach(b=>b.onclick=()=>{A=b.dataset.a;$$('#flInfDlg .fl-idA button').forEach(x=>x.classList.toggle('on',x===b));vis()});
   $$('#flInfDlg .fl-idC button').forEach(b=>b.onclick=()=>{C=b.dataset.c;$$('#flInfDlg .fl-idC button').forEach(x=>x.classList.toggle('on',x===b))});
   const cerrar=()=>{d.hidden=true};d.hidden=false;d.onclick=e=>{if(e.target===d)cerrar()};$('#flInfDlg .fl-dlgx').onclick=cerrar;$('#flInfDlg [data-x]').onclick=cerrar;
   $('#flIdGo').onclick=()=>{const nota=$('#flIdN').value.trim(),firma=$('#flIdP').value.trim();try{localStorage.setItem('flInfNota',nota);localStorage.setItem('flInfFirma',firma)}catch(e){}
-    const o={alc:A,cont:C,nota,firma};if(A==='frente')o.fr=$('#flIdFr').value;if(A==='maq')o.id=$('#flIdM').value;if(A==='tipo')o.tipo=$('#flIdT2').value;o.cos=CS;cerrar();flPdf2(o)}}
+    const o={alc:A,cont:C,nota,firma};if(A==='frente')o.fr=$('#flIdFr').value;if(A==='maq')o.id=$('#flIdM').value;if(A==='tipo')o.tipo=$('#flIdT2').value;o.cos=CS;o.tipoInf=K;cerrar();flPdf2(o)}}
 async function flPdf2(o){const w=window.open('','_blank');if(!w){alert('El navegador bloqueó la ventana del informe: permite las ventanas emergentes para esta página.');return}
   w.document.write('<p style="font:14px Arial;padding:24px;color:#0E2A47">Preparando el informe…</p>');const[a,b]=flRango(0);let L=null;
   try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${o.alc==='maq'?'&id='+encodeURIComponent(o.id):''}`,{cache:'no-store'});if(r.ok)L=await r.json()}catch(e){}
-  w.document.open();w.document.write(flPdfHtml2(o,L));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)}
+  if(o.tipoInf==='graf'&&!FL.hm){try{const r=await fetch('/api/flota/cosecha',{cache:'no-store'});if(r.ok)FL.hm=await r.json()}catch(e){}}
+  w.document.open();w.document.write(o.tipoInf==='graf'?flPdfGraf(o):flPdfHtml2(o,L));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)}
 function flPdfHtml2(o,ALJ){
   if(o.cont==='completo'&&(o.alc==='maq'||o.alc==='flota')){let h=flPdfHtml(o.alc==='maq'?o.id:null,ALJ);return h.replace('</header>','</header>'+flNotaHtml(o))}
   const U=flU(),logo=($('.bico')||{}).src||'',hoy=new Date().toLocaleString('es-DO',{dateStyle:'long',timeStyle:'short'}),esc=xesc,fd=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
@@ -438,3 +440,55 @@ function flNotiInit(){const acc=$('#s-flota .fl-acc');if(!acc||$('#ntB'))return;
   w.innerHTML='<button type="button" id="ntB" class="ntB" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alertas<span id="ntN" hidden>0</span></button><div id="ntP" class="ntP" hidden></div>';acc.prepend(w);
   $('#ntB').onclick=e=>{e.stopPropagation();$('#ntP').hidden=!$('#ntP').hidden};$('#ntP').onclick=e=>e.stopPropagation();document.addEventListener('click',()=>{const p=$('#ntP');if(p)p.hidden=true});
   if(FL.d){FLN.items=flNotiCalc(FL.d);flNotiPintar()}setInterval(()=>{if($('#s-flota').classList.contains('on'))flNotiCargar()},10*6e4)}
+
+/* ================= informe de indicadores con gráficas (cosechadoras) ================= */
+function flSvgBarras(X,S,o={}){const W=700,H=o.h||190,L=44,R=10,T=22,B=o.rot?44:26,n=X.length;if(!n)return'<p class="d">Sin datos en el período.</p>';
+  const tot=X.map((_,i)=>S.reduce((a,s)=>a+(s.v[i]||0),0)),mx=Math.max(...(o.max?[o.max]:tot),1e-9),nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p},top=nice(mx),bw=(W-L-R)/n,y=v=>T+(H-T-B)*(1-v/top);
+  let g='';for(let k=0;k<=4;k++){const v=top*k/4,yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#E5EBF1"/><text x="${L-6}" y="${yy+3}" text-anchor="end" font-size="9" fill="#5B6B7C">${fmt(v,v<10&&top<10?1:0)}</text>`}
+  const paso=Math.ceil(n/(o.rot?31:16));
+  X.forEach((x,i)=>{let acc=0;const x0=L+i*bw+bw*.15,w=Math.max(bw*.7,1);S.forEach(s=>{const v=s.v[i]||0;if(v>0){g+=`<rect x="${x0}" y="${y(acc+v)}" width="${w}" height="${y(acc)-y(acc+v)}" fill="${s.c}" rx="1.5"><title>${xesc(x)} · ${s.n}: ${fmt(v,1)}</title></rect>`;acc+=v}});
+    if(o.lab&&tot[i]>0&&n<=16)g+=`<text x="${x0+w/2}" y="${y(tot[i])-3}" text-anchor="middle" font-size="9" fill="#0E2A47">${fmt(tot[i],o.dec??0)}</text>`;
+    if(i%paso===0)g+=o.rot?`<text transform="translate(${x0+w/2},${H-B+8}) rotate(-45)" text-anchor="end" font-size="8.5" fill="#5B6B7C">${xesc(x)}</text>`:`<text x="${x0+w/2}" y="${H-B+13}" text-anchor="middle" font-size="9" fill="#5B6B7C">${xesc(x)}</text>`});
+  const ley=S.length>1?`<div class="ley">${S.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')}</div>`:'';
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%">${g}<text x="${L-6}" y="10" text-anchor="end" font-size="9" font-weight="700" fill="#5B6B7C">${o.u||''}</text></svg>${ley}`}
+function flPdfGraf(o){const U=flU(),logo=($('.bico')||{}).src||'',hoy=new Date().toLocaleString('es-DO',{dateStyle:'long',timeStyle:'short'}),esc=xesc,[a,b]=flRango(0),fd=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
+  const COS=FL.d.maq.filter(flEsCos),M=o.alc==='maq'?FL.d.maq.filter(m=>m.id===o.id):o.alc==='frente'?COS.filter(m=>flFre(m)===o.fr):COS.filter(m=>flFre(m)),ids=new Set(M.map(m=>m.id)),byId=new Map(M.map(m=>[m.id,m]));
+  const dias=[];for(let t=Date.parse(a+'T12:00:00Z');t<=Date.parse(b+'T12:00:00Z');t+=864e5)dias.push(new Date(t).toISOString().slice(0,10));
+  const porMes=dias.length>45,meses=[...new Set(dias.map(d=>d.slice(0,7)))],MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mlab=k=>MES[+k.slice(5,7)-1]+' '+k.slice(2,4),dlab=d=>d.slice(8,10)+'/'+d.slice(5,7);
+  const R=FL.d.dia.filter(r=>ids.has(r.id)&&r.fecha>=a&&r.fecha<=b);
+  const acum=(keys,kf,f)=>{const m=new Map(keys.map(k=>[k,0]));R.forEach(r=>{const k=kf(r.fecha);if(m.has(k))m.set(k,m.get(k)+f(r))});return keys.map(k=>m.get(k))};
+  const ral=r=>r.hist?0:Math.min(r.ralenti||0,r.horas||0),tra=r=>Math.max(0,(r.horas||0)-ral(r)),lr=r=>{const m=byId.get(r.id);return(m&&m.espec&&m.espec.lh_ral)||2.5},cRal=r=>Math.min(flC(r),ral(r)*lr(r)),cTra=r=>Math.max(0,flC(r)-cRal(r));
+  const dd=d=>d,mm=d=>d.slice(0,7);
+  const sH=(keys,kf)=>[{n:'Trabajando',c:'#2E9E5B',v:acum(keys,kf,tra)},{n:'Ralentí',c:'#F2A900',v:acum(keys,kf,ral)}];
+  const sC=(keys,kf)=>[{n:'Trabajando',c:'#0070C9',v:acum(keys,kf,r=>flV(cTra(r)))},{n:'En ralentí',c:'#EE3B33',v:acum(keys,kf,r=>flV(cRal(r)))}];
+  /* Harvest Monitor */
+  const NM=hmNom(),H=(FL.hm&&FL.hm.ops)||[],OP=[];H.forEach(op=>{const d=hmDia(op.inicio);if(d<a||d>b)return;const ms=(op.maq||'').split(',').filter(Boolean).map(k=>{const m=NM.get(k);return m?m.id:k}).filter(id=>ids.has(id));if(!ms.length)return;const w=ms.length/((op.maq||'').split(',').filter(Boolean).length||1);OP.push({d,ac:op.area!=null?op.area*HM_AC*w:0,vel:op.vel,t:op.t>0?op.t*w:0})});
+  const hm=(keys,kf)=>{const ac=new Map(keys.map(k=>[k,0])),va=new Map(keys.map(k=>[k,[0,0]]));OP.forEach(x=>{const k=kf(x.d);if(!ac.has(k))return;ac.set(k,ac.get(k)+x.ac);if(x.vel>0&&x.ac>0){const p=va.get(k);p[0]+=x.vel*x.ac;p[1]+=x.ac}});return{ac:keys.map(k=>ac.get(k)),vel:keys.map(k=>{const p=va.get(k);return p[1]?p[0]/p[1]:0})}};
+  const hD=hm(dias,dd),hM=hm(meses,mm),T={h:0,i:0,c:0,ci:0,ac:0,t:0};R.forEach(r=>{T.h+=r.horas||0;T.i+=ral(r);T.c+=flC(r);T.ci+=cRal(r)});OP.forEach(x=>{T.ac+=x.ac;T.t+=x.t});
+  const vAll=(()=>{let s=0,w=0;OP.forEach(x=>{if(x.vel>0&&x.ac>0){s+=x.vel*x.ac;w+=x.ac}});return w?s/w:null})();
+  const hrep=R.filter(r=>!r.hist).reduce((s,r)=>s+(r.horas||0),0),pr=hrep?T.i/hrep*100:null;
+  const bloque=(t,sub,dia,mes)=>`<div class="g"><h3>${t} <small>${sub}</small></h3>${porMes?`<h4>Por mes</h4>${mes}<h4>Por día</h4>`:''}${dia}</div>`;
+  const kD=dias.map(dlab),kM=meses.map(mlab),rot=dias.length>16;
+  let titulo=o.alc==='maq'?'Indicadores de cosechadora':o.alc==='frente'?'Indicadores de '+o.fr:'Indicadores de cosecha por frente',alcance=o.alc==='maq'?((M[0]&&(M[0].nombre||M[0].id))||'')+(M[0]&&flFre(M[0])?' · '+flFre(M[0]):''):o.alc==='frente'?o.fr+' · '+M.length+' cosechadoras':'Todos los frentes · '+M.length+' cosechadoras';
+  let cuerpo=`<div class="k"><div><small>Horas de motor</small><b>${fmt(T.h,0)} h</b></div><div><small>Ralentí</small><b>${pr==null?'–':fmt(pr,0)+' %'}</b></div><div><small>Combustible est.</small><b>${fmt(flV(T.c),0)} ${U}</b></div><div><small>Acres cosechados</small><b>${fmt(T.ac,0)}</b></div><div><small>Velocidad de avance</small><b>${vAll?fmt(vAll,1)+' km/h':'–'}</b></div></div>`;
+  if(o.alc==='frentes'){const FR=flFrentesLista();cuerpo+=`<div class="g"><h3>Comparación por frente</h3><table><tr><th>Frente</th><th class="n">Cosechadoras</th><th class="n">Horas</th><th class="n">Ralentí</th><th class="n">Comb. (${U})</th><th class="n">Acres</th><th class="n">${U}/acre</th></tr>${FR.map(fr=>{const I=new Set(M.filter(m=>flFre(m)===fr).map(m=>m.id)),Rf=R.filter(r=>I.has(r.id)),h=Rf.reduce((s,r)=>s+(r.horas||0),0),hr=Rf.filter(r=>!r.hist).reduce((s,r)=>s+(r.horas||0),0),i=Rf.reduce((s,r)=>s+ral(r),0),c=Rf.reduce((s,r)=>s+flC(r),0);let ac=0;H.forEach(op=>{const d=hmDia(op.inicio);if(d<a||d>b)return;const ks=(op.maq||'').split(',').filter(Boolean),n=ks.map(k=>{const m=NM.get(k);return m?m.id:k}).filter(id=>I.has(id)).length;if(n&&op.area!=null)ac+=op.area*HM_AC*n/ks.length});return`<tr><td><b>${esc(fr)}</b></td><td class="n">${I.size}</td><td class="n">${fmt(h,0)}</td><td class="n">${hr?fmt(i/hr*100,0)+' %':'–'}</td><td class="n">${fmt(flV(c),0)}</td><td class="n">${fmt(ac,0)}</td><td class="n">${ac?fmt(flV(c)/ac,1):'–'}</td></tr>`}).join('')}</table></div>`}
+  cuerpo+=bloque('Utilización','horas trabajando y en ralentí',flSvgBarras(kD,sH(dias,dd),{u:'h',rot,lab:!rot}),flSvgBarras(kM,sH(meses,mm),{u:'h',lab:1}));
+  cuerpo+=bloque('Consumo de combustible por estado',`${U} estimados · trabajando y en ralentí`,flSvgBarras(kD,sC(dias,dd),{u:U,rot,lab:!rot}),flSvgBarras(kM,sC(meses,mm),{u:U,lab:1}));
+  cuerpo+=bloque('Acres cosechados','Harvest Monitor',flSvgBarras(kD,[{n:'Acres',c:'#0E2A47',v:hD.ac}],{u:'ac',rot,lab:!rot}),flSvgBarras(kM,[{n:'Acres',c:'#0E2A47',v:hM.ac}],{u:'ac',lab:1}));
+  cuerpo+=bloque('Velocidad de avance','km/h ponderada por área · Harvest Monitor',flSvgBarras(kD,[{n:'km/h',c:'#7B4FD6',v:hD.vel}],{u:'km/h',rot,lab:!rot,dec:1}),flSvgBarras(kM,[{n:'km/h',c:'#7B4FD6',v:hM.vel}],{u:'km/h',lab:1,dec:1}));
+  const pend=['Toneladas por hora (t/h motor)','Distribución de RPM del motor','Factor de carga del motor','Velocidad del ventilador primario','Uso de AutoTrac','Uso de Smart Clean','Control automático de flotación y de altura del cortador base','Horas de elevador y tiempo en transporte'];
+  cuerpo+=`<div class="pend"><b>Pendientes de la API de mediciones de máquina de John Deere</b><span>Se agregan solos a este informe cuando John Deere habilite el acceso:</span><ul>${pend.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  return`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${titulo} · ${esc(alcance)} · ${a} a ${b}</title><style>
+@page{size:letter;margin:12mm}body{font:11px/1.45 Inter,Arial,sans-serif;color:#0E2A47;margin:0}header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0E2A47;padding-bottom:10px;margin-bottom:10px}header img{width:40px;height:40px}header h1{font-size:17px;margin:0}header small{display:block;color:#5B6B7C}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:#3D4F63;margin-bottom:10px}.k{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0 6px}.k div{border:1px solid #DCE3EA;border-radius:8px;padding:7px 9px}.k small{display:block;color:#5B6B7C;font-size:9px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}.k b{font-size:17px}
+.nota{border-left:4px solid #0070C9;background:#F1F7FD;padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 10px;white-space:pre-wrap}.nota b{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:#0070C9;margin-bottom:2px}
+.g{break-inside:avoid;margin-top:10px}h3{font-size:12.5px;margin:10px 0 4px;padding-top:6px;border-top:1px solid #E1E8F0}h3 small{font-weight:500;color:#5B6B7C;font-size:10px}h4{font-size:10px;margin:4px 0 0;color:#5B6B7C;text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse}th{background:#F1F5F9;text-align:left;font-size:9.5px;text-transform:uppercase;color:#3D4F63}th,td{padding:4px 6px;border-bottom:1px solid #E5EBF1}.n{text-align:right}.d{color:#5B6B7C}
+.ley{display:flex;gap:14px;font-size:10px;color:#3D4F63;margin:2px 0 0 44px}.ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pend{break-inside:avoid;margin-top:14px;border:1px dashed #9AA5B1;border-radius:8px;padding:8px 12px;color:#3D4F63}.pend b{display:block}.pend span{font-size:10px;color:#5B6B7C}.pend ul{margin:4px 0 0;padding-left:18px;columns:2;font-size:10.5px}
+.firma{margin-top:20px;padding-top:6px;border-top:1px solid #0E2A47;width:240px;font-size:10.5px}.pie{margin-top:12px;color:#5B6B7C;font-size:9px;border-top:1px solid #E1E8F0;padding-top:6px}.bar{position:fixed;top:10px;right:10px}.bar button{font:600 12px Inter,Arial;padding:8px 14px;border:0;border-radius:6px;background:#0070C9;color:#fff;cursor:pointer}@media print{.bar{display:none}}
+</style></head><body><div class="bar"><button onclick="print()">Guardar PDF / imprimir</button></div>
+<header>${logo?`<img src="${logo}" alt="">`:''}<div><h1>${titulo}</h1><small>AgroAP-CR · Agricultura de Precisión · Central Romana · Telemetría John Deere</small></div></header>
+<div class="meta"><span><b>Período:</b> ${fd(a)} al ${fd(b)}</span><span><b>Alcance:</b> ${esc(alcance)}</span><span><b>Generado:</b> ${hoy}</span></div>
+${flNotaHtml(o)}${cuerpo}${o.firma?`<div class="firma">${esc(o.firma)}</div>`:''}
+<p class="pie">Horas y ralentí de la telemetría John Deere (los días del historial no separan el ralentí). Combustible <b>estimado</b>: el de ralentí con el consumo sin carga de cada modelo y el resto como trabajando. Acres y velocidad de avance de las cosechas registradas en el Harvest Monitor de Operations Center.</p></body></html>`}
