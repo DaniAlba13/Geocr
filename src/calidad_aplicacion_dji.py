@@ -275,6 +275,7 @@ def leer_kml(nombre, data):
         vuelos.append(dict(
             archivo=nombre, id=nm.group(1) if nm else nombre, fecha=fecha, lonlat=pts,
             equipo=datos.get("Aircraft Name", ""), piloto=datos.get("Pilot Name", ""),
+            serie=datos.get("Flight Controller ID", ""),
             modo=datos.get("Mode Selection", ""),
             tiempo_s=_num(datos.get("Flight Time")) / 1000.0,
             altura=_num(datos.get("Height"), np.nan),
@@ -505,14 +506,28 @@ def piezas_parciales(T):
     return [p for p in T.get("piezas", []) if not p.get("testigo") and p["area"] > 0 and p.get("excl", 0) > 0]
 
 
-def modelo_equipo(nombre):
-    m = re.search(r"T\s*-?\s*(\d{2,3})", str(nombre or "").upper())
-    return "T" + m.group(1) if m else ""
+# equipos cuyo nombre no dice el modelo (por nombre o por el inicio del n.º de serie del controlador de vuelo)
+# Servidrone: SVD-03 y Unidad 4 vuelan a 13.8 m/s con fajas de ~9.4-10 m: clase T70/T100 (mismo estándar)
+EQUIPO_MODELO = {"SVD-03": "T100", "UNIDAD 4": "T100"}
+SERIE_MODELO = {"1581FATRX25": "T100"}
+
+
+def modelo_equipo(nombre, serie=""):
+    n = re.sub(r"\s+", " ", str(nombre or "").upper()).strip()
+    if n in EQUIPO_MODELO:
+        return EQUIPO_MODELO[n]
+    m = re.search(r"T\s*-?\s*(\d{2,3})\b", n)
+    if m and "T" + m.group(1) in ESTANDAR:
+        return "T" + m.group(1)
+    for pre, mod in SERIE_MODELO.items():
+        if str(serie or "").upper().startswith(pre):
+            return mod
+    return ""
 
 
 def evaluar_estandar(v):
     """Compara la altura, la velocidad y el espaciamiento programados en el KML con el estándar del equipo."""
-    v["modelo"] = modelo_equipo(v.get("equipo"))
+    v["modelo"] = modelo_equipo(v.get("equipo"), v.get("serie"))
     st = ESTANDAR.get(v["modelo"])
     v["cumple"] = {}
     if v.get("fecha") and ESTANDAR_DESDE and v["fecha"].strftime("%Y-%m-%d") < ESTANDAR_DESDE:
