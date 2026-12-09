@@ -147,7 +147,9 @@ export async function rutaFlota(request, env, path) {
   if (path[1] === 'sync' && request.method === 'POST') return J(await syncFlota(env));
   if (path[1] === 'pos') {   // posiciones de los últimos días (avance de cosecha)
     await tablas(env.DB); const u = new URL(request.url), d = Math.min(Math.max(parseInt(u.searchParams.get('dias') || '3', 10) || 3, 1), 200);
-    const r = await env.DB.prepare('SELECT id,ts,lat,lon,horas FROM flota_pos WHERE ts >= ?1 ORDER BY id, ts').bind(new Date(Date.now() - d * 864e5).toISOString()).all();
+    const ids = (u.searchParams.get('ids') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 60);
+    const q = 'SELECT id,ts,lat,lon,horas FROM flota_pos WHERE ts >= ?1' + (ids.length ? ` AND id IN (${ids.map((_, i) => '?' + (i + 2)).join(',')})` : '') + ' ORDER BY id, ts';
+    const r = await env.DB.prepare(q).bind(new Date(Date.now() - d * 864e5).toISOString(), ...ids).all();
     return J(r.results || []);
   }
   if (path[1] === 'combustible') return diagComb(env);
