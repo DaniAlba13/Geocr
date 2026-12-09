@@ -3716,7 +3716,7 @@ const flDiv=m=>{if(m._d!==undefined)return m._d;if(m.lat==null||m.lon==null)retu
 const flH=h=>h==null||!isFinite(h)?'–':fmt(h,1);
 const flFecha=f=>f?f.toLocaleString('es-DO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
 async function flCargar(fresco){if(FL.cargando)return;FL.cargando=true;fetch('/api/flota/pos?dias=7',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(p=>{if(p){FL.pos=p;flDraw()}}).catch(()=>{});
-  try{const r=await fetch('/api/flota?dias='+(FL.dc=FL.per>30?185:35)+'&carga='+(+FL_CFG.x||0.4)+(fresco?'&fresco=1':''),{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Entra a la plataforma para ver la flota.':'No se pudo leer la flota ('+r.status+').');FL.d=await r.json();flDraw();if(typeof flNotiPintar==='function'&&!fresco){FLN.items=flNotiCalc(FL.d);FLN.t=Date.now();flNotiPintar()}}
+  try{const r=await fetch('/api/flota?dias='+(FL.dc=FL.per>30?185:35)+'&carga='+(+FL_CFG.x||0.4)+(fresco?'&fresco=1':''),{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Entra a la plataforma para ver la flota.':'No se pudo leer la flota ('+r.status+').');FL.d=await r.json();flJdTrad(FL.d.alj);flDraw();if(typeof flNotiPintar==='function'&&!fresco){FLN.items=flNotiCalc(FL.d);FLN.t=Date.now();flNotiPintar()}}
   catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{FL.cargando=false}}
 /* ---- filtros: cada visual filtra por todos los filtros menos el propio (filtro cruzado) ---- */
 function flPasa(m,salvo){const F=FL.f,q=FL.q.toLowerCase();
@@ -3887,6 +3887,7 @@ function flShow(){flInit();setTimeout(()=>{try{FLN.avisado=false;flNotiPintar()}
 
 /* ================= informes descargables y apartado de cosechadoras ================= */
 /* alertas de diagnóstico John Deere (DTC) */
+const flJdTrad=L=>{(L||[]).forEach(x=>{if(x&&x.descr&&!x.descr_en){x.descr_en=x.descr;try{x.descr=jdEs(x.descr)}catch(e){}}});return L};
 const flJdSev=c=>/RED|ROJ/i.test(c||'')?['crit','Alta']:/YEL|AMAR|ORAN/i.test(c||'')?['warn','Media']:['info','Informativa'];
 const flJdDia=t=>new Date(Date.parse(t)-4*36e5).toISOString().slice(0,10);
 const flJdDe=(id,a,b,L)=>(L||FL.d.alj||[]).filter(x=>x.id===id&&flJdDia(x.ultima)>=a&&flJdDia(x.primera)<=b);
@@ -3951,7 +3952,7 @@ ${soloId?'':resumen}${cuerpo}
   return html}
 async function flPdf(soloId){const w=window.open('','_blank');if(!w){alert('El navegador bloqueó la ventana del informe: permite las ventanas emergentes para esta página.');return}
   w.document.write('<p style="font:14px Arial;padding:24px;color:#0E2A47">Preparando el informe…</p>');const[a,b]=flRango(0);let L=null;
-  try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${soloId?'&id='+encodeURIComponent(soloId):''}`,{cache:'no-store'});if(r.ok)L=await r.json()}catch(e){}
+  try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${soloId?'&id='+encodeURIComponent(soloId):''}`,{cache:'no-store'});if(r.ok)L=flJdTrad(await r.json())}catch(e){}
   w.document.open();w.document.write(flPdfHtml(soloId,L));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)}
 /* apartado de cosechadoras: tarjetas con lo que hoy envía la telemetría */
 function flCosDraw(M){const el=$('#flCos');if(!el)return;el.hidden=!FL.cos;if(!FL.cos)return;const X=flInfDatos(),C=X.filas.filter(f=>flEsCos(f.m)),U=flU();
@@ -4063,7 +4064,7 @@ function flInfDlg(maqId){if(!FL.d){alert('Espera a que carguen los datos de la f
     const o={alc:A,cont:C,nota,firma};if(A==='frente')o.fr=$('#flIdFr').value;if(A==='maq')o.id=$('#flIdM').value;if(A==='tipo')o.tipo=$('#flIdT2').value;o.cos=CS;o.tipoInf=K;cerrar();flPdf2(o)}}
 async function flPdf2(o){const w=window.open('','_blank');if(!w){alert('El navegador bloqueó la ventana del informe: permite las ventanas emergentes para esta página.');return}
   w.document.write('<p style="font:14px Arial;padding:24px;color:#0E2A47">Preparando el informe…</p>');const[a,b]=flRango(0);let L=null;
-  try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${o.alc==='maq'?'&id='+encodeURIComponent(o.id):''}`,{cache:'no-store'});if(r.ok)L=await r.json()}catch(e){}
+  try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${o.alc==='maq'?'&id='+encodeURIComponent(o.id):''}`,{cache:'no-store'});if(r.ok)L=flJdTrad(await r.json())}catch(e){}
   if(o.tipoInf==='graf'&&!FL.hm){try{const r=await fetch('/api/flota/cosecha',{cache:'no-store'});if(r.ok)FL.hm=await r.json()}catch(e){}}
   w.document.open();w.document.write(o.tipoInf==='graf'?flPdfGraf(o):flPdfHtml2(o,L));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)}
 function flPdfHtml2(o,ALJ){
@@ -4132,7 +4133,7 @@ function flNotiPintar(){const b=$('#ntB');if(!b)return;const V=flNotiVistos(),I0
   $('#ntInf').onclick=()=>{p.hidden=true;flInfDlg()};
   if(I.length&&!FLN.avisado&&$('#s-flota').classList.contains('on')){FLN.avisado=true;const t=document.createElement('div');t.className='ntT'+(cr?' crit':'');t.innerHTML=`<b>⚠ ${I.length} alerta${I.length>1?'s':''} nueva${I.length>1?'s':''} de maquinaria</b><span>${xesc(I[0].maq)}: ${xesc(I[0].tit)}${I.length>1?` y ${I.length-1} más`:''}</span><button type="button">Ver</button><button type="button" class="x" aria-label="Cerrar">✕</button>`;document.body.appendChild(t);
     t.querySelector('button').onclick=e=>{e.stopPropagation();t.remove();p.hidden=false};t.querySelector('.x').onclick=()=>t.remove();setTimeout(()=>t.remove(),12000)}}
-async function flNotiCargar(){try{let d=FL.d;if(!d||Date.now()-FLN.t>10*6e4){const r=await fetch('/api/flota?dias=3',{cache:'no-store'});if(!r.ok)return;d=await r.json()}FLN.t=Date.now();FLN.items=flNotiCalc(d);flNotiPintar()}catch(e){}}
+async function flNotiCargar(){try{let d=FL.d;if(!d||Date.now()-FLN.t>10*6e4){const r=await fetch('/api/flota?dias=3',{cache:'no-store'});if(!r.ok)return;d=await r.json();flJdTrad(d.alj)}FLN.t=Date.now();FLN.items=flNotiCalc(d);flNotiPintar()}catch(e){}}
 function flNotiInit(){const acc=$('#s-flota .fl-acc');if(!acc||$('#ntB'))return;const w=document.createElement('span');w.className='ntW';
   w.innerHTML='<button type="button" id="ntB" class="ntB" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alertas<span id="ntN" hidden>0</span></button><div id="ntP" class="ntP" hidden></div>';acc.prepend(w);
   $('#ntB').onclick=e=>{e.stopPropagation();$('#ntP').hidden=!$('#ntP').hidden};$('#ntP').onclick=e=>e.stopPropagation();document.addEventListener('click',()=>{const p=$('#ntP');if(p)p.hidden=true});
@@ -4278,6 +4279,189 @@ function avShow(){avInit();if(AV.rows||AV.maq)avDraw();avCargar()}
 /* Asignación de maquinaria de cosecha mecanizada 26-27 por frente (Excel 'Asignacion_maquinaria_cosecha_mecanizada_26.27').
    Clave = número de la máquina; valor = [frente, modelo, función]. Las CAMECO no tienen telemetría John Deere. */
 const FL_FRENTE={"25106":["Frente 1","CH570","cosechadora"],"26110":["Frente 1","6190 J","tractor"],"25107":["Frente 1","CH570","cosechadora"],"26111":["Frente 1","6190 J","tractor"],"25108":["Frente 1","CH570","cosechadora"],"26112":["Frente 1","6190 J","tractor"],"25103":["Frente 2","CH570","cosechadora"],"26113":["Frente 1","6190 J","tractor"],"25104":["Frente 2","CH570","cosechadora"],"26114":["Frente 1","6190 J","tractor"],"25105":["Frente 2","CH570","cosechadora"],"26115":["Frente 1","6190 J","tractor"],"24079":["Frente 3","CH570","cosechadora"],"25121":["Frente 2","6105 J","tractor"],"24080":["Frente 3","CH570","cosechadora"],"25122":["Frente 2","6105 J","tractor"],"24081":["Frente 3","CH570","cosechadora"],"25123":["Frente 2","6105 J","tractor"],"23134":["Frente 4","CH570","cosechadora"],"25124":["Frente 2","6105 J","tractor"],"23135":["Frente 4","CH570","cosechadora"],"25125":["Frente 2","6105 J","tractor"],"CAMECO 1":["Frente 4","CAMECO","cosechadora"],"26075":["Frente 2","6105 J","tractor"],"CAMECO 2":["Frente 4","CAMECO","cosechadora"],"26076":["Frente 2","6105 J","tractor"],"CAMECO 3":["Frente 4","CAMECO","cosechadora"],"26077":["Frente 2","6105 J","tractor"],"CAMECO 4":["Frente 4","CAMECO","cosechadora"],"26078":["Frente 2","6105 J","tractor"],"JD 60":["Frente 5","CAMECO","cosechadora"],"26079":["Frente 2","6105 J","tractor"],"JD 61":["Frente 5","CAMECO","cosechadora"],"26080":["Frente 2","6105 J","tractor"],"7065":["Frente 5","CAMECO","cosechadora"],"26081":["Frente 2","6105 J","tractor"],"7066":["Frente 5","CAMECO","cosechadora"],"25101":["Frente 3","6105 J","tractor"],"CAMECO 5":["Frente 5","CAMECO","cosechadora"],"25102":["Frente 3","6105 J","tractor"],"CAMECO 6":["Frente 5","CAMECO","cosechadora"],"25114":["Frente 3","6105 J","tractor"],"CAMECO 7":["Frente 5","CAMECO","cosechadora"],"25115":["Frente 3","6105 J","tractor"],"25116":["Frente 3","6105 J","tractor"],"25117":["Frente 3","6105 J","tractor"],"25118":["Frente 3","6105 J","tractor"],"25119":["Frente 3","6105 J","tractor"],"25120":["Frente 3","6105 J","tractor"],"25077":["Frente 4","6105 J","tractor"],"25078":["Frente 4","6105 J","tractor"],"25079":["Frente 4","6105 J","tractor"],"25080":["Frente 4","6105 J","tractor"],"25081":["Frente 4","6105 J","tractor"],"25082":["Frente 4","6105 J","tractor"],"25083":["Frente 4","6105 J","tractor"],"25084":["Frente 4","6105 J","tractor"],"25085":["Frente 4","6105 J","tractor"],"25086":["Frente 4","6105 J","tractor"],"25087":["Frente 4","6105 J","tractor"],"25088":["Frente 4","6105 J","tractor"],"25089":["Frente 4","6105 J","tractor"],"25090":["Frente 4","6105 J","tractor"],"25091":["Frente 4","6105 J","tractor"],"25092":["Frente 4","6105 J","tractor"],"25093":["Frente 4","6105 J","tractor"],"25094":["Frente 4","6105 J","tractor"],"25095":["Frente 4","6105 J","tractor"],"25096":["Frente 4","6105 J","tractor"],"25097":["Frente 4","6105 J","tractor"],"25098":["Frente 4","6105 J","tractor"],"25099":["Frente 4","6105 J","tractor"],"25100":["Frente 4","6105 J","tractor"],"24093":["Frente 5","6105 J","tractor"],"24094":["Frente 5","6105 J","tractor"],"24095":["Frente 5","6105 J","tractor"],"24096":["Frente 5","6105 J","tractor"],"24097":["Frente 5","6105 J","tractor"],"24098":["Frente 5","6105 J","tractor"],"24099":["Frente 5","6105 J","tractor"],"24100":["Frente 5","6105 J","tractor"],"24101":["Frente 5","6105 J","tractor"],"25071":["Frente 5","6105 J","tractor"],"25072":["Frente 5","6105 J","tractor"],"25073":["Frente 5","6105 J","tractor"],"25074":["Frente 5","6105 J","tractor"],"25075":["Frente 5","6105 J","tractor"],"25076":["Frente 5","6105 J","tractor"]};
+
+/* Traducción al español de las descripciones de los códigos de diagnóstico de John Deere.
+   Las descripciones se arman con frases que se repiten: se traduce frase por frase; lo que no esté aquí se traduce por términos. */
+const JD_ES_F={
+'communication system message missing':'Falta mensaje del sistema de comunicación',
+'restart engine to attempt recovery':'Reiniciar el motor para intentar recuperarlo',
+'rear hitch valve actuator failure':'Falla del actuador de la válvula del enganche trasero',
+'loss of hitch operation':'Pérdida de operación del enganche',
+"refer to the operator's manual for instructions to operate manually":'Ver el manual del operador para operarlo manualmente',
+'power off machine for 1 minute to attempt recovery':'Apagar la máquina 1 minuto para intentar recuperarla',
+'if issue persists, troublshooting required':'Si persiste, requiere diagnóstico',
+'if issue persists, troubleshooting required':'Si persiste, requiere diagnóstico',
+'if issue persists, troubleshooting re':'Si persiste, requiere diagnóstico',
+'rear hitch load/depth circuit fault':'Falla del circuito de carga/profundidad del enganche trasero',
+'loss of draft control':'Pérdida del control de tiro',
+'differential lock floor switch circuit fault':'Falla del circuito del interruptor de piso del bloqueo del diferencial',
+'cannot engage':'No se puede acoplar',
+'cannot disengage':'No se puede desacoplar',
+'troubleshooting required':'Requiere diagnóstico',
+'communication system message missing from the rear hitch valve actuator':'Falta mensaje de comunicación del actuador de la válvula del enganche trasero',
+'rear hitch valve actuator circuit fault':'Falla del circuito del actuador de la válvula del enganche trasero',
+'rear hitch draft sensor circuit fault':'Falla del circuito del sensor de tiro del enganche trasero',
+'chassis controller circuit fault':'Falla del circuito del controlador del chasis',
+'rear hitch position sensor circuit fault':'Falla del circuito del sensor de posición del enganche trasero',
+'position control lever and upper limit not functional':'La palanca de control de posición y el límite superior no funcionan',
+'the hitch lowering speed rate is limited':'La velocidad de descenso del enganche está limitada',
+'use quick raise/lower switch or external switch to operate the hitch':'Usar el interruptor de subida/bajada rápida o el externo para operar el enganche',
+'engine oil pressure sensor circuit fault':'Falla del circuito del sensor de presión de aceite del motor',
+'rear hitch rate of drop circuit fault':'Falla del circuito de velocidad de descenso del enganche trasero',
+'rear hitch height limit circuit fault':'Falla del circuito del límite de altura del enganche trasero',
+'rear hitch lever control circuit fault':'Falla del circuito de la palanca de control del enganche trasero',
+'transmission oil filter restricted':'Filtro de aceite de transmisión obstruido',
+'replace transmission oil filter':'Cambiar el filtro de aceite de transmisión',
+'hitch quick raise/lower switch circuit fault':'Falla del circuito del interruptor de subida/bajada rápida del enganche',
+'loss of position control with quick raise/lower switch':'Pérdida del control de posición con el interruptor de subida/bajada rápida',
+'transmission oil temperature sensor circuit fault':'Falla del circuito del sensor de temperatura del aceite de transmisión',
+'check wiring and sensor hardware':'Revisar el cableado y el sensor',
+'rear pto valve circuit fault':'Falla del circuito de la válvula de la toma de fuerza (TDF) trasera',
+'rear pto operation disabled':'TDF trasera deshabilitada',
+'rear pto switch fault':'Falla del interruptor de la TDF trasera',
+'rear pto cannot engage electrical troubleshooting on pto switch requried':'La TDF trasera no acopla; revisar la parte eléctrica del interruptor de TDF',
+'mfwd valve solenoid circuit fault':'Falla del circuito del solenoide de la válvula de doble tracción (MFWD)',
+'rear hitch position sensor calibration fault':'Falla de calibración del sensor de posición del enganche trasero',
+'calibrate rear hitch rockshaft position sensor':'Calibrar el sensor de posición del eje oscilante del enganche trasero',
+'rear hitch draft sensor calibration fault':'Falla de calibración del sensor de tiro del enganche trasero',
+'calibrate draft sensor':'Calibrar el sensor de tiro',
+'rear hitch lever control calibration fault':'Falla de calibración de la palanca de control del enganche trasero',
+'calibrate command lever sensor':'Calibrar el sensor de la palanca de mando',
+'excessive trash detected':'Exceso de basura (materia extraña) detectado',
+'elevator measured trash higher than target level':'La basura medida en el elevador supera el nivel objetivo',
+'harvest monitor system has active faults':'El sistema Harvest Monitor tiene fallas activas',
+'harvest monitor disabled':'Harvest Monitor deshabilitado',
+'consult the technical manual':'Consultar el manual técnico',
+'harvest monitor sensor control unit not detected over can bus communication':'No se detecta la unidad de control de sensores del Harvest Monitor en el bus CAN',
+'cycle power to attempt recovery':'Apagar y encender para intentar recuperarlo',
+'check sensor controller harness':'Revisar el arnés del controlador de sensores',
+'check diagnostics on display and resolve harvest monitor system faults':'Revisar los diagnósticos en la pantalla y corregir las fallas del Harvest Monitor',
+'cleaning feedback degraded or disabled':'Control de limpieza degradado o deshabilitado',
+'refer to diagnostic center':'Ver el centro de diagnóstico',
+'cane loss detection disabled':'Detección de pérdidas de caña deshabilitada',
+'communication lost with cane loss monitor':'Se perdió la comunicación con el monitor de pérdidas de caña',
+'refer to diagnostics':'Ver los diagnósticos',
+'left hand basecutter lift position sensor':'Sensor de posición de elevación del cortador base izquierdo',
+'voltage below normal or shorted to low source':'Voltaje bajo lo normal o en corto a negativo',
+'voltage above normal or shorted to high source':'Voltaje sobre lo normal o en corto a positivo',
+'refer to diagnostics and repair':'Ver diagnósticos y reparar',
+'jdlink communications antenna fault':'Falla de la antena de comunicaciones JDLink',
+'harvest monitor control unit measures low current for camera port, front camera not detected':'La unidad del Harvest Monitor mide baja corriente en el puerto de cámara; no detecta la cámara delantera',
+'check camera cables and connections':'Revisar cables y conexiones de la cámara',
+'harvest monitor camera out of stereo calibration':'Cámara del Harvest Monitor fuera de calibración estéreo',
+'replace faulted camera':'Cambiar la cámara con falla',
+'additional troubleshooting may be required':'Puede requerir más diagnóstico',
+'harvest monitor front camera internal memory chip failed':'Falló el chip de memoria interna de la cámara delantera del Harvest Monitor',
+'harvest monitor rear camera internal memory chip failed':'Falló el chip de memoria interna de la cámara trasera del Harvest Monitor',
+'if issue persists, replace faulted camera':'Si persiste, cambiar la cámara con falla',
+'calibrate tcm':'Calibrar el TCM',
+'recent system changes indicate that the tcm was reinstalled':'Cambios recientes indican que el TCM se reinstaló',
+'please calibrate the tcm again to ensure optimized system performance':'Calibrar de nuevo el TCM para asegurar el buen funcionamiento',
+'harvest monitor performance degraded':'Rendimiento del Harvest Monitor degradado',
+'harvest monitor performance may be degraded':'El rendimiento del Harvest Monitor puede estar degradado',
+'harvest monitor may be performance degraded':'El rendimiento del Harvest Monitor puede estar degradado',
+'check diagnostics on display and resolve harvest monitor system faults':'Revisar los diagnósticos en la pantalla y corregir las fallas del Harvest Monitor',
+'harvest monitor front camera image signal quality degraded':'Calidad de imagen de la cámara delantera del Harvest Monitor degradada',
+'harvest monitor degraded':'Harvest Monitor degradado',
+'check camera harness or connection':'Revisar el arnés o la conexión de la cámara',
+'transmission oil temperature extremely high':'Temperatura del aceite de transmisión extremadamente alta',
+'clean cooler':'Limpiar el enfriador',
+'check oil level':'Revisar el nivel de aceite',
+'reduce load':'Reducir la carga',
+'transmission oil temperature high':'Temperatura del aceite de transmisión alta',
+'communication system':'Sistema de comunicación',
+'cab switch module communication fault':'Falla de comunicación del módulo de interruptores de la cabina',
+'heating and air conditioning':'Calefacción y aire acondicionado',
+'air flow mode motor fault':'Falla del motor de modo de flujo de aire',
+'electrical system':'Sistema eléctrico',
+'event driver shorted to power':'Controlador de evento en corto a positivo',
+'evaporator temperature sensor circuit voltage high':'Voltaje alto en el circuito del sensor de temperatura del evaporador',
+'engine system':'Sistema del motor',
+'engine system with restricted function':'Sistema del motor con función restringida',
+'see dealer':'Consultar al concesionario',
+'refrigerant pressure sensor circuit voltage low':'Voltaje bajo en el circuito del sensor de presión del refrigerante',
+'refrigerant pressure sensor circuit voltage high':'Voltaje alto en el circuito del sensor de presión del refrigerante',
+'cab temperature sensor circuit voltage high':'Voltaje alto en el circuito del sensor de temperatura de la cabina',
+'return hydro handle to neutral prior to starting the vehicle':'Poner la palanca hidrostática en neutro antes de arrancar',
+'starting vehicle disabled':'Arranque deshabilitado',
+'multi-function lever position not in neutral':'La palanca multifunción no está en neutro',
+'rear hitch control unit fault':'Falla de la unidad de control del enganche trasero',
+'rear differential lock valve solenoid circuit fault':'Falla del circuito del solenoide de la válvula del bloqueo del diferencial trasero',
+'heating and air conditioning circuit fault':'Falla de circuito de calefacción y aire acondicionado',
+'ac clutch disabled':'Embrague del aire acondicionado deshabilitado',
+'close engine compartment door':'Cerrar la puerta del compartimento del motor',
+'engine compartment door open':'Puerta del compartimento del motor abierta',
+'engine disabled':'Motor deshabilitado',
+'hydraulic oil level low':'Nivel de aceite hidráulico bajo',
+'hydraulic oil level very low':'Nivel de aceite hidráulico muy bajo',
+'add hydraulic oil and check for leaks':'Agregar aceite hidráulico y revisar fugas',
+'basecutter disabled':'Cortador base deshabilitado',
+'quick stop switch':'Interruptor de parada rápida',
+'button stuck':'Botón trabado',
+'multi-function lever position fault':'Falla de posición de la palanca multifunción',
+'loss of redundancy in multi-function lever position circuit':'Pérdida de redundancia en el circuito de posición de la palanca multifunción',
+'basecutter motor pressure sensor':'Sensor de presión del motor del cortador base',
+'disengage the park brake prior to moving the vehicle':'Soltar el freno de estacionamiento antes de mover la máquina',
+'park brake manually engaged':'Freno de estacionamiento accionado manualmente',
+'transmission disabled':'Transmisión deshabilitada',
+'right hand cd pressure sensor':'Sensor de presión del divisor de cosecha derecho',
+'left hand cd pressure sensor':'Sensor de presión del divisor de cosecha izquierdo',
+'operator presence system':'Sistema de presencia del operador',
+'return to seated position':'Volver a sentarse',
+'return handle to neutral':'Poner la palanca en neutro',
+'harvest monitor control unit internal messages were missing for more than 5 seconds':'Faltaron mensajes internos de la unidad del Harvest Monitor por más de 5 segundos',
+'harvest monitor control unit internal messages were missing for more than 30 seconds':'Faltaron mensajes internos de la unidad del Harvest Monitor por más de 30 segundos',
+'harvester elevator speed sensor signal missing when elevator is engaged':'Falta la señal del sensor de velocidad del elevador con el elevador acoplado',
+'check elevator speed sensor':'Revisar el sensor de velocidad del elevador',
+'if problem persists, troubleshooting required':'Si persiste, requiere diagnóstico',
+'harvest monitor':'Harvest Monitor',
+'rear camera image signal quality degraded':'Calidad de imagen de la cámara trasera degradada',
+'battery system voltage out of range high':'Voltaje del sistema de baterías por encima del rango',
+'battery system voltage out of range low':'Voltaje del sistema de baterías por debajo del rango',
+'hvac control switched supply voltage high':'Voltaje alto en la alimentación del control de climatización',
+'restart engine to attempt vehicle recovery':'Reiniciar el motor para intentar recuperar la máquina',
+'harvest monitor front camera circuit current high, camera port disabled':'Corriente alta en el circuito de la cámara delantera del Harvest Monitor; puerto de cámara deshabilitado',
+'vehicle identification system':'Sistema de identificación del vehículo',
+'cab control unit':'Unidad de control de la cabina',
+'vin identification problem':'Problema de identificación del VIN',
+'shut off the engine, wait one minute, then restart the engine':'Apagar el motor, esperar un minuto y volver a arrancar',
+'if the error persists, contact your john deere dealer':'Si el error persiste, contactar al concesionario John Deere',
+'chassis controller unswitched supply circuit fault':'Falla del circuito de alimentación directa del controlador del chasis',
+'check fuse':'Revisar el fusible',
+'starfire receiver voltage low':'Voltaje bajo en el receptor StarFire',
+'switched power <9v':'Alimentación conmutada < 9 V',
+'unswitched power <9v':'Alimentación directa < 9 V',
+'water in fuel detected':'Agua en el combustible',
+'drain water separator':'Drenar el separador de agua',
+'engine fault':'Falla del motor',
+'engine power has been derated due to the operating conditions or a malfunction':'Potencia del motor reducida por las condiciones de operación o por una falla',
+'left hand crop divider position circuit fault':'Falla del circuito de posición del divisor de cosecha izquierdo',
+'height control system inoperable':'Control de altura inoperativo',
+'left hand crop divider position sensor out of range':'Sensor de posición del divisor de cosecha izquierdo fuera de rango',
+'out of normal operating range':'Fuera del rango normal de operación',
+'excessive cane loss detected':'Pérdida excesiva de caña detectada',
+'measured primary extractor cane loss higher than target level':'La pérdida de caña medida en el extractor primario supera el nivel objetivo',
+'harvest monitor camera lights #1 current below normal or open circuit':'Corriente baja o circuito abierto en las luces #1 de la cámara del Harvest Monitor',
+'harvest monitor camera lights #2 current below normal or open circuit':'Corriente baja o circuito abierto en las luces #2 de la cámara del Harvest Monitor',
+'check camera lights 1,3 and 4, harness, and connections':'Revisar las luces 1, 3 y 4 de la cámara, el arnés y las conexiones',
+'check camera lights 0, 2 and 5, harness, and connections':'Revisar las luces 0, 2 y 5 de la cámara, el arnés y las conexiones',
+'left motor speed circuit fault':'Falla del circuito de velocidad del motor izquierdo',
+'right motor speed circuit fault':'Falla del circuito de velocidad del motor derecho',
+'calibration prevented':'Calibración bloqueada',
+'coolant level low':'Nivel de refrigerante bajo',
+'add coolant and check for leaks':'Agregar refrigerante y revisar fugas',
+'consult manufacturer material for dtc description':'Consultar el manual del fabricante para la descripción del código',
+};
+const JD_ES_T=[[/fuel injector (\d+) flow too low/i,'Flujo del inyector $1 demasiado bajo'],[/\bfault\b/gi,'falla'],[/\bsensor\b/gi,'sensor'],[/\bcircuit\b/gi,'circuito'],[/\bvoltage\b/gi,'voltaje'],[/\bhigh\b/gi,'alto'],[/\blow\b/gi,'bajo'],[/\bengine\b/gi,'motor'],[/\btransmission\b/gi,'transmisión'],[/\bhydraulic\b/gi,'hidráulico'],[/\bpressure\b/gi,'presión'],[/\btemperature\b/gi,'temperatura'],[/\bdisabled\b/gi,'deshabilitado'],[/\bdegraded\b/gi,'degradado'],[/\bcheck\b/gi,'revisar'],[/\bleft hand\b/gi,'izquierdo'],[/\bright hand\b/gi,'derecho'],[/\brear\b/gi,'trasero'],[/\bfront\b/gi,'delantero'],[/\bcamera\b/gi,'cámara'],[/\bspeed\b/gi,'velocidad'],[/\blevel\b/gi,'nivel'],[/\boil\b/gi,'aceite']];
+function jdEs(t){t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return t;let m;
+  if((m=t.match(/^Unknown DTC:\s*(.*)$/i)))return'Código de diagnóstico no identificado: '+m[1];
+  if((m=t.match(/^RED ICC (.*)$/i)))return'Código rojo ICC '+m[1];
+  const fr=s=>{const k=s.replace(/[.\s]+$/,'').trim().toLowerCase();if(!k)return'';if(JD_ES_F[k])return JD_ES_F[k];if(/^\d[\d.]*$/.test(k))return s.replace(/[.\s]+$/,'');
+    for(const[re,r]of JD_ES_T.slice(0,1))if(re.test(s))return s.replace(re,r).replace(/[.\s]+$/,'');
+    const k2=Object.keys(JD_ES_F).find(x=>x.length>12&&k.startsWith(x));if(k2)return JD_ES_F[k2];
+    let o=s.replace(/[.\s]+$/,'');JD_ES_T.slice(1).forEach(([re,r])=>o=o.replace(re,r));return o};
+  const partes=t.split(/\s+-\s+/).map(p=>{const k=p.replace(/[.\s]+$/,'').toLowerCase();if(JD_ES_F[k])return JD_ES_F[k];return[...new Set(p.split(/(?<=[.])\s+/).map(fr).filter(Boolean))].join('. ')});
+  return partes.filter(Boolean).join(' — ').replace(/\.\s*—/g,' —')}
 
 /* ================= AVANCE DEL PROGRAMA DE MADURANTE =================
    Programa de aplicación (Excel "Avances madurante": hoja BD) guardado en la colección prog_madurante (doc "actual").

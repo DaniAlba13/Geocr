@@ -19,7 +19,7 @@ const flDiv=m=>{if(m._d!==undefined)return m._d;if(m.lat==null||m.lon==null)retu
 const flH=h=>h==null||!isFinite(h)?'–':fmt(h,1);
 const flFecha=f=>f?f.toLocaleString('es-DO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
 async function flCargar(fresco){if(FL.cargando)return;FL.cargando=true;fetch('/api/flota/pos?dias=7',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(p=>{if(p){FL.pos=p;flDraw()}}).catch(()=>{});
-  try{const r=await fetch('/api/flota?dias='+(FL.dc=FL.per>30?185:35)+'&carga='+(+FL_CFG.x||0.4)+(fresco?'&fresco=1':''),{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Entra a la plataforma para ver la flota.':'No se pudo leer la flota ('+r.status+').');FL.d=await r.json();flDraw();if(typeof flNotiPintar==='function'&&!fresco){FLN.items=flNotiCalc(FL.d);FLN.t=Date.now();flNotiPintar()}}
+  try{const r=await fetch('/api/flota?dias='+(FL.dc=FL.per>30?185:35)+'&carga='+(+FL_CFG.x||0.4)+(fresco?'&fresco=1':''),{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Entra a la plataforma para ver la flota.':'No se pudo leer la flota ('+r.status+').');FL.d=await r.json();flJdTrad(FL.d.alj);flDraw();if(typeof flNotiPintar==='function'&&!fresco){FLN.items=flNotiCalc(FL.d);FLN.t=Date.now();flNotiPintar()}}
   catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{FL.cargando=false}}
 /* ---- filtros: cada visual filtra por todos los filtros menos el propio (filtro cruzado) ---- */
 function flPasa(m,salvo){const F=FL.f,q=FL.q.toLowerCase();
@@ -190,6 +190,7 @@ function flShow(){flInit();setTimeout(()=>{try{FLN.avisado=false;flNotiPintar()}
 
 /* ================= informes descargables y apartado de cosechadoras ================= */
 /* alertas de diagnóstico John Deere (DTC) */
+const flJdTrad=L=>{(L||[]).forEach(x=>{if(x&&x.descr&&!x.descr_en){x.descr_en=x.descr;try{x.descr=jdEs(x.descr)}catch(e){}}});return L};
 const flJdSev=c=>/RED|ROJ/i.test(c||'')?['crit','Alta']:/YEL|AMAR|ORAN/i.test(c||'')?['warn','Media']:['info','Informativa'];
 const flJdDia=t=>new Date(Date.parse(t)-4*36e5).toISOString().slice(0,10);
 const flJdDe=(id,a,b,L)=>(L||FL.d.alj||[]).filter(x=>x.id===id&&flJdDia(x.ultima)>=a&&flJdDia(x.primera)<=b);
@@ -254,7 +255,7 @@ ${soloId?'':resumen}${cuerpo}
   return html}
 async function flPdf(soloId){const w=window.open('','_blank');if(!w){alert('El navegador bloqueó la ventana del informe: permite las ventanas emergentes para esta página.');return}
   w.document.write('<p style="font:14px Arial;padding:24px;color:#0E2A47">Preparando el informe…</p>');const[a,b]=flRango(0);let L=null;
-  try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${soloId?'&id='+encodeURIComponent(soloId):''}`,{cache:'no-store'});if(r.ok)L=await r.json()}catch(e){}
+  try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${soloId?'&id='+encodeURIComponent(soloId):''}`,{cache:'no-store'});if(r.ok)L=flJdTrad(await r.json())}catch(e){}
   w.document.open();w.document.write(flPdfHtml(soloId,L));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)}
 /* apartado de cosechadoras: tarjetas con lo que hoy envía la telemetría */
 function flCosDraw(M){const el=$('#flCos');if(!el)return;el.hidden=!FL.cos;if(!FL.cos)return;const X=flInfDatos(),C=X.filas.filter(f=>flEsCos(f.m)),U=flU();
@@ -366,7 +367,7 @@ function flInfDlg(maqId){if(!FL.d){alert('Espera a que carguen los datos de la f
     const o={alc:A,cont:C,nota,firma};if(A==='frente')o.fr=$('#flIdFr').value;if(A==='maq')o.id=$('#flIdM').value;if(A==='tipo')o.tipo=$('#flIdT2').value;o.cos=CS;o.tipoInf=K;cerrar();flPdf2(o)}}
 async function flPdf2(o){const w=window.open('','_blank');if(!w){alert('El navegador bloqueó la ventana del informe: permite las ventanas emergentes para esta página.');return}
   w.document.write('<p style="font:14px Arial;padding:24px;color:#0E2A47">Preparando el informe…</p>');const[a,b]=flRango(0);let L=null;
-  try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${o.alc==='maq'?'&id='+encodeURIComponent(o.id):''}`,{cache:'no-store'});if(r.ok)L=await r.json()}catch(e){}
+  try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${o.alc==='maq'?'&id='+encodeURIComponent(o.id):''}`,{cache:'no-store'});if(r.ok)L=flJdTrad(await r.json())}catch(e){}
   if(o.tipoInf==='graf'&&!FL.hm){try{const r=await fetch('/api/flota/cosecha',{cache:'no-store'});if(r.ok)FL.hm=await r.json()}catch(e){}}
   w.document.open();w.document.write(o.tipoInf==='graf'?flPdfGraf(o):flPdfHtml2(o,L));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)}
 function flPdfHtml2(o,ALJ){
@@ -435,7 +436,7 @@ function flNotiPintar(){const b=$('#ntB');if(!b)return;const V=flNotiVistos(),I0
   $('#ntInf').onclick=()=>{p.hidden=true;flInfDlg()};
   if(I.length&&!FLN.avisado&&$('#s-flota').classList.contains('on')){FLN.avisado=true;const t=document.createElement('div');t.className='ntT'+(cr?' crit':'');t.innerHTML=`<b>⚠ ${I.length} alerta${I.length>1?'s':''} nueva${I.length>1?'s':''} de maquinaria</b><span>${xesc(I[0].maq)}: ${xesc(I[0].tit)}${I.length>1?` y ${I.length-1} más`:''}</span><button type="button">Ver</button><button type="button" class="x" aria-label="Cerrar">✕</button>`;document.body.appendChild(t);
     t.querySelector('button').onclick=e=>{e.stopPropagation();t.remove();p.hidden=false};t.querySelector('.x').onclick=()=>t.remove();setTimeout(()=>t.remove(),12000)}}
-async function flNotiCargar(){try{let d=FL.d;if(!d||Date.now()-FLN.t>10*6e4){const r=await fetch('/api/flota?dias=3',{cache:'no-store'});if(!r.ok)return;d=await r.json()}FLN.t=Date.now();FLN.items=flNotiCalc(d);flNotiPintar()}catch(e){}}
+async function flNotiCargar(){try{let d=FL.d;if(!d||Date.now()-FLN.t>10*6e4){const r=await fetch('/api/flota?dias=3',{cache:'no-store'});if(!r.ok)return;d=await r.json();flJdTrad(d.alj)}FLN.t=Date.now();FLN.items=flNotiCalc(d);flNotiPintar()}catch(e){}}
 function flNotiInit(){const acc=$('#s-flota .fl-acc');if(!acc||$('#ntB'))return;const w=document.createElement('span');w.className='ntW';
   w.innerHTML='<button type="button" id="ntB" class="ntB" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alertas<span id="ntN" hidden>0</span></button><div id="ntP" class="ntP" hidden></div>';acc.prepend(w);
   $('#ntB').onclick=e=>{e.stopPropagation();$('#ntP').hidden=!$('#ntP').hidden};$('#ntP').onclick=e=>e.stopPropagation();document.addEventListener('click',()=>{const p=$('#ntP');if(p)p.hidden=true});
