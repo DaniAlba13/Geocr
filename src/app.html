@@ -546,6 +546,28 @@ body.splashing{overflow:hidden}
 .ca-emp{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}.ca-emp button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;text-align:left;cursor:pointer;font:inherit;min-width:170px}
 .ca-emp button b{display:block;font-size:14px;color:var(--navy)}.ca-emp button small{font-size:11.5px;color:var(--muted)}.ca-emp button.on{background:var(--navy);border-color:var(--navy)}.ca-emp button.on b,.ca-emp button.on small{color:#fff}.ca-emp[hidden]{display:none}
 .ca-std{margin-top:12px;font-size:13px}.ca-std summary{cursor:pointer;font-weight:700;color:var(--navy)}.ca-std table{margin-top:8px;font-size:12.5px}
+
+/* informe a la medida */
+.fl-dlg{position:fixed;inset:0;z-index:200;background:rgba(14,42,71,.45);display:flex;align-items:center;justify-content:center;padding:16px}.fl-dlg[hidden]{display:none}
+.fl-dlgc{background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(14,42,71,.35);width:min(560px,100%);max-height:92vh;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:8px;color:var(--navy)}
+.fl-dlgh{display:flex;justify-content:space-between;align-items:center}.fl-dlgh h2{margin:0;font-size:17px}.fl-dlgx{border:0;background:none;font-size:18px;cursor:pointer;color:#5B6B7C}
+.fl-dlgc label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5B6B7C;margin-top:6px}.fl-dlgc label small{text-transform:none;letter-spacing:0;font-weight:500}
+.fl-dlgc .fl-seg{flex-wrap:wrap;background:#EEF2F6;border:0}.fl-dlgc .fl-seg button{color:#3D4F63;background:none}.fl-dlgc .fl-seg button.on{background:#0E2A47;color:#fff}.fl-dlgc select,.fl-dlgc textarea,.fl-dlgc input{width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;font:inherit;font-size:13px;box-sizing:border-box}.fl-dlgc textarea{resize:vertical}
+.fl-idS small{color:#5B6B7C;font-size:12px}.fl-idS[hidden]{display:none}.fl-idPer{margin:4px 0 0;font-size:12px;color:#5B6B7C}.fl-dlgb{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+/* notificaciones de maquinaria */
+.ntW{position:relative;margin-left:4px;display:flex;align-items:center}.ntB{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid #DCE3EA;background:#F5F8FB;cursor:pointer;display:grid;place-items:center}.ntB[hidden]{display:none}
+.ntB svg{width:20px;height:20px;fill:none;stroke:#0E2A47;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ntB span{position:absolute;top:-3px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#F2A900;color:#0E2A47;font:700 10.5px/18px Inter,Arial;box-sizing:border-box}
+.ntB.crit span{background:#EE3B33;color:#fff}.ntB.nuevo{animation:ntPulso 1.6s ease-in-out infinite}.ntB.nuevo svg{animation:ntCamp 1.6s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes ntPulso{0%,100%{box-shadow:0 0 0 0 rgba(238,59,51,.55)}60%{box-shadow:0 0 0 10px rgba(238,59,51,0)}}@keyframes ntCamp{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}25%{transform:rotate(-12deg)}40%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.ntB.nuevo,.ntB.nuevo svg{animation:none}}
+.ntP{position:absolute;right:0;top:46px;z-index:120;width:min(380px,92vw);max-height:70vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 14px 40px rgba(14,42,71,.3);color:var(--navy)}.ntP[hidden]{display:none}
+.ntH{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:1px solid #E5EBF1;position:sticky;top:0;background:#fff}.ntH span{font-size:11.5px;color:#5B6B7C}
+.ntI{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:start;width:100%;text-align:left;border:0;border-bottom:1px solid #EEF2F6;background:#fff;padding:10px 14px;cursor:pointer;font:inherit;font-size:12.5px;color:inherit}.ntI:hover{background:#F5F8FB}
+.ntI i{width:9px;height:9px;border-radius:50%;margin-top:4px;background:#F2A900}.ntI.crit i{background:#EE3B33}.ntI.nv{background:#FFF8F2}.ntI b{display:block;font-size:13px}.ntI b small{font-weight:500;color:#5B6B7C}.ntI em{display:block;font-style:normal;color:#5B6B7C;font-size:11.5px}.ntI time{font-size:10.5px;color:#5B6B7C;white-space:nowrap}
+.ntV{padding:16px 14px;margin:0;color:#1F7A44;font-weight:600;font-size:13px}.ntF{display:flex;justify-content:space-between;gap:8px;padding:10px 14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #E5EBF1}.ntF button{border:0;background:none;color:#0070C9;font:600 12.5px Inter,Arial;cursor:pointer}
+.ntT{position:fixed;right:18px;bottom:18px;z-index:210;display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;max-width:380px;background:#0E2A47;color:#fff;border-left:5px solid #F2A900;border-radius:10px;padding:12px 14px;box-shadow:0 12px 34px rgba(14,42,71,.4);animation:ntEntra .35s ease-out}
+.ntT.crit{border-left-color:#EE3B33}.ntT b{grid-column:1/2;font-size:13.5px}.ntT span{grid-column:1/2;font-size:12px;opacity:.85}.ntT button{grid-row:1/3;grid-column:2;border:0;border-radius:6px;background:#0070C9;color:#fff;font:600 12px Inter,Arial;padding:7px 12px;cursor:pointer}.ntT .x{grid-column:3;background:none;padding:4px;font-size:14px;opacity:.7}
+@keyframes ntEntra{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body class="splashing">
@@ -1098,7 +1120,7 @@ body.splashing{overflow:hidden}
   <div class="fl-wrap">
     <div class="fl-head">
       <div><div class="fl-eyebrow">Maquinaria · Telemetría John Deere</div><h1>Flota John Deere</h1><div class="fl-st" id="flSt"></div></div>
-      <div class="fl-acc"><span class="fl-inf"><button type="button" class="fl-btn fl-btn-p" id="flInfB" aria-haspopup="true">⬇ Informe</button><span class="fl-infm" id="flInfM" hidden><button type="button" id="flInfPdf">Informe de alertas (PDF)</button><button type="button" id="flInfCsv">Datos por máquina (Excel)</button><small>Usa el período y los filtros que tengas puestos.</small></span></span><button type="button" class="fl-btn" id="flSync" title="Traer ahora los datos de John Deere">⟳ Sincronizar</button></div>
+      <div class="fl-acc"><span class="fl-inf"><button type="button" class="fl-btn fl-btn-p" id="flInfB" aria-haspopup="true">⬇ Informe</button><span class="fl-infm" id="flInfM" hidden><button type="button" id="flInfPdf">Informe PDF (alertas, frente o máquina)…</button><button type="button" id="flInfCsv">Datos por máquina (Excel)</button><small>Usa el período del tablero.</small></span></span><button type="button" class="fl-btn" id="flSync" title="Traer ahora los datos de John Deere">⟳ Sincronizar</button></div>
       <div class="fl-ctl">
         <div class="fl-seg" id="flPer"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="30">30 días</button><button data-d="90">90 días</button><button data-d="180">6 meses</button></div>
         <span class="fl-q"><input type="text" id="flQ" placeholder="Buscar máquina, modelo o serie" aria-label="Buscar máquina"><button type="button" id="flQx" aria-label="Quitar búsqueda" title="Quitar búsqueda" hidden>✕</button></span>
@@ -2927,7 +2949,7 @@ $('#lrXls').onclick=()=>{if(!window.XLSX){$('#lrStH').textContent='No se pudo ca
   [['cargas','lluvia_cargas',200],['dia','lluvia_dia',2000],['mes','lluvia_mes',600],['pluv','pluviometros',500]].forEach(([k,c,n])=>DB.collection(c).orderBy('fecha','desc').limit(n).onSnapshot(s=>{LR[k]=new Map(s.docs.map(d=>[d.id,d.data()]));LR.listo[k]=true;later()},()=>{LR.listo[k]=true;later()}))})();
 setMonthly(EMBED_SHEETS,'ARCHIVO_MAPA_DE_LLUVIAS_AÑO.xlsx'); applyLayers(); restoreLoc(); setupControls(); showCtl(); detectKeys();
 $('#rainSub').textContent=`${R.gauges.size} pluviómetros · ${[...new Set([...R.gauges.values()].map(g=>g.div).filter(Boolean))].length} divisiones · lámina mensual derivada de los acumulados`;
-homeInfo();route();hmInit();
+homeInfo();route();hmInit();setTimeout(()=>{try{flNotiInit()}catch(e){}},1500);
 </script>
 </body>
 </html>
