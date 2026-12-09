@@ -7,7 +7,7 @@
 import { getJD } from './jd.js';
 
 const P = 'https://partnerapi.deere.com/platform', ORG = '1750121', AX = 'application/vnd.deere.axiom.v3+json';
-const POR_PAG = 30, MAX_LLAMADAS = 150;   // Workers Paid: hasta 1 000 llamadas por ejecución
+const POR_PAG = 60, MAX_LLAMADAS = 250;   // Workers Paid: hasta 1 000 llamadas por ejecución
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const clave = s => String(s || '').toUpperCase().replace(/\s+/g, '');
 
