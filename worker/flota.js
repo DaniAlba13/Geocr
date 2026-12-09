@@ -366,7 +366,7 @@ async function probarCosecha(env) {
 async function probarMedidas2(env, q) {
   const PL = 'https://partnerapi.deere.com/platform', AX = 'application/vnd.deere.axiom.v3+json', out = [], fin = new Date(), ini = new Date(Date.now() - 3 * 864e5), iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
   const res = (x, n = 900) => ({ estado: x.status, rels: ((x.json && x.json.links) || []).map(l => l.rel), claves: x.json && typeof x.json === 'object' ? Object.keys(x.json).slice(0, 30) : [], muestra: (x.txt || '').replace(/\s+/g, ' ').slice(0, n) });
-  const pr = async (n, u, acc) => { try { out.push({ api: n, url: u.replace(PL, ''), ...res(await getJD(env, u, acc)) }); } catch (e) { out.push({ api: n, error: String(e.message || e) }); } };
+  const pr = async (n, u, acc, L) => { try { out.push({ api: n, url: u.replace(PL, ''), ...res(await getJD(env, u, acc), L) }); } catch (e) { out.push({ api: n, error: String(e.message || e) }); } };
   const r = await getJD(env, `${EQ}?organizationIds=1750121&itemLimit=100`, 'application/json'), V = (r.json && r.json.values) || [];
   const v = V.find(x => String(x.name || '').includes(q || '25106')) || V.find(x => /CH5|CH6/i.test(JSON.stringify(x)));
   if (!v) return J({ error: 'equipo no encontrado', nombres: V.slice(0, 10).map(x => x.name) });
@@ -379,6 +379,9 @@ async function probarMedidas2(env, q) {
   await pr('org machines (enlaces 1)', `${PL}/organizations/1750121/machines?itemLimit=1`, AX);
   // tipos de medición disponibles en la última cosecha registrada
   const c = await env.DB.prepare("SELECT id FROM cos_op ORDER BY inicio DESC LIMIT 1").first().catch(() => null);
-  if (c) { await pr('cosecha: operación', `${PL}/fieldOperations/${c.id}`, AX); await pr('cosecha: tipos de medición', `${PL}/fieldOperations/${c.id}/measurementTypes`, AX); }
+  if (c) { await pr('cosecha: operación', `${PL}/fieldOperations/${c.id}`, AX, 2500);
+    const mt = await getJD(env, `${PL}/fieldOperations/${c.id}/measurementTypes?itemLimit=100`, AX); out.push({ api: 'tipos de medición', estado: mt.status, tipos: ((mt.json && mt.json.values) || []).map(v => v.measurementName || v.name || v['@type']) });
+    for (const t of ['FuelRateResult', 'HarvestSpeedResult', 'HarvestTrashResult', 'HarvestWetMassResult']) await pr('medición ' + t, `${PL}/fieldOperations/${c.id}/measurementTypes/${t}`, AX, 1500);
+    await pr('estado del equipo (deviceStateReports)', `${PL}/machines/${id}/deviceStateReports?startDate=${iso(ini)}&endDate=${iso(fin)}`, AX, 2500); }
   return J({ pruebas: out });
 }
