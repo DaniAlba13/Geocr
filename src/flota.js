@@ -186,7 +186,7 @@ function flInit(){if(flInit.ok)return;flInit.ok=true;setTimeout(()=>{try{flNotiI
     try{const r=await fetch('/api/flota/sync',{method:'POST'});const j=await r.json();if(!j.ok)throw new Error(j.error||'falló la sincronización');await flCargar(true)}catch(e){$('#flSt').innerHTML=`<span class="fl-err">${xesc(e.message)}</span>`}finally{b.disabled=false;b.classList.remove('spin')}};
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#s-flota').classList.contains('on'))flDraw()},150)});
   setInterval(()=>{if($('#s-flota').classList.contains('on')&&!document.hidden)flCargar()},10*60e3)}
-function flShow(){flInit();const c=!!window.FL_COS_IR;{const ey=$('#s-flota .fl-eyebrow'),h=$('#s-flota h1');if(ey)ey.textContent=c?'Cosecha · Telemetría John Deere':'Maquinaria · Telemetría John Deere';if(h)h.textContent=c?'Cosechadoras':'Flota John Deere'}if(c!==!!FL.cos||c){FL.cos=c;FL.sel=null}{const b=$('#flCosB');if(b){b.classList.remove('on');b.removeAttribute('aria-pressed');b.textContent=c?'← Toda la flota':'Ver cosechadoras →';b.title=c?'Volver al control general de la flota (Maquinaria)':'Ir al apartado de cosechadoras (Cosecha)'}}if(FL.d)flDraw();flCargar();if(c)setTimeout(()=>{const e=$('#flCos');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)}
+function flShow(){flInit();setTimeout(()=>{try{FLN.avisado=false;flNotiPintar()}catch(e){}},50);const c=!!window.FL_COS_IR;{const ey=$('#s-flota .fl-eyebrow'),h=$('#s-flota h1');if(ey)ey.textContent=c?'Cosecha · Telemetría John Deere':'Maquinaria · Telemetría John Deere';if(h)h.textContent=c?'Cosechadoras':'Flota John Deere'}if(c!==!!FL.cos||c){FL.cos=c;FL.sel=null}{const b=$('#flCosB');if(b){b.classList.remove('on');b.removeAttribute('aria-pressed');b.textContent=c?'← Toda la flota':'Ver cosechadoras →';b.title=c?'Volver al control general de la flota (Maquinaria)':'Ir al apartado de cosechadoras (Cosecha)'}}if(FL.d)flDraw();flCargar();if(c)setTimeout(()=>{const e=$('#flCos');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)}
 
 /* ================= informes descargables y apartado de cosechadoras ================= */
 /* alertas de diagnóstico John Deere (DTC) */
@@ -339,11 +339,14 @@ const flFrentesLista=()=>typeof FL_FRENTE==='undefined'?[]:[...new Set(Object.va
 const flMaqDeFrente=fr=>FL.d.maq.filter(m=>flFre(m)===fr);
 function flInfDlg(maqId){if(!FL.d){alert('Espera a que carguen los datos de la flota.');return}
   let d=$('#flInfDlg');if(!d){d=document.createElement('div');d.id='flInfDlg';d.className='fl-dlg';document.body.appendChild(d)}
-  const M=FL.d.maq.slice().sort((a,b)=>String(a.nombre||a.id).localeCompare(String(b.nombre||b.id),'es',{numeric:true})),FR=flFrentesLista();
-  const alc=maqId?'maq':FL.cos?'frentes':'flota';
+  const M0=FL.d.maq.slice().sort((a,b)=>String(a.nombre||a.id).localeCompare(String(b.nombre||b.id),'es',{numeric:true})),FR=flFrentesLista();
+  const CS=!!FL.cos,M=M0.filter(m=>CS?flEsCos(m):true),TP=[...new Set(FL.d.maq.map(flTipo))].sort((a,b)=>a.localeCompare(b,'es'));
+  const OPC=CS?[['frentes','Todos los frentes'],['frente','Un frente'],['maq','Una cosechadora']]:[['flota','Toda la flota'],['tipo','Un tipo de máquina'],['maq','Una máquina']];
+  const alc=maqId&&M.some(m=>m.id===maqId)?'maq':CS?'frentes':'flota';
   d.innerHTML=`<div class="fl-dlgc" role="dialog" aria-modal="true" aria-labelledby="flIdT"><div class="fl-dlgh"><h2 id="flIdT">Generar informe</h2><button type="button" class="fl-dlgx" aria-label="Cerrar">✕</button></div>
-  <label>Alcance</label><div class="fl-seg fl-idA">${[['flota','Toda la flota'],['frentes','Todos los frentes'],['frente','Un frente'],['maq','Una máquina']].map(([k,t])=>`<button type="button" data-a="${k}"${k===alc?' class="on"':''}>${t}</button>`).join('')}</div>
+  <label>Alcance</label><div class="fl-seg fl-idA">${OPC.map(([k,t])=>`<button type="button" data-a="${k}"${k===alc?' class="on"':''}>${t}</button>`).join('')}</div>
   <div class="fl-idS" data-s="flota"><small>Usa los filtros que tengas puestos: ${xesc(flFiltrosTxt())}.</small></div>
+  <div class="fl-idS" data-s="tipo"><select id="flIdT2">${TP.map(t=>`<option${FL.f.tipo.size===1&&FL.f.tipo.has(t)?' selected':''}>${xesc(t)}</option>`).join('')}</select></div>
   <div class="fl-idS" data-s="frentes"><small>Un resumen por frente de cosecha (cosechadoras y tractores asignados) y las alertas de cada uno.</small></div>
   <div class="fl-idS" data-s="frente"><select id="flIdFr">${FR.map(f=>`<option${FL.f.fre.size===1&&FL.f.fre.has(f)?' selected':''}>${xesc(f)}</option>`).join('')}</select></div>
   <div class="fl-idS" data-s="maq"><select id="flIdM">${M.map(m=>`<option value="${xesc(m.id)}"${m.id===(maqId||FL.sel)?' selected':''}>${xesc(m.nombre||m.id)} · ${xesc(m.modelo||flTipo(m))}${flFre(m)?' · '+xesc(flFre(m)):''}</option>`).join('')}</select></div>
@@ -358,7 +361,7 @@ function flInfDlg(maqId){if(!FL.d){alert('Espera a que carguen los datos de la f
   $$('#flInfDlg .fl-idC button').forEach(b=>b.onclick=()=>{C=b.dataset.c;$$('#flInfDlg .fl-idC button').forEach(x=>x.classList.toggle('on',x===b))});
   const cerrar=()=>{d.hidden=true};d.hidden=false;d.onclick=e=>{if(e.target===d)cerrar()};$('#flInfDlg .fl-dlgx').onclick=cerrar;$('#flInfDlg [data-x]').onclick=cerrar;
   $('#flIdGo').onclick=()=>{const nota=$('#flIdN').value.trim(),firma=$('#flIdP').value.trim();try{localStorage.setItem('flInfNota',nota);localStorage.setItem('flInfFirma',firma)}catch(e){}
-    const o={alc:A,cont:C,nota,firma};if(A==='frente')o.fr=$('#flIdFr').value;if(A==='maq')o.id=$('#flIdM').value;cerrar();flPdf2(o)}}
+    const o={alc:A,cont:C,nota,firma};if(A==='frente')o.fr=$('#flIdFr').value;if(A==='maq')o.id=$('#flIdM').value;if(A==='tipo')o.tipo=$('#flIdT2').value;o.cos=CS;cerrar();flPdf2(o)}}
 async function flPdf2(o){const w=window.open('','_blank');if(!w){alert('El navegador bloqueó la ventana del informe: permite las ventanas emergentes para esta página.');return}
   w.document.write('<p style="font:14px Arial;padding:24px;color:#0E2A47">Preparando el informe…</p>');const[a,b]=flRango(0);let L=null;
   try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${o.alc==='maq'?'&id='+encodeURIComponent(o.id):''}`,{cache:'no-store'});if(r.ok)L=await r.json()}catch(e){}
@@ -367,7 +370,7 @@ function flPdfHtml2(o,ALJ){
   if(o.cont==='completo'&&(o.alc==='maq'||o.alc==='flota')){let h=flPdfHtml(o.alc==='maq'?o.id:null,ALJ);return h.replace('</header>','</header>'+flNotaHtml(o))}
   const U=flU(),logo=($('.bico')||{}).src||'',hoy=new Date().toLocaleString('es-DO',{dateStyle:'long',timeStyle:'short'}),esc=xesc,fd=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
   const col={crit:'#C62828',warn:'#B7791F',info:'#0070C9'},pill=(n,t)=>`<span class="p" style="--c:${col[n]}">${t}</span>`;
-  const sel=o.alc==='maq'?o.id:o.alc==='frente'?flMaqDeFrente(o.fr):o.alc==='frentes'?FL.d.maq.filter(m=>flFre(m)):null;
+  const sel=o.alc==='maq'?o.id:o.alc==='frente'?flMaqDeFrente(o.fr):o.alc==='frentes'?FL.d.maq.filter(m=>flFre(m)):o.alc==='tipo'?FL.d.maq.filter(m=>flTipo(m)===o.tipo):null;
   const X=flInfDatos(sel,ALJ),F=X.filas,ord={crit:0,warn:1,info:2};
   const tot=F=>{const T={n:F.length,rep:0,h:0,i:0,hr:0,c:0,al:0,st:0};F.forEach(f=>{if(f.est==='Sin telemetría')T.st++;else if(f.est!=='Sin reportar')T.rep++;T.h+=f.h;T.i+=f.i;T.c+=f.c;if(flAlFilas([f]).length)T.al++;if(f.ri)T.hr+=f.i/f.ri});return T};
   const pct=T=>T.hr?fmt(T.i/T.hr*100,0)+' %':'–';
@@ -378,15 +381,15 @@ function flPdfHtml2(o,ALJ){
     const rows=[];let prev=null;L.forEach(r=>{const k=r.f.m.id,nuevo=k!==prev;prev=k;rows.push(`<tr class="${nuevo?'g':''}"><td>${nuevo?`<b>${esc(r.f.m.nombre||r.f.m.id)}</b>`:''}</td>${frCol?`<td>${nuevo?esc(flFre(r.f.m)||'–'):''}</td>`:''}<td>${pill(r.sev,r.sev==='crit'?'Grave':r.sev==='warn'?'Atención':'Info')}</td><td><b>${esc(r.t)}</b>${r.d?` · <span class="d">${esc(r.d)}</span>`:''}</td></tr>`)});
     return`<table class="al"><colgroup><col style="width:${frCol?13:16}%">${frCol?'<col style="width:11%">':''}<col style="width:11%"><col></colgroup><tr><th>Máquina</th>${frCol?'<th>Frente</th>':''}<th>Gravedad</th><th>Alerta</th></tr>${rows.join('')}</table>`};
   let titulo,alcance,cuerpo='';
-  if(o.alc==='maq'){const f=F[0];if(!f)return'<p>Máquina no encontrada.</p>';const m=f.m;titulo='Informe de máquina';alcance=(m.nombre||m.id)+(flFre(m)?' · '+flFre(m):'');
+  if(o.alc==='maq'){const f=F[0];if(!f)return'<p>Máquina no encontrada.</p>';const m=f.m;titulo=o.cos?'Informe de cosechadora':'Informe de máquina';alcance=(m.nombre||m.id)+(flFre(m)?' · '+flFre(m):'');
     cuerpo=`<div class="k"><div><small>Máquina</small><b>${esc(m.nombre||m.id)}</b><em>${esc(m.modelo||f.tipo)}</em></div><div><small>Estado</small><b class="s">${f.est}</b><em>${flFecha(flSenal(m))}</em></div><div><small>Horas en el período</small><b>${fmt(f.h,1)} h</b></div><div><small>Ralentí</small><b>${f.ri==null?'–':fmt(f.ri*100,0)+' %'}</b></div><div><small>Combustible est.</small><b>${fmt(flV(f.c),0)} ${U}</b></div></div>
     <h3>Alertas</h3>${alTab([f],false)}`;
     if(o.cont==='completo')cuerpo+=`<h3>Detalle por día</h3><table><tr><th>Fecha</th><th class="n">Horas</th><th class="n">Ralentí h</th><th class="n">Combustible est. (${U})</th></tr>${f.R.map(r=>`<tr><td>${fd(r.fecha)}</td><td class="n">${flH(r.horas)}</td><td class="n">${flH(r.ralenti)}</td><td class="n">${flC(r)?fmt(flV(flC(r)),1):'–'}</td></tr>`).join('')}</table>`}
   else if(o.alc==='frentes'){titulo='Informe por frente de cosecha';alcance='Todos los frentes';const FR=flFrentesLista();
     cuerpo=kpis(tot(F))+`<h3>Resumen por frente</h3><table><tr><th>Frente</th><th class="n">Reportando</th><th class="n">Horas</th><th class="n">Ralentí</th><th class="n">Comb. (${U})</th><th class="n">Con alertas</th></tr>${FR.map(fr=>{const T=tot(F.filter(f=>flFre(f.m)===fr));return`<tr><td><b>${esc(fr)}</b></td><td class="n">${T.rep} de ${T.n-T.st}${T.st?` <span class="d">(${T.st} sin telemetría)</span>`:''}</td><td class="n">${fmt(T.h,0)}</td><td class="n">${pct(T)}</td><td class="n">${fmt(flV(T.c),0)}</td><td class="n">${T.al?pill('crit',T.al):'<span class="ok">0</span>'}</td></tr>`}).join('')}</table>
     <h3>Alertas</h3>${alTab(F.slice().sort((x,y)=>flFre(x.m).localeCompare(flFre(y.m),'es',{numeric:true})),true,true)}`}
-  else{titulo=o.alc==='frente'?'Informe de '+o.fr:'Informe de alertas de la flota';alcance=o.alc==='frente'?o.fr+' · cosechadoras y tractores':flFiltrosTxt();
-    cuerpo=kpis(tot(F))+`<h3>Alertas</h3>${alTab(F,o.alc==='flota')}`;
+  else{titulo=o.alc==='frente'?'Informe de '+o.fr:o.alc==='tipo'?'Informe de maquinaria · '+o.tipo:'Informe de alertas de la flota';alcance=o.alc==='frente'?o.fr+' · cosechadoras y tractores':o.alc==='tipo'?'Todas las máquinas tipo '+o.tipo:flFiltrosTxt();
+    cuerpo=kpis(tot(F))+`<h3>Alertas</h3>${alTab(F,false)}`;
     if(o.cont==='completo')cuerpo+=`<h3>Todas las máquinas</h3><table><tr><th>Máquina</th><th>Tipo</th><th>Estado</th><th class="n">Horas</th><th class="n">Ralentí</th><th class="n">Comb. (${U})</th></tr>${F.slice().sort((x,y)=>y.h-x.h).map(f=>`<tr><td><b>${esc(f.m.nombre||f.m.id)}</b></td><td>${esc(f.tipo)}</td><td>${f.est}</td><td class="n">${fmt(f.h,1)}</td><td class="n">${f.ri==null?'–':fmt(f.ri*100,0)+' %'}</td><td class="n">${fmt(flV(f.c),0)}</td></tr>`).join('')}</table>`}
   return`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${titulo} · ${esc(alcance)} · ${X.a} a ${X.b}</title><style>
 @page{size:letter;margin:13mm 12mm}body{font:11px/1.45 Inter,Arial,sans-serif;color:#0E2A47;margin:0}header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0E2A47;padding-bottom:10px;margin-bottom:10px}header img{width:40px;height:40px}header h1{font-size:17px;margin:0}header small{display:block;color:#5B6B7C}
@@ -420,7 +423,7 @@ function flNotiCalc(d){const ahora=Date.now(),out=[],nom=m=>m.nombre||m.id,byId=
 /* vistas: se guardan con la fecha y se olvidan a los 3 días; la lista muestra solo lo que no se ha visto */
 const flNotiVistos=()=>{try{const o=JSON.parse(localStorage.getItem('flNotiV2')||'{}'),lim=Date.now()-3*864e5;Object.keys(o).forEach(k=>{if(o[k]<lim)delete o[k]});return o}catch(e){return{}}};
 const flNotiMarcar=K=>{const o=flNotiVistos(),t=Date.now();K.forEach(k=>o[k]=t);try{localStorage.setItem('flNotiV2',JSON.stringify(o))}catch(e){}};
-function flNotiPintar(){const b=$('#ntB');if(!b)return;const V=flNotiVistos(),I=FLN.items.filter(x=>!V[x.k]),cr=I.filter(x=>x.sev==='crit').length,vis=FLN.items.length-I.length;
+function flNotiPintar(){const b=$('#ntB');if(!b)return;const V=flNotiVistos(),I0=FL.cos?FLN.items.filter(x=>x.fre):FLN.items,I=I0.filter(x=>!V[x.k]),cr=I.filter(x=>x.sev==='crit').length,vis=I0.length-I.length;
   $('#ntN').textContent=I.length>99?'99+':I.length;$('#ntN').hidden=!I.length;b.classList.toggle('crit',cr>0);b.classList.toggle('nuevo',I.length>0);
   b.title=I.length?`${I.length} alerta${I.length>1?'s':''} nueva${I.length>1?'s':''}${cr?` · ${cr} grave${cr>1?'s':''}`:''}`:'Sin alertas nuevas';
   const p=$('#ntP');p.innerHTML=`<div class="ntH"><b>Alertas nuevas</b><span>últimas 24 h</span></div>${I.length?I.slice(0,40).map(x=>`<div class="ntI ${x.sev}" data-id="${xesc(x.id)}" data-k="${xesc(x.k)}" role="button" tabindex="0"><i></i><span><b>${xesc(x.maq)}${x.fre?` <small>${xesc(x.fre)}</small>`:''}</b>${xesc(x.tit)}${x.det?`<em>${xesc(x.det)}</em>`:''}</span><time>${flFecha(new Date(x.t))}</time><button type="button" class="ntX" title="Marcar como vista" aria-label="Marcar como vista">✓</button></div>`).join(''):`<p class="ntV">✓ Sin alertas nuevas.${vis?` <small>${vis} ya vista${vis>1?'s':''} hoy.</small>`:''}</p>`}<div class="ntF"><button type="button" id="ntInf">Generar informe</button>${I.length?'<button type="button" id="ntOk">Marcar todas como vistas</button>':''}</div>`;
