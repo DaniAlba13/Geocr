@@ -192,10 +192,15 @@ def main():
     from sklearn.model_selection import GroupKFold
 
     def met(y, p):
+        y, p = np.asarray(y, float), np.asarray(p, float)
         e = p - y
         return {"n": int(len(y)), "r": round(float(np.corrcoef(y, p)[0, 1]), 3), "rmse": round(float(np.sqrt((e ** 2).mean())), 2), "mae": round(float(np.abs(e).mean()), 2)}
     mk = lambda: HistGradientBoostingRegressor(max_iter=400, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, random_state=7)
-    y = X.hum.values
+    X["hum"] = pd.to_numeric(X.hum, errors="coerce")
+    for c in F:
+        X[c] = pd.to_numeric(X[c], errors="coerce").astype(float)
+    X = X.dropna(subset=["hum"]).reset_index(drop=True)
+    y = X.hum.values.astype(float)
     res = {}
     pred = np.full(len(X), np.nan)
     for tr, te in GroupKFold(n_splits=5).split(X, y, X.id):
@@ -221,6 +226,8 @@ def main():
     # predicción: cada pasada del radar del último año (serie) y hoy (última pasada ≤ 12 días)
     P = R[R.fecha >= dias_z[0]][["id", "fecha"]].drop_duplicates()
     XP = tabla(P, R, Z, dias_z, obs, inicio)
+    for c in F:
+        XP[c] = pd.to_numeric(XP[c], errors="coerce").astype(float)
     XP["hum"] = np.clip(m.predict(XP[F]), 0, 100)
     ult = XP.sort_values("fecha").groupby("id").tail(1)
     ult = ult[(pd.Timestamp(L.HOY) - pd.to_datetime(ult.fecha)).dt.days <= 12]
