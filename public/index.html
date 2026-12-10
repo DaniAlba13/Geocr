@@ -4508,13 +4508,15 @@ const JD_ES_F={
 'calibration prevented':'Calibración bloqueada',
 'coolant level low':'Nivel de refrigerante bajo',
 'add coolant and check for leaks':'Agregar refrigerante y revisar fugas',
+'differential lock on switch circuit fault':'Falla del circuito del interruptor de encendido del bloqueo del diferencial',
+'differential lock switch circuit fault':'Falla del circuito del interruptor del bloqueo del diferencial',
 'excessive idle time':'Tiempo a ralentí excesivo',
 'excessive idle':'Ralentí excesivo',
 'idle time has exceeded 5 min':'El tiempo a ralentí ha superado 5 min',
 'idle time exceeded':'Tiempo a ralentí superado',
 'consult manufacturer material for dtc description':'Consultar el manual del fabricante para la descripción del código',
 };
-const JD_ES_T=[[/fuel injector (\d+) flow too low/i,'Flujo del inyector $1 demasiado bajo'],[/idle time has exceeded (\d+) ?min(utes)?/i,'El tiempo a ralentí ha superado $1 min'],[/\bexcessive idle\b/gi,'ralentí excesivo'],[/\bhigh idle\b/gi,'ralentí alto'],[/\bidle\b/gi,'ralentí'],[/\bfault\b/gi,'falla'],[/\bsensor\b/gi,'sensor'],[/\bcircuit\b/gi,'circuito'],[/\bvoltage\b/gi,'voltaje'],[/\bhigh\b/gi,'alto'],[/\blow\b/gi,'bajo'],[/\bengine\b/gi,'motor'],[/\btransmission\b/gi,'transmisión'],[/\bhydraulic\b/gi,'hidráulico'],[/\bpressure\b/gi,'presión'],[/\btemperature\b/gi,'temperatura'],[/\bdisabled\b/gi,'deshabilitado'],[/\bdegraded\b/gi,'degradado'],[/\bcheck\b/gi,'revisar'],[/\bleft hand\b/gi,'izquierdo'],[/\bright hand\b/gi,'derecho'],[/\brear\b/gi,'trasero'],[/\bfront\b/gi,'delantero'],[/\bcamera\b/gi,'cámara'],[/\bspeed\b/gi,'velocidad'],[/\blevel\b/gi,'nivel'],[/\boil\b/gi,'aceite']];
+const JD_ES_T=[[/fuel injector (\d+) flow too low/i,'Flujo del inyector $1 demasiado bajo'],[/idle time has exceeded (\d+) ?min(utes)?/i,'El tiempo a ralentí ha superado $1 min'],[/\bexcessive idle\b/gi,'ralentí excesivo'],[/\bhigh idle\b/gi,'ralentí alto'],[/\bidle\b/gi,'ralentí'],[/differential lock/gi,'bloqueo del diferencial'],[/\bswitch\b/gi,'interruptor'],[/\bvalve\b/gi,'válvula'],[/\bsolenoid\b/gi,'solenoide'],[/\bpump\b/gi,'bomba'],[/\bfilter\b/gi,'filtro'],[/\bcoolant\b/gi,'refrigerante'],[/\bfuel\b/gi,'combustible'],[/\bbattery\b/gi,'batería'],[/\bharness\b/gi,'arnés'],[/\bcontroller\b/gi,'controlador'],[/\bcalibration\b/gi,'calibración'],[/\bmissing\b/gi,'faltante'],[/\bshorted\b/gi,'en corto'],[/\bopen\b/gi,'abierto'],[/\bon\b/g,'de encendido'],[/\boff\b/g,'de apagado'],[/\bfault\b/gi,'falla'],[/\bsensor\b/gi,'sensor'],[/\bcircuit\b/gi,'circuito'],[/\bvoltage\b/gi,'voltaje'],[/\bhigh\b/gi,'alto'],[/\blow\b/gi,'bajo'],[/\bengine\b/gi,'motor'],[/\btransmission\b/gi,'transmisión'],[/\bhydraulic\b/gi,'hidráulico'],[/\bpressure\b/gi,'presión'],[/\btemperature\b/gi,'temperatura'],[/\bdisabled\b/gi,'deshabilitado'],[/\bdegraded\b/gi,'degradado'],[/\bcheck\b/gi,'revisar'],[/\bleft hand\b/gi,'izquierdo'],[/\bright hand\b/gi,'derecho'],[/\brear\b/gi,'trasero'],[/\bfront\b/gi,'delantero'],[/\bcamera\b/gi,'cámara'],[/\bspeed\b/gi,'velocidad'],[/\blevel\b/gi,'nivel'],[/\boil\b/gi,'aceite']];
 function jdEs(t){t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return t;let m;
   if((m=t.match(/^Unknown DTC:\s*(.*)$/i)))return'Código de diagnóstico no identificado: '+m[1];
   if((m=t.match(/^RED ICC (.*)$/i)))return'Código rojo ICC '+m[1];
