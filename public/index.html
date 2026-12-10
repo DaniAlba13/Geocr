@@ -573,16 +573,29 @@ body.splashing{overflow:hidden}
 #flCI .ci-h{font-size:13px;color:#E6EEF6;margin:4px 0 6px}#flCI .ciul{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:#E6EEF6}#flCI .ciul i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}#flCI .ciul small{color:#9FB3C8}#flCI .ciub{display:flex;gap:3px;height:20px;margin-bottom:5px}#flCI .ciub b{display:block;height:100%;border-radius:4px;color:#fff;font-size:11px;line-height:20px;text-align:center;font-weight:700;overflow:hidden}
 #flCI .ci-tw{overflow-x:auto;margin-top:12px}#flCI .ci-t .ciul{font-size:11px;gap:2px 10px}#flCI .ci-t tr[data-id]{cursor:pointer}#flCI .ci-sub{font-size:11px;font-weight:700;color:#9FB3C8;text-transform:uppercase;letter-spacing:.04em;margin:6px 0 2px}#flCI .ley{display:flex;gap:14px;font-size:11.5px;color:#C9D6E3;margin:2px 0 0 44px}#flCI .ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}#flCI .d{color:#9FB3C8}#flCI svg{display:block;max-height:250px;margin:0 auto}#flCI>.fl-c,#flCI .fl-g2{margin-bottom:12px}
 
-/* laboratorio Sentinel-2 */
-.s2intro{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:14px}.s2intro div{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;align-items:start}.s2intro i{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:#0070C9;color:#fff;font:800 14px/28px Inter,Arial;text-align:center;font-style:normal}.s2intro b{font-size:14px;color:var(--navy)}.s2intro span{font-size:12.5px;color:#3D4F63;line-height:1.45}.s2mods{display:flex;flex-wrap:wrap;gap:8px}.s2mods span{border:1px solid #DCE3EA;border-radius:8px;padding:6px 10px;font-size:12px;color:#3D4F63}.s2mods b{display:block;color:var(--navy);font-size:13px}.s2mods small{display:block;color:#5B6B7C}.s2sc{width:100%;max-width:340px;display:block;margin:0 auto}
-@media(max-width:900px){.s2intro{grid-template-columns:1fr 1fr}}
-.s2imp div{display:grid;grid-template-columns:170px 1fr;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}.s2imp i{display:block;height:10px;background:#EEF2F6;border-radius:5px;overflow:hidden}.s2imp b{display:block;height:100%;background:#35978F}
+/* laboratorio satelital */
 .s2beta{font-size:11px;vertical-align:middle;background:#EE3B33;color:#fff;border-radius:4px;padding:2px 7px;letter-spacing:.06em}
-.s2k{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}.s2k .card{margin:0;padding:12px 14px}.s2k small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5B6B7C}.s2k b{display:block;font-size:22px;color:var(--navy)}.s2k em{font-style:normal;font-size:12px;color:#5B6B7C}
-.s2bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.s2bar label{font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}.s2seg{display:inline-flex;background:#EEF2F6;border-radius:8px;padding:3px}.s2seg button{border:0;background:none;padding:7px 12px;border-radius:6px;font:600 13px Inter,Arial;color:#3D4F63;cursor:pointer}.s2seg button.on{background:#0E2A47;color:#fff}
-.s2map{position:relative}.s2map canvas{width:100%;display:block;border-radius:10px}.s2ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#3D4F63;margin:8px 0}.s2ley i{display:inline-block;width:14px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.s2h2{font-size:16px;margin:0 0 8px}.s2h2 small,.s2h small{font-weight:500;color:#5B6B7C;font-size:12px}.s2h{font-size:13px;margin:6px 0}.s2g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.s2t{width:100%;border-collapse:collapse;font-size:13px}.s2t th{text-align:left;font-size:11px;text-transform:uppercase;color:#5B6B7C;border-bottom:1px solid #DCE3EA;padding:5px 6px}.s2t td{padding:5px 6px;border-bottom:1px solid #EEF2F6}.s2t .n{text-align:right}.s2esc{max-height:320px;overflow:auto}.s2svg{display:block;max-height:300px}
-@media(max-width:900px){.s2k{grid-template-columns:repeat(2,1fr)}.s2g2{grid-template-columns:1fr}}
+.s2top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}.s2tabs{display:inline-flex;gap:4px;border-bottom:2px solid #E1E8F0}.s2tabs button{border:0;background:none;padding:10px 16px;font:600 14px Inter,Arial;color:#5B6B7C;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}.s2tabs button[aria-selected=true]{color:#0070C9;border-bottom-color:#0070C9}
+.s2filt{display:flex;flex-wrap:wrap;gap:10px}.s2filt label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:#5B6B7C;text-transform:uppercase;letter-spacing:.04em;gap:3px}.s2filt select{padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px;font:500 13px Inter,Arial;color:#0E2A47;min-width:150px;background:#fff}
+.s2wrap{display:grid;grid-template-columns:minmax(360px,42%) 1fr;gap:14px;align-items:start}.s2izq{display:flex;flex-direction:column;gap:12px}.s2der{position:sticky;top:76px}
+.s2map{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(14,42,71,.12)}.s2map canvas{width:100%;display:block}
+.s2sel{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(440px,92%);z-index:5}.s2selb{width:100%;display:flex;justify-content:space-between;align-items:center;background:#fff;border:0;border-radius:12px;padding:10px 14px;box-shadow:0 6px 22px rgba(14,42,71,.25);cursor:pointer;text-align:left}.s2selb small{display:block;font-size:10.5px;color:#5B6B7C;text-transform:uppercase;letter-spacing:.05em;font-weight:700}.s2selb b{display:block;font-size:15px;color:#0E2A47}.s2selb em{display:block;font-style:normal;font-size:12px;color:#5B6B7C}.s2selb svg{width:22px;height:22px;fill:none;stroke:#0E2A47;stroke-width:2}
+.s2selp{position:absolute;bottom:calc(100% + 8px);left:0;right:0;max-height:min(460px,60vh);overflow:auto;background:#fff;border-radius:12px;box-shadow:0 10px 32px rgba(14,42,71,.3);padding:6px 14px 12px}.s2selp h4{margin:12px 0 6px;font-size:13px;color:#0E2A47;border-bottom:1px solid #E5EBF1;padding-bottom:4px}.s2selg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.s2selg button{text-align:left;border:1px solid #DCE3EA;background:#F8FAFC;border-radius:8px;padding:7px 10px;cursor:pointer}.s2selg button b{display:block;font-size:13px;color:#0E2A47}.s2selg button small{font-size:11px;color:#5B6B7C}.s2selg button.on{border-color:#0070C9;background:#EAF3FC;box-shadow:inset 0 0 0 1px #0070C9}.s2selg button:disabled{opacity:.5;cursor:default}
+.s2fecha{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:6px 8px;box-shadow:0 6px 22px rgba(14,42,71,.25);z-index:5}.s2fecha button{width:32px;height:32px;border:1px solid #DCE3EA;background:#fff;border-radius:8px;font-size:18px;cursor:pointer;color:#0E2A47}.s2fecha button:disabled{opacity:.35;cursor:default}.s2fecha input{border:1px solid #DCE3EA;border-radius:8px;padding:5px 8px;font:600 13px Inter,Arial;color:#0E2A47}.s2nub{font:700 12px Inter,Arial;color:#0070C9;background:#EAF3FC;border-radius:8px;padding:6px 9px;white-space:nowrap}
+.s2ley{position:absolute;left:12px;top:62px;display:flex;flex-direction:column;gap:3px;background:rgba(255,255,255,.94);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#3D4F63;box-shadow:0 2px 10px rgba(14,42,71,.15);z-index:4}.s2ley b{font-size:12px;color:#0E2A47;margin-bottom:2px}.s2ley i,.s2ley2 i,.s2donal i{display:inline-block;width:14px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.s2cab{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(14,42,71,.08)}.s2cab small{font-size:11px;font-weight:700;color:#5B6B7C;text-transform:uppercase;letter-spacing:.05em}.s2cab h2{margin:2px 0;font-size:22px;color:#0E2A47}.s2cab p{margin:2px 0;font-size:13px;color:#3D4F63}.s2desc{color:#5B6B7C!important;font-size:12.5px!important;line-height:1.45}
+.s2box{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 1px 4px rgba(14,42,71,.08)}.s2box h3,.s2h3{font-size:15px;margin:0 0 8px;color:#0E2A47;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}.s2box h3 small,.s2h3 small,.s2h4 small{font-weight:500;color:#5B6B7C;font-size:12px}.s2box summary{cursor:pointer;list-style:none}.s2box summary h3{display:inline-flex;margin:0}.s2box summary::before{content:'▸ ';color:#0070C9}.s2box[open] summary::before{content:'▾ '}
+.s2chk{margin-left:auto;font-size:12px;font-weight:500;color:#3D4F63;display:flex;gap:5px;align-items:center}
+.s2sem{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end}.s2sem div{text-align:center}.s2semb{display:flex;align-items:flex-end;height:120px;background:#F4F6F9;border-radius:8px;overflow:hidden}.s2semb b{display:block;width:100%;border-radius:6px 6px 0 0}.s2sem em{display:block;font-style:normal;font-weight:800;font-size:15px;color:#0E2A47;margin-top:4px}.s2sem small{display:block;font-size:11px;color:#5B6B7C}.s2seml{display:block;font-size:11.5px;color:#3D4F63;font-weight:600}
+.s2ley2{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:12px;color:#3D4F63;margin:6px 0}.s2ley2 i.rombo,.s2ley i.rombo{width:10px;height:10px;background:#F28C28;transform:rotate(45deg);border-radius:1px}
+.s2pzd{font-size:12.5px;color:#3D4F63;margin:0 0 6px}.s2h4{font-size:13px;margin:10px 0 6px;color:#0E2A47}
+.s2mods{display:flex;flex-wrap:wrap;gap:8px}.s2mods span{border:1px solid #DCE3EA;border-radius:8px;padding:6px 10px;font-size:12px;color:#3D4F63}.s2mods b{display:block;color:#0E2A47;font-size:12.5px}.s2mods small{display:block;color:#5B6B7C}
+.s2g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.s2t{width:100%;border-collapse:collapse;font-size:12.5px}.s2t th{text-align:left;font-size:10.5px;text-transform:uppercase;color:#5B6B7C;border-bottom:1px solid #DCE3EA;padding:5px 6px}.s2t td{padding:5px 6px;border-bottom:1px solid #EEF2F6}.s2t .n{text-align:right}.s2esc{max-height:320px;overflow:auto}
+.s2imp div{display:grid;grid-template-columns:170px 1fr;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}.s2imp i{display:block;height:10px;background:#EEF2F6;border-radius:5px;overflow:hidden}.s2imp b{display:block;height:100%;background:#35978F}
+.s2kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.s2kpi .card{margin:0;padding:14px 16px}.s2kpi small{display:block;font-size:12.5px;font-weight:600;color:#3D4F63}.s2kpi b{display:block;font-size:24px;color:#0E2A47;margin:4px 0}.s2kpi em{font-style:normal;font-size:12px;color:#5B6B7C}
+.s2dona{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.s2donal{display:grid;grid-template-columns:1fr;gap:3px;font-size:12.5px;color:#3D4F63;flex:1;min-width:180px}.s2donal span{display:grid;grid-template-columns:20px 1fr auto 46px;align-items:center}.s2donal b{color:#0E2A47;text-align:right}.s2donal small{color:#5B6B7C;text-align:right}
+.s2tabs2{margin-bottom:10px;flex-wrap:wrap}
+@media(max-width:1000px){.s2wrap{grid-template-columns:1fr}.s2der{position:static;order:-1}.s2g2,.s2kpi{grid-template-columns:1fr 1fr}}@media(max-width:640px){.s2g2,.s2kpi,.s2selg{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="splashing">
@@ -1035,8 +1048,8 @@ body.splashing{overflow:hidden}
 
 <!-- ============ PROGRAMA DE MADURANTE ============ -->
 <section id="s-s2lab">
-  <h1>Laboratorio Sentinel-2 <span class="s2beta">PRUEBAS</span></h1>
-  <p class="sub">Índices propios por pieza con imágenes Sentinel-2, relleno de nubes y su error esperado. Apartado oculto: no está en el menú y solo entra el usuario autorizado.</p>
+  <h1>Laboratorio satelital <span class="s2beta">PRUEBAS</span></h1>
+  <p class="sub">Modelos propios por pieza con imágenes Sentinel-2 y radar Sentinel-1, relleno de nubes y su error esperado. Apartado oculto: no está en el menú y solo entra el usuario autorizado.</p>
   <p class="area">Área de Agricultura de Precisión</p>
   <div id="s2Body"></div>
 </section>
@@ -4629,138 +4642,218 @@ function mdMapa(ALL){const cv=$('#mdMap');if(!cv)return;const K=new Map();ALL.fo
   const key=MD.div||'all';if(im._vkey!==key){const sel=MD.div?EMBED_PIECES.filter(p=>p[0]===+MD.div):[],bb=bboxPts(sel.length?sel.flatMap(p=>p[3]):EMBED_LAYERS.mask.flatMap(p=>p[0]));if(im.fit(bb,im.H||undefined))im._vkey=key}
   im.render()}
 
-/* ================= Laboratorio Sentinel-2 (apartado oculto, solo usuarios en LAB_HASH) ================= */
-const S2={meta:null,snap:null,obs:new Map(),idx:'ndvi',vista:'hoy',div:'',sel:null,im:null,carg:false,sinAcceso:false};
-const S2_IDX={ndvi:{n:'NDVI',d:'vigor y biomasa',r:[.15,.85]},ndre:{n:'NDRE',d:'clorofila / nitrógeno (borde rojo)',r:[.05,.55]},ndmi:{n:'NDMI',d:'humedad de la planta',r:[-.15,.45]},hum:{n:'Humedad (modelo propio)',d:'humedad estimada con radar Sentinel-1 + índices ópticos, entrenada con la humedad de NAX',r:[20,80]}};
-const S2_HUMR=['#8C510A','#BF812D','#DFC27D','#F6E8C3','#C7EAE5','#80CDC1','#35978F','#01665E'];
-const S2_RAMPA=['#A50026','#E8553F','#F9A65A','#FEE08B','#D9EF8B','#91CF60','#1A9850','#006837'];
-const s2Col=(v,[a,b],RR=S2_RAMPA)=>{if(v==null||isNaN(v))return null;const t=Math.max(0,Math.min(.9999,(v-a)/(b-a)));return RR[Math.floor(t*RR.length)]};
-const s2ColDias=d=>d==null?null:d<=5?'#1A9850':d<=10?'#91CF60':d<=20?'#FEE08B':d<=40?'#F9A65A':'#A50026';
-const s2ColErr=e=>e==null?null:e<=.04?'#1A9850':e<=.07?'#91CF60':e<=.1?'#FEE08B':e<=.15?'#F9A65A':'#A50026';
+/* ================= Laboratorio satelital (apartado oculto, solo usuarios en LAB_HASH) =================
+   Dos vistas, como un visor de modelos:
+   · Visor: mapa con selector de modelo (agrupado) y de fecha; al lado, evolución mensual, semáforo y la pieza elegida.
+   · Analítica: tarjetas, edad y variedad, y por modelo el promedio por mes y por edad de la caña.
+   Los valores de cualquier fecha se reconstruyen aquí con el mismo suavizado que usa el robot (relleno de nubes). */
+const S2={meta:null,carg:false,sinAcceso:false,vista:'visor',m:'ndvi',ma:'ndvi',fecha:null,div:'',vr:'',cl:'',sel:null,im:null,obs:null,Z:null,hum:null,nax:null,hmeta:null,listo:false,porDiv:false};
+const S2_MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const S2_VERDE=['#A50026','#E8553F','#F9A65A','#FEE08B','#D9EF8B','#91CF60','#1A9850','#006837'],S2_AGUA=['#8C510A','#BF812D','#DFC27D','#F6E8C3','#C7EAE5','#80CDC1','#35978F','#01665E'],S2_CAL=['#1A9850','#91CF60','#FEE08B','#F9A65A','#A50026'];
+const S2_PAL=['#0E2A47','#0070C9','#EE3B33','#2E9E5B','#F28C28','#7B4FD6','#0E7C86','#B7791F','#E85D9C','#6B7785','#9BBF2E'];
+/* catálogo de modelos (agrupado como en un visor de modelos) */
+const S2_MOD={
+  ndvi:{g:'Desarrollo',n:'Vigor (NDVI)',c:'Sensor óptico',d:'Cantidad y vigor de la vegetación. Bajo = poca caña o caña estresada; alto = caña cerrada y vigorosa.',r:[.15,.85],ramp:S2_VERDE,dec:2,cl:['Muy bajo','Bajo','Medio','Alto','Muy alto']},
+  ndre:{g:'Desarrollo',n:'Clorofila (NDRE)',c:'Sensor óptico · borde rojo',d:'Clorofila de la hoja, relacionada con el nitrógeno. Sigue diferenciando cuando el NDVI ya se satura en caña cerrada.',r:[.05,.55],ramp:S2_VERDE,dec:2,cl:['Muy baja','Baja','Media','Alta','Muy alta']},
+  ndmi:{g:'Agua',n:'Agua en la planta (NDMI)',c:'Sensor óptico · infrarrojo de onda corta',d:'Contenido de agua del follaje. Bajo = la planta está perdiendo agua (estrés hídrico).',r:[-.15,.45],ramp:S2_AGUA,dec:2,cl:['Muy baja','Baja','Media','Alta','Muy alta']},
+  hum:{g:'Agua',n:'Humedad (modelo propio)',c:'Radar + óptico · entrenado con NAX',d:'Humedad estimada con el radar Sentinel-1 (ve a través de las nubes) y los índices ópticos; aprende de la humedad de NAX.',r:[20,80],ramp:S2_AGUA,dec:0,u:' %',cl:['Muy seca','Seca','Media','Húmeda','Muy húmeda']},
+  dias:{g:'Calidad del dato',n:'Días a la imagen más cercana',c:'Cobertura de nubes',d:'Días entre la fecha elegida y la imagen limpia más cercana de cada pieza. Menos días = dato más confiable.',r:[0,40],ramp:S2_CAL,dec:0,u:' días',cl:['≤ 5 días','6–10','11–20','21–40','> 40'],cortes:[5,10,20,40]},
+  err:{g:'Calidad del dato',n:'Error esperado (NDVI)',c:'Validación del relleno',d:'Error típico del valor reconstruido según los días a la imagen más cercana (medido ocultando imágenes reales).',r:[0,.15],ramp:S2_CAL,dec:3,cl:['≤ 0.04','0.04–0.06','0.06–0.08','0.08–0.12','> 0.12'],cortes:[.04,.06,.08,.12]}};
+const S2_PROX=[['Desarrollo','Biomasa'],['Desarrollo','Maduración'],['Alertas','Anomalías'],['Alertas','Riesgo de maleza']];
 const s2F=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'–';
+const s2Dn=d=>Math.round(Date.parse(d+'T12:00:00Z')/864e5),s2Iso=n=>new Date(n*864e5).toISOString().slice(0,10);
 async function s2Get(id){const r=await fetch('/api/db/'+id,{cache:'no-store'});if(r.status===404){const j=await r.json().catch(()=>({}));if(j.error==='no existe')return{__no:1}}if(!r.ok)return null;return r.json()}
-async function s2Show(){const el=$('#s2Body');if(!el)return;
-  if(S2.sinAcceso){el.innerHTML='<div class="card"><p>Este apartado no está disponible.</p></div>';return}
-  if(!S2.meta&&!S2.carg){S2.carg=true;el.innerHTML='<div class="card"><p class="note">Cargando el laboratorio…</p></div>';
-    const[m,s]=await Promise.all([s2Get('s2_meta/actual'),s2Get('s2_snap/actual')]);S2.carg=false;
-    if(m&&m.__no&&!(s&&s.r)){const me=await fetch('/api/me').then(r=>r.json()).catch(()=>({}));if(!me.lab){S2.sinAcceso=true;return s2Show()}}
-    if(!m||m.__no){el.innerHTML='<div class="card"><p>El robot de Sentinel-2 todavía no ha publicado datos. La primera carga (240 días de imágenes) corre en GitHub y tarda un rato.</p></div>';return}
-    S2.meta=m;S2.snap=s&&s.r?s:{r:[],cols:[]};
-    const[hm,hs]=await Promise.all([s2Get('s2_hummeta/actual'),s2Get('s2_humsnap/actual')]);S2.hmeta=hm&&!hm.__no?hm:null;S2.hsnap=hs&&hs.r?hs:null;
-    if(S2.hsnap){const v=S2.hsnap.r.map(r=>r[1]).sort((a,b)=>a-b);if(v.length>20)S2_IDX.hum.r=[Math.floor(v[Math.floor(v.length*.05)]),Math.ceil(v[Math.floor(v.length*.95)])]}}
-  if(!S2.meta)return;s2Draw()}
-function s2Datos(){if(S2._D)return S2._D;const M=new Map();(S2.snap.r||[]).forEach(r=>M.set(r[0],{id:r[0],ndvi:r[1],ndre:r[2],ndmi:r[3],ult:r[4],dias:r[5],err:r[6],nobs:r[7]}));
-  if(S2.hsnap)S2.hsnap.r.forEach(r=>{const o=M.get(r[0])||M.set(r[0],{id:r[0]}).get(r[0]);o.hum=r[1];o.hfecha=r[2];o.hdias=r[3]});S2._D=M;return M}
-const s2Div=pid=>{if(!S2.pdiv){S2.pdiv=new Map();EMBED_PIECES.forEach(p=>{const k=s2Pid(p);if(k)S2.pdiv.set(k,p[0])})}return S2.pdiv.get(pid)};
 const s2Pid=p=>p[4]!==undefined&&p[4]!==null?String(p[4]):'';   // clave: índice del registro de la cartografía (igual que el robot)
-function s2Draw(){const el=$('#s2Body'),m=S2.meta,D=s2Datos(),I=S2_IDX[S2.idx];
-  const L=[...D.values()].filter(x=>!S2.div||s2Div(x.id)===+S2.div),med=a=>{const b=a.filter(v=>v!=null).sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null};
-  const E=m.escenas||[],ult=E[E.length-1],nE=E.length,val=m.validacion||{};
-  const vt=(t,tit)=>val[t]&&val[t].length?`<div><h3 class="s2h">${tit}</h3><table class="s2t"><tr><th>Días a la imagen más cercana</th><th class="n">Casos</th><th class="n">Error (RMSE NDVI)</th><th class="n">Sesgo</th></tr>${val[t].map(r=>`<tr><td>${r.dias}</td><td class="n">${fmt(r.n)}</td><td class="n"><b>${r.rmse.toFixed(3)}</b></td><td class="n">${r.sesgo>0?'+':''}${r.sesgo.toFixed(3)}</td></tr>`).join('')}</table></div>`:'';
-  const NX=m.nax||{},CMP=(NX.comparacion||[]),MOD=(NX.modelos||[]);
-  const intro=`<div class="card s2intro"><div><i>1</i><b>Imágenes</b><span>Cada 2 a 5 días pasa Sentinel-2. El robot baja cada imagen nueva y descarta nubes y sombras.</span></div><div><i>2</i><b>Índices por pieza</b><span>Promedio de NDVI, NDRE y NDMI de cada pieza (sin los 10 m de orilla) cuando al menos 60 % está despejada.</span></div><div><i>3</i><b>Relleno de nubes</b><span>Entre imágenes, la serie de cada pieza se reconstruye y cada dato lleva su error esperado, medido ocultando imágenes reales.</span></div><div><i>4</i><b>Comparación con NAX</b><span>Los modelos de NAX sirven de referencia y de "maestro" para entrenar los modelos propios.</span></div></div>`;
-  const nxTxt=c=>{const o=c.reconstruido||c.observado;return o?`<tr><td><b>${S2_IDX[c.var].n}</b> propio</td><td>${xesc(c.prod)} <small>(NAX)</small></td><td class="n"><b style="color:${Math.abs(o.r)>=.8?'#1A9850':Math.abs(o.r)>=.5?'#B7791F':'#C62828'}">${o.r.toFixed(2)}</b></td><td class="n">${c.var==='ndvi'?o.rmse.toFixed(3):'–'}</td><td class="n">${c.var==='ndvi'?(o.sesgo>0?'+':'')+o.sesgo.toFixed(3):'–'}</td><td class="n">${fmt(o.n)}</td></tr>`:''};
-  const scat=c=>{const P=c&&c.muestra;if(!P||!P.length)return'';const W=300,H=260,L=36,T=10,X=v=>L+(W-L-10)*(v-0)/(1-0),Y=v=>T+(H-T-28)*(1-v);let g=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="#EE3B33" stroke-dasharray="4 3"/>`;for(let k=0;k<=4;k++){const v=k/4;g+=`<text x="${L-5}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#5B6B7C">${v.toFixed(2)}</text><text x="${X(v)}" y="${H-12}" font-size="9" text-anchor="middle" fill="#5B6B7C">${v.toFixed(2)}</text>`}P.forEach(([a,b])=>{g+=`<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="2" fill="#0070C9" fill-opacity=".45"/>`});return`<svg viewBox="0 0 ${W} ${H}" class="s2sc">${g}<text x="${(W+L)/2}" y="${H}" font-size="10" text-anchor="middle" fill="#3D4F63">NDVI de NAX</text><text transform="translate(10,${H/2}) rotate(-90)" font-size="10" text-anchor="middle" fill="#3D4F63">NDVI propio</text></svg>`};
-  const nxCard=MOD.length?`<div class="card"><h2 class="s2h2">Comparación con NAX <small>mismas piezas y fechas</small></h2><div class="s2g2"><div><table class="s2t"><tr><th>Índice</th><th>Modelo NAX</th><th class="n">Correlación (r)</th><th class="n">Diferencia (RMSE)</th><th class="n">Sesgo</th><th class="n">Casos</th></tr>${CMP.map(nxTxt).join('')||'<tr><td colspan="6">Sin fechas en común todavía.</td></tr>'}</table>
-      <p class="note">r cerca de 1 = los dos dicen lo mismo; cerca de 0 = no se parecen; negativo = van en sentido contrario. NDMI y NDRE propios se comparan con modelos de NAX en otras unidades (humedad %, biomasa): solo cuenta la correlación. Se usa la serie propia reconstruida del mismo día de NAX.</p></div><div>${scat(CMP.find(c=>c.var==='ndvi'&&c.muestra))}</div></div>
-    <h3 class="s2h">Modelos de NAX disponibles <small>material para entrenar los modelos propios</small></h3><div class="s2mods">${MOD.map(x=>`<span><b>${xesc(x.prod)}</b>${fmt(x.piezas)} piezas · ${x.fechas} fechas<small>${s2F(x.desde)} – ${s2F(x.hasta)}</small></span>`).join('')}</div></div>`:'';
-  el.innerHTML=intro+`<div class="s2k">
-    <div class="card"><small>Última imagen</small><b>${ult?s2F(ult.fecha):'–'}</b><em>${ult?`${fmt(ult.nubes,0)} % nubes · ${fmt(ult.piezas)} piezas despejadas`:''}</em></div>
-    <div class="card"><small>Piezas con dato</small><b>${fmt(L.length)}</b><em>de ${fmt(m.piezas)} piezas de la cartografía</em></div>
-    <div class="card"><small>Días a la última imagen limpia</small><b>${med(L.map(x=>x.dias))??'–'}</b><em>mediana por pieza</em></div>
-    <div class="card"><small>Error esperado hoy</small><b>${(()=>{const e=med(L.map(x=>x.err));return e==null?'–':'± '+e.toFixed(3)})()}</b><em>NDVI, mediana por pieza</em></div>
-    <div class="card"><small>Imágenes procesadas</small><b>${fmt(m.n_escenas||nE)}</b><em>${s2F(m.desde)} al ${s2F(m.hasta)}</em></div></div>
-  <div class="card s2c"><div class="s2bar"><div class="s2seg" id="s2Idx">${Object.entries(S2_IDX).filter(([k])=>k!=='hum'||S2.hsnap).map(([k,v])=>`<button data-k="${k}"${k===S2.idx?' class="on"':''} title="${v.d}">${k==='hum'?'Humedad (modelo propio)':v.n}</button>`).join('')}</div>
-    <div class="s2seg" id="s2Vis">${(S2.idx==='hum'?[['hoy','Valor de hoy'],['dias','Días al radar']]:[['hoy','Valor de hoy'],['dias','Días a la última imagen'],['err','Error esperado']]).map(([k,t])=>`<button data-k="${k}"${k===S2.vista?' class="on"':''}>${t}</button>`).join('')}</div>
-    <label>División <select id="s2Div"><option value="">Todas</option>${Object.entries(DIVN).map(([k,v])=>`<option value="${k}"${String(S2.div)===k?' selected':''}>${v}</option>`).join('')}</select></label></div>
-    <div class="s2map"><canvas id="s2Map"></canvas><div class="ttip" id="s2Tip"></div></div><div class="s2ley" id="s2Ley"></div>
-    <p class="note">${I.n}: ${I.d}. Valor de hoy = reconstruido con el suavizado de la serie de cada pieza; después de la última imagen limpia se mantiene el último valor. Haz clic en una pieza para ver su serie.</p></div>
-  <div class="card" id="s2Serie"><p class="note">Haz clic en una pieza del mapa para ver su serie de ${I.n}.</p></div>
-  ${s2HumCard()}
-  ${nxCard}
-  <div class="card"><h2 class="s2h2">Validación del relleno de nubes</h2><p class="note">Se ocultan imágenes reales y se reconstruyen. <b>Interior</b>: el dato oculto queda entre dos imágenes. <b>Final</b>: el dato de "hoy" cuando la última imagen limpia tiene varios días (se mantiene el último valor).</p><div class="s2g2">${vt('interior','Interior de la serie')}${vt('final','Valor de hoy (final de la serie)')}</div></div>
-  <div class="card"><h2 class="s2h2">Imágenes Sentinel-2 procesadas <small>${m.fuente||''}</small></h2><div class="s2esc"><table class="s2t"><tr><th>Fecha</th><th>Escena</th><th class="n">Nubes</th><th class="n">Piezas despejadas</th></tr>${E.slice().reverse().slice(0,60).map(e=>`<tr><td>${s2F(e.fecha)}</td><td><small>${xesc(e.id)}</small></td><td class="n">${fmt(e.nubes,0)} %</td><td class="n">${fmt(e.piezas)}</td></tr>`).join('')}</table></div>
-    <p class="note">Actualizado ${new Date(m.upd).toLocaleString('es-DO')} · ${fmt(m.observaciones)} observaciones guardadas.</p></div>`;
-  $$('#s2Idx button').forEach(b=>b.onclick=()=>{S2.idx=b.dataset.k;if(b.dataset.k==='hum'&&S2.vista==='err')S2.vista='hoy';s2Draw()});$$('#s2Vis button').forEach(b=>b.onclick=()=>{S2.vista=b.dataset.k;s2Draw()});$('#s2Div').onchange=e=>{S2.div=e.target.value;s2Draw()};
-  s2Mapa(D);if(S2.sel)s2Serie(S2.sel)}
-function s2Mapa(D){const cv=$('#s2Map');if(!cv)return;const I=S2_IDX[S2.idx];const H=S2.idx==='hum',colDe=o=>!o?null:S2.vista==='dias'?s2ColDias(H?o.hdias:o.dias):S2.vista==='err'&&!H?s2ColErr(o.err):s2Col(o[S2.idx],I.r,H?S2_HUMR:S2_RAMPA);
-  const nuevo=!cv._im,im=imap(cv,{maxH:600});S2.im=im;if(nuevo)imBuscar(im,()=>S2.div?EMBED_PIECES.filter(p=>p[0]===+S2.div):EMBED_PIECES);const K=new Map();EMBED_PIECES.forEach((p,i)=>{const o=D.get(s2Pid(p));if(o)K.set(i,o)});
-  im.draw=v=>{const ctx=v.ctx,ring=r=>{r.forEach((q,i)=>{const[x,y]=v.px(q[0],q[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()},poly=P=>{ctx.beginPath();P.forEach(p=>p.forEach(ring))};
-    if(!v.sat){ctx.fillStyle='#F4F6F9';ctx.fillRect(0,0,v.W,v.H);poly(EMBED_LAYERS.mask);ctx.fillStyle='#E6EAF0';ctx.fill('evenodd')}
-    const g=new Map();EMBED_PIECES.forEach((p,i)=>{if(!v.vis(i)||(S2.div&&p[0]!==+S2.div))return;const c=colDe(K.get(i))||'#C9D1DB';(g.get(c)||g.set(c,[]).get(c)).push(p[3])});
-    g.forEach((rs,c)=>{ctx.beginPath();rs.forEach(ring);ctx.globalAlpha=v.sat?.85:1;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=v.sat?'rgba(255,255,255,.6)':'rgba(14,42,71,.25)';ctx.lineWidth=.5;ctx.stroke()});
-    if(S2.sel){const i=EMBED_PIECES.findIndex(p=>s2Pid(p)===S2.sel);if(i>=0){ctx.beginPath();ring(EMBED_PIECES[i][3]);ctx.strokeStyle='#0070C9';ctx.lineWidth=3;ctx.stroke()}}
-    EMBED_LAYERS.divs.forEach(d=>{poly(d.polys);ctx.strokeStyle=v.sat?'rgba(255,255,255,.75)':'#0E2A47';ctx.lineWidth=1.1;ctx.stroke()})};
-  if(!cv._s2c){cv._s2c=1;cv.addEventListener('click',e=>{if(!im.v||!im.v.geo)return;const r=cv.getBoundingClientRect(),[lo,la]=im.v.geo(e.clientX-r.left,e.clientY-r.top),i=pieceAt(lo,la);if(i<0)return;const pid=s2Pid(EMBED_PIECES[i]);if(!pid)return;S2.sel=pid;im.render();s2Serie(pid)});
-    cv.addEventListener('mousemove',e=>{if(!im.v||!im.v.geo)return;const r=cv.getBoundingClientRect(),[lo,la]=im.v.geo(e.clientX-r.left,e.clientY-r.top),i=pieceAt(lo,la),t=$('#s2Tip');if(i<0){t.style.display='none';return}const p=EMBED_PIECES[i],o=s2Datos().get(s2Pid(p));
-      t.innerHTML=`<b>${DIVN[p[0]]||''} · Tablón ${p[1]} · Pieza ${p[2]}</b><br>${o?(S2.idx==='hum'?(o.hum!=null?`Humedad ${o.hum.toFixed(0)} % · radar del ${s2F(o.hfecha)} (${o.hdias} días)`:'Sin pasada de radar reciente'):`${S2_IDX[S2.idx].n} ${(o[S2.idx]??0).toFixed(3)} · última imagen ${s2F(o.ult)} (${o.dias} días) · error ± ${o.err!=null?o.err.toFixed(3):'–'}`):'Sin imágenes limpias todavía'}`;t.style.left=Math.min(e.clientX-r.left+12,r.width-260)+'px';t.style.top=(e.clientY-r.top+12)+'px';t.style.display='block'});
-    cv.addEventListener('mouseleave',()=>{$('#s2Tip').style.display='none'})}
-  const key=S2.div||'all';if(im._vkey!==key){const sel=S2.div?EMBED_PIECES.filter(p=>p[0]===+S2.div):[],bb=bboxPts(sel.length?sel.flatMap(p=>p[3]):EMBED_LAYERS.mask.flatMap(p=>p[0]));if(im.fit(bb,im.H||undefined))im._vkey=key}
-  im.render();
-  const ley=$('#s2Ley');if(S2.vista==='hoy'||(H&&S2.vista==='err')){const[a,b]=I.r,RR=H?S2_HUMR:S2_RAMPA,n=RR.length;ley.innerHTML=RR.map((c,k)=>`<span><i style="background:${c}"></i>${H?Math.round(a+(b-a)*k/n)+' %':(a+(b-a)*k/n).toFixed(2)}</span>`).join('')+'<span><i style="background:#C9D1DB"></i>sin dato</span>'}
-  else if(S2.vista==='dias')ley.innerHTML=[['#1A9850','≤ 5 días'],['#91CF60','6–10'],['#FEE08B','11–20'],['#F9A65A','21–40'],['#A50026','> 40'],['#C9D1DB','sin dato']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
-  else ley.innerHTML=[['#1A9850','≤ 0.04'],['#91CF60','0.04–0.07'],['#FEE08B','0.07–0.10'],['#F9A65A','0.10–0.15'],['#A50026','> 0.15'],['#C9D1DB','sin dato']].map(([c,t])=>`<span><i style="background:${c}"></i>± ${t}</span>`).join('')}
-/* observaciones de una división (en partes) */
-async function s2Obs(div){if(S2.obs.has(div))return S2.obs.get(div);const ids=(S2.meta.partes||[]).filter(x=>x.split('-')[0]===String(div)),M=new Map();
-  for(const id of ids){const d=await s2Get('s2_obs/'+id);if(!d||d.__no)continue;d.r.forEach(r=>{const pid=d.p[r[0]];(M.get(pid)||M.set(pid,[]).get(pid)).push({f:d.f[r[1]],ndvi:r[2]/1e4,ndre:r[3]/1e4,ndmi:r[4]/1e4,desp:r[5]})})}
-  M.forEach(L=>L.sort((a,b)=>a.f<b.f?-1:1));S2.obs.set(div,M);return M}
-async function s2Nax(div){S2.nax=S2.nax||new Map();if(S2.nax.has(div))return S2.nax.get(div);const ids=(S2.meta.nax_partes||[]).filter(x=>x.split('-')[0]===String(div)),M=new Map();
-  for(const id of ids){const d=await s2Get('s2_nax/'+id);if(!d||d.__no)continue;d.r.forEach(r=>{const pid=d.p[r[0]],k=d.prods[r[2]];const o=M.get(pid)||M.set(pid,{}).get(pid);(o[k]||(o[k]=[])).push({f:d.f[r[1]],v:r[3]})})}
-  M.forEach(o=>Object.values(o).forEach(L=>L.sort((a,b)=>a.f<b.f?-1:1)));S2.nax.set(div,M);return M}
-const s2NaxDe=(o,idx)=>{if(!o)return null;const k=Object.keys(o),f=idx==='ndvi'?k.find(x=>/ndvi/i.test(x)&&!/evol|anom|median|optim/i.test(x)):idx==='ndmi'?(k.find(x=>/humidity_noclouds/i.test(x))||k.find(x=>/humidity|moisture/i.test(x))):(k.find(x=>/biomass/i.test(x))||k.find(x=>/^lai/i.test(x)));return f?{k:f,L:o[f]}:null};
+/* atributos por pieza: división, área (acres), variedad, clase de cepa, fecha del último corte */
+function s2Info(){if(S2.info)return S2.info;const I=new Map();EMBED_PIECES.forEach(p=>{const k=s2Pid(p);if(!k)return;let o=I.get(k);
+  if(!o){const r=ATT.rec[p[4]]||[],id=r[0]?String(r[0]).padStart(11,'0'):'',fc0=/^\d{8}$/.test(r[6]||'')?`${r[6].slice(0,4)}-${r[6].slice(4,6)}-${r[6].slice(6,8)}`:'';let fc=fc0;try{if(typeof cgFc==='function'){const x=cgFc({id,fc:fc0});fc=typeof x==='string'?x:x&&typeof x.f==='string'?x.f:x instanceof Date?x.toISOString():fc0}}catch(e){}
+    let cl=null;try{cl=TEMAS.clase.f(r)}catch(e){}o={div:p[0],ac:0,vr:ATT.var[r[3]]||'Sin dato',cl:cl||'Sin dato',corte:fc?s2Dn(fc.slice(0,10)):null};I.set(k,o)}
+  const g=p[3],la=g[0][1]*Math.PI/180,mx=111320*Math.cos(la),my=110540;let s=0;for(let i=0;i<g.length-1;i++)s+=g[i][0]*mx*g[i+1][1]*my-g[i+1][0]*mx*g[i][1]*my;o.ac+=Math.abs(s)/2/4046.86});S2.info=I;return I}
+const s2Pasa=k=>{const o=s2Info().get(k);return o&&DIVN[o.div]&&(!S2.div||o.div===+S2.div)&&(!S2.vr||o.vr===S2.vr)&&(!S2.cl||o.cl===S2.cl)};
+const s2Edad=(k,d)=>{const o=s2Info().get(k);return o&&o.corte!=null&&d>=o.corte?(d-o.corte)/30.44:null};
 /* suavizado de Whittaker (d = 2) con un sistema de banda: el mismo que usa el robot */
 function s2Whit(y,w,lam=50){const n=y.length;if(n<3)return y.slice();const A=Array.from({length:n},()=>[0,0,0]),b=y.map((v,i)=>w[i]*(isNaN(v)?0:v));
-  for(let i=0;i<n;i++)A[i][0]=w[i];for(let k=0;k<n-2;k++){const c=[1,-2,1];for(let p=0;p<3;p++)for(let q=p;q<3;q++){const i=k+p,j=k+q,v=lam*c[p]*c[q];A[i][j-i]+=v}}
-  // Cholesky de banda (ancho 2)
+  for(let i=0;i<n;i++)A[i][0]=w[i];for(let k=0;k<n-2;k++){const c=[1,-2,1];for(let p=0;p<3;p++)for(let q=p;q<3;q++){const i=k+p,j=k+q;A[i][j-i]+=lam*c[p]*c[q]}}
   const L=Array.from({length:n},()=>[0,0,0]);for(let i=0;i<n;i++){for(let j=Math.max(0,i-2);j<=i;j++){let s=A[j][i-j];for(let k=Math.max(0,i-2);k<j;k++)s-=L[i][i-k]*L[j][j-k];if(i===j)L[i][0]=Math.sqrt(Math.max(s,1e-12));else L[i][i-j]=s/L[j][0]}}
   const z=new Array(n);for(let i=0;i<n;i++){let s=b[i];for(let k=Math.max(0,i-2);k<i;k++)s-=L[i][i-k]*z[k];z[i]=s/L[i][0]}
   const x=new Array(n);for(let i=n-1;i>=0;i--){let s=z[i];for(let k=i+1;k<=Math.min(n-1,i+2);k++)s-=L[k][k-i]*x[k];x[i]=s/L[i][0]}return x}
-async function s2Serie(pid){if(S2.idx==='hum')return s2SerieHum(pid);const box=$('#s2Serie');if(!box)return;const div=s2Div(pid),p=EMBED_PIECES.find(q=>s2Pid(q)===pid),I=S2_IDX[S2.idx];
-  box.innerHTML='<p class="note">Cargando la serie…</p>';const[M,NXM]=await Promise.all([s2Obs(div),s2Nax(div).catch(()=>new Map())]),O=(M.get(pid)||[]),o=s2Datos().get(pid),NX=s2NaxDe(NXM.get(pid),S2.idx);
-  if(!O.length){box.innerHTML=`<h2 class="s2h2">${p?`${DIVN[p[0]]} · Tablón ${p[1]} · Pieza ${p[2]}`:'Pieza'}</h2><p class="note">Sin imágenes limpias de esta pieza en el período.</p>`;return}
-  const t0=Date.parse(O[0].f),hoy=Date.parse(S2.meta.hoy),n=Math.round((hoy-t0)/864e5)+1,y=new Array(n).fill(NaN),w=new Array(n).fill(0);O.forEach(r=>{const i=Math.round((Date.parse(r.f)-t0)/864e5);if(i>=0&&i<n){y[i]=r[S2.idx];w[i]=1}});
-  const last=w.lastIndexOf(1),z=s2Whit(y,w);for(let i=last+1;i<n;i++)z[i]=z[last];
-  const misma=NX&&S2.idx==='ndvi',NXv=NX?NX.L.filter(x=>Date.parse(x.f)>=t0):[],W=900,H=260,Lm=46,R=NX&&!misma?50:14,T=14,B=30,vals=O.map(r=>r[S2.idx]).concat(z,misma?NXv.map(x=>x.v):[]),lo=Math.min(...vals)-.03,hi=Math.max(...vals)+.03,X=i=>Lm+(W-Lm-R)*i/Math.max(n-1,1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  let g='';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E5EBF1"/><text x="${Lm-6}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="#5B6B7C">${v.toFixed(2)}</text>`}
-  for(let d=new Date(t0);d<=hoy;d.setUTCMonth(d.getUTCMonth()+1)){const m=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)),i=Math.round((m-t0)/864e5);if(i<0)continue;g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" stroke="#F0F3F6"/><text x="${X(i)+3}" y="${H-B+14}" font-size="10" fill="#5B6B7C">${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m.getUTCMonth()]}</text>`}
-  const pathR=z.slice(0,last+1).map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(''),pathH=last<n-1?`M${X(last)},${Y(z[last])}L${X(n-1)},${Y(z[last])}`:'';
-  g+=`<path d="${pathR}" fill="none" stroke="#0070C9" stroke-width="2.2"/>${pathH?`<path d="${pathH}" fill="none" stroke="#0070C9" stroke-width="2" stroke-dasharray="5 4"/>`:''}`;
-  if(NXv.length){const lo2=Math.min(...NXv.map(x=>x.v)),hi2=Math.max(...NXv.map(x=>x.v)),Y2=misma?Y:v=>T+(H-T-B)*(1-(v-lo2)/((hi2-lo2)||1)),pts=NXv.map(x=>[X(Math.round((Date.parse(x.f)-t0)/864e5)),Y2(x.v),x]);
-    g+=`<path d="${pts.map((q,i)=>`${i?'L':'M'}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join('')}" fill="none" stroke="#F28C28" stroke-width="1.6"/>`+pts.map(q=>`<rect x="${q[0]-5}" y="${q[1]-5}" width="10" height="10" stroke="#fff" stroke-width="1.5" transform="rotate(45 ${q[0]} ${q[1]})" fill="#F28C28"><title>NAX ${xesc(NX.k)} · ${s2F(q[2].f)} · ${q[2].v.toFixed(3)}</title></rect>`).join('');
-    if(!misma)for(let k=0;k<=4;k++){const v=lo2+(hi2-lo2)*k/4;g+=`<text x="${W-R+6}" y="${Y2(v)+3}" font-size="10" fill="#F28C28">${v.toFixed(v<10?2:0)}</text>`}}
-  O.forEach(r=>{const i=Math.round((Date.parse(r.f)-t0)/864e5);g+=`<circle cx="${X(i)}" cy="${Y(r[S2.idx])}" r="3.6" fill="#0E2A47"><title>${s2F(r.f)} · ${I.n} ${r[S2.idx].toFixed(3)} · ${r.desp} % despejado</title></circle>`});
-  box.innerHTML=`<h2 class="s2h2">${p?`${DIVN[p[0]]} · Tablón ${p[1]} · Pieza ${p[2]}`:pid} <small>${I.n} · ${O.length} imágenes limpias</small></h2>
-    <svg viewBox="0 0 ${W} ${H}" width="100%" class="s2svg">${g}</svg>
-    <div class="s2ley"><span><i style="background:#0E2A47;border-radius:50%"></i>Imagen limpia (observado)</span><span><i style="background:#0070C9;height:3px"></i>Serie reconstruida</span><span><i style="background:repeating-linear-gradient(90deg,#0070C9 0 5px,transparent 5px 9px);height:3px"></i>Sin imagen nueva: se mantiene el último valor</span>${NX?`<span><i style="background:#F28C28"></i>NAX · ${xesc(NX.k)}${misma?'':' (escala de la derecha)'}</span>`:''}</div>
-    ${(()=>{const X2=NXM.get(pid);if(!X2)return'';const K=Object.keys(X2).sort();return`<h3 class="s2h">Modelos de NAX en esta pieza <small>último valor de cada modelo</small></h3><div class="s2mods">${K.map(k=>{const L=X2[k],u=L[L.length-1];return`<span><b>${xesc(k)}</b>${u.v.toFixed(Math.abs(u.v)<10?3:1)}<small>${s2F(u.f)} · ${L.length} fecha${L.length>1?'s':''}</small></span>`}).join('')}</div>`})()}
-    ${o?`<p class="note">Hoy: <b>${I.n} ${(o[S2.idx]??0).toFixed(3)}</b> · última imagen limpia ${s2F(o.ult)} (hace ${o.dias} días) · error esperado ± ${o.err!=null?o.err.toFixed(3):'–'} (NDVI).</p>`:''}`}
 
-/* ---------- modelo propio de humedad ---------- */
-function s2HumCard(){const h=S2.hmeta;if(!h)return'';const q=o=>o?`<b>${o.r.toFixed(2)}</b> <small>r</small> · ± ${o.rmse.toFixed(1)} <small>puntos de humedad</small>`:'–';
-  const imp=h.importancia||[],mx=Math.max(...imp.map(x=>x[1]),1e-9);
-  const sc=(()=>{const P=h.muestra;if(!P||!P.length)return'';const lo=Math.min(...P.flat()),hi=Math.max(...P.flat()),W=300,H=260,L=36,T=10,X=v=>L+(W-L-10)*(v-lo)/(hi-lo),Y=v=>T+(H-T-28)*(1-(v-lo)/(hi-lo));let g=`<line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="#EE3B33" stroke-dasharray="4 3"/>`;for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<text x="${L-5}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#5B6B7C">${v.toFixed(0)}</text><text x="${X(v)}" y="${H-12}" font-size="9" text-anchor="middle" fill="#5B6B7C">${v.toFixed(0)}</text>`}P.forEach(([a,b])=>{g+=`<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="2" fill="#35978F" fill-opacity=".5"/>`});return`<svg viewBox="0 0 ${W} ${H}" class="s2sc">${g}<text x="${(W+L)/2}" y="${H}" font-size="10" text-anchor="middle" fill="#3D4F63">Humedad NAX (%)</text><text transform="translate(10,${H/2}) rotate(-90)" font-size="10" text-anchor="middle" fill="#3D4F63">Modelo propio (%)</text></svg><p class="note" style="text-align:center">Fechas que el modelo no vio al entrenar</p>`})();
-  return`<div class="card"><h2 class="s2h2">Modelo propio de humedad <small>radar Sentinel-1 + índices ópticos · NAX como maestro</small></h2>
-  <p class="note">El radar ve a través de las nubes, así que hay humedad aunque no haya imagen óptica limpia. El modelo aprende de ${fmt(h.etiquetas)} valores de humedad de NAX (${fmt(h.piezas)} piezas, ${h.fechas} fechas, ${s2F(h.desde)} – ${s2F(h.hasta)}) y se pone a prueba con piezas y fechas que no vio.</p>
-  <div class="s2g2"><div><table class="s2t"><tr><th>Prueba</th><th>Modelo propio</th><th>Sin modelo (promedio)</th></tr>
-    <tr><td>Piezas nunca vistas</td><td>${q(h.piezas_nuevas)}</td><td>${q(h.base_piezas_nuevas)}</td></tr>
-    ${h.fechas_futuras?`<tr><td>Fechas futuras <small>(${h.fechas_futuras.fechas.map(s2F).join(', ')})</small></td><td>${q(h.fechas_futuras)}</td><td>${q(h.base_fechas_futuras)}</td></tr>`:''}</table>
-    <p class="note">r cerca de 1 y error bajo = el modelo reproduce a NAX. La columna "sin modelo" es la referencia mínima a superar.</p>
-    <h3 class="s2h">Qué pesa más en el modelo</h3><div class="s2imp">${imp.map(([n,v])=>`<div><span>${xesc(n)}</span><i><b style="width:${Math.max(0,v/mx*100)}%"></b></i></div>`).join('')}</div></div><div>${sc}</div></div>
-  <p class="note">Humedad de hoy en ${fmt(h.piezas_hoy)} piezas (pasada de radar de los últimos 12 días) · actualizado ${new Date(h.upd).toLocaleString('es-DO')}.</p></div>`}
-async function s2Hum(div){S2.hum=S2.hum||new Map();if(S2.hum.has(div))return S2.hum.get(div);const ids=((S2.hmeta&&S2.hmeta.partes)||[]).filter(x=>x.split('-')[0]===String(div)),M=new Map();
-  for(const id of ids){const d=await s2Get('s2_hum/'+id);if(!d||d.__no)continue;d.r.forEach(r=>{const pid=d.p[r[0]];(M.get(pid)||M.set(pid,[]).get(pid)).push({f:d.f[r[1]],v:r[2]/10})})}
-  M.forEach(L=>L.sort((a,b)=>a.f<b.f?-1:1));S2.hum.set(div,M);return M}
-async function s2SerieHum(pid){const box=$('#s2Serie');if(!box)return;const div=s2Div(pid),p=EMBED_PIECES.find(q=>s2Pid(q)===pid);box.innerHTML='<p class="note">Cargando la serie…</p>';
-  const[HM,NXM]=await Promise.all([s2Hum(div),s2Nax(div).catch(()=>new Map())]),O=HM.get(pid)||[],nx=NXM.get(pid),NXL=nx&&nx.moisture_percentage_ai||[],o=s2Datos().get(pid);
-  const tit=p?`${DIVN[p[0]]} · Tablón ${p[1]} · Pieza ${p[2]}`:'Pieza';if(!O.length){box.innerHTML=`<h2 class="s2h2">${tit}</h2><p class="note">Sin pasadas de radar para esta pieza.</p>`;return}
-  const t0=Math.min(Date.parse(O[0].f),NXL.length?Date.parse(NXL[0].f):Infinity),t1=Date.parse(S2.meta.hoy),W=900,H=260,Lm=46,R=14,T=14,B=30,vals=O.map(x=>x.v).concat(NXL.map(x=>x.v)),lo=Math.min(...vals)-3,hi=Math.max(...vals)+3,X=t=>Lm+(W-Lm-R)*(t-t0)/Math.max(t1-t0,1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  let g='';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E5EBF1"/><text x="${Lm-6}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="#5B6B7C">${v.toFixed(0)} %</text>`}
-  for(let d=new Date(t0);d<=t1;d.setUTCMonth(d.getUTCMonth()+1)){const m=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);if(m<t0)continue;g+=`<text x="${X(m)+3}" y="${H-B+14}" font-size="10" fill="#5B6B7C">${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][new Date(m).getUTCMonth()]}</text>`}
-  g+=`<path d="${O.map((x,i)=>`${i?'L':'M'}${X(Date.parse(x.f)).toFixed(1)},${Y(x.v).toFixed(1)}`).join('')}" fill="none" stroke="#35978F" stroke-width="2"/>`+O.map(x=>`<circle cx="${X(Date.parse(x.f))}" cy="${Y(x.v)}" r="3" fill="#01665E"><title>${s2F(x.f)} · modelo ${x.v.toFixed(0)} %</title></circle>`).join('');
-  g+=NXL.map(x=>{const cx=X(Date.parse(x.f)),cy=Y(x.v);return`<rect x="${cx-5}" y="${cy-5}" width="10" height="10" transform="rotate(45 ${cx} ${cy})" fill="#F28C28" stroke="#fff" stroke-width="1.5"><title>NAX ${s2F(x.f)} · ${x.v.toFixed(0)} %</title></rect>`}).join('');
-  box.innerHTML=`<h2 class="s2h2">${tit} <small>Humedad · ${O.length} pasadas de radar</small></h2><svg viewBox="0 0 ${W} ${H}" width="100%" class="s2svg">${g}</svg>
-    <div class="s2ley"><span><i style="background:#01665E;border-radius:50%"></i>Modelo propio (cada pasada del radar)</span><span><i style="background:#F28C28"></i>Humedad de NAX</span></div>
-    ${o&&o.hum!=null?`<p class="note">Hoy: <b>${o.hum.toFixed(0)} %</b> con la pasada de radar del ${s2F(o.hfecha)} (hace ${o.hdias} días).</p>`:''}`}
+/* ---------- carga de datos ---------- */
+async function s2Cargar(el){S2.carg=true;el.innerHTML='<div class="card"><p class="note">Cargando el laboratorio satelital…</p></div>';
+  const[m,s,hm]=await Promise.all([s2Get('s2_meta/actual'),s2Get('s2_snap/actual'),s2Get('s2_hummeta/actual')]);
+  if(m&&m.__no&&!(s&&s.r)){const me=await fetch('/api/me').then(r=>r.json()).catch(()=>({}));if(!me.lab){S2.sinAcceso=true;S2.carg=false;return}}
+  if(!m||m.__no){S2.carg=false;el.innerHTML='<div class="card"><p>El robot satelital todavía no ha publicado datos.</p></div>';return}
+  S2.meta=m;S2.hmeta=hm&&!hm.__no?hm:null;S2.hoy=m.hoy;S2.fecha=m.hoy;
+  el.innerHTML='<div class="card"><p class="note">Bajando las observaciones de todas las piezas y reconstruyendo las series (relleno de nubes)…</p></div>';
+  const O=new Map(),docs=await Promise.all((m.partes||[]).map(id=>s2Get('s2_obs/'+id)));let d0=1e9;
+  docs.forEach(d=>{if(!d||d.__no)return;d.r.forEach(r=>{const pid=d.p[r[0]],f=s2Dn(d.f[r[1]]);d0=Math.min(d0,f);(O.get(pid)||O.set(pid,[]).get(pid)).push([f,r[2]/1e4,r[3]/1e4,r[4]/1e4,r[5]])})});
+  S2.obs=O;S2.d0=d0;S2.n=s2Dn(m.hoy)-d0+1;
+  if(S2.hmeta){const H=new Map(),dd=await Promise.all((S2.hmeta.partes||[]).map(id=>s2Get('s2_hum/'+id)));dd.forEach(d=>{if(!d||d.__no)return;d.r.forEach(r=>{const pid=d.p[r[0]];(H.get(pid)||H.set(pid,[]).get(pid)).push([s2Dn(d.f[r[1]]),r[2]/10])})});H.forEach(L=>L.sort((a,b)=>a[0]-b[0]));if(H.size)S2.hum=H}
+  const N=new Map(),nd=await Promise.all((m.nax_partes||[]).map(id=>s2Get('s2_nax/'+id)));nd.forEach(d=>{if(!d||d.__no)return;d.r.forEach(r=>{const pid=d.p[r[0]],k=d.prods[r[2]],o=N.get(pid)||N.set(pid,{}).get(pid);(o[k]||(o[k]=[])).push({f:d.f[r[1]],v:r[3]})})});N.forEach(o=>Object.values(o).forEach(L=>L.sort((a,b)=>a.f<b.f?-1:1)));S2.nax=N;
+  await new Promise(r=>setTimeout(r,20));s2Reconstruir();S2.carg=false;S2.listo=true}
+/* series diarias reconstruidas de cada pieza (NDVI, NDRE, NDMI) y días a la imagen más cercana */
+function s2Reconstruir(){const n=S2.n,Z=new Map();S2.obs.forEach((L,pid)=>{L.sort((a,b)=>a[0]-b[0]);if(L.length<3)return;const y=[new Array(n).fill(NaN),new Array(n).fill(NaN),new Array(n).fill(NaN)],w=new Array(n).fill(0);
+    L.forEach(o=>{const i=o[0]-S2.d0;if(i>=0&&i<n){y[0][i]=o[1];y[1][i]=o[2];y[2][i]=o[3];w[i]=1}});const last=w.lastIndexOf(1),first=w.indexOf(1),zz=y.map(v=>{const z=s2Whit(v,w);for(let i=last+1;i<n;i++)z[i]=z[last];return Float32Array.from(z)});
+    const di=new Int16Array(n),ob=L.map(o=>o[0]-S2.d0);let k=0;for(let i=0;i<n;i++){while(k<ob.length-1&&Math.abs(ob[k+1]-i)<=Math.abs(ob[k]-i))k++;di[i]=i>last?i-last:Math.abs(ob[k]-i)}
+    Z.set(pid,{ndvi:zz[0],ndre:zz[1],ndmi:zz[2],dias:di,first,last})});S2.Z=Z}
+const s2ErrDe=(d,fin)=>{const v=(S2.meta.validacion||{})[fin?'final':'interior']||[];for(const r of v)if(d>=r.a&&d<=r.b)return r.rmse;return v.length?v[v.length-1].rmse:null};
+/* valor de un modelo en una pieza y fecha (índice de día) */
+function s2Val(pid,m,i){if(m==='hum'){const L=S2.hum&&S2.hum.get(pid);if(!L)return null;const d=i+S2.d0;let v=null;for(const x of L){if(x[0]>d)break;if(d-x[0]<=12)v=x[1]}return v}
+  const z=S2.Z.get(pid);if(!z||i<z.first-5)return null;if(m==='dias')return z.dias[i];if(m==='err')return s2ErrDe(z.dias[i],i>z.last);return z[m][i]}
+const s2Clase=(m,v)=>{const M=S2_MOD[m];if(v==null||isNaN(v))return -1;if(M.cortes){let k=0;while(k<M.cortes.length&&v>M.cortes[k])k++;return k}const[a,b]=M.r,t=(v-a)/(b-a);return Math.max(0,Math.min(4,Math.floor(t*5)))};
+const s2Color=(m,v)=>{const M=S2_MOD[m];if(v==null||isNaN(v))return null;if(M.cortes)return M.ramp[s2Clase(m,v)];const[a,b]=M.r,t=Math.max(0,Math.min(.9999,(v-a)/(b-a)));return M.ramp[Math.floor(t*M.ramp.length)]};
+const s2ClCol=(m,k)=>{const M=S2_MOD[m];return M.cortes?M.ramp[k]:M.ramp[Math.min(M.ramp.length-1,Math.round(k*(M.ramp.length-1)/4))]};
+const s2Fmt=(m,v)=>v==null||isNaN(v)?'–':(+v).toFixed(S2_MOD[m].dec)+(S2_MOD[m].u||'');
+const s2Claves=m=>(m==='hum'&&S2.hum?[...S2.hum.keys()]:[...S2.Z.keys()]).filter(s2Pasa);
+
+/* ---------- pantalla ---------- */
+async function s2Show(){const el=$('#s2Body');if(!el)return;if(S2.sinAcceso){el.innerHTML='<div class="card"><p>Este apartado no está disponible.</p></div>';return}
+  if(!S2.listo){if(!S2.carg)await s2Cargar(el);if(S2.sinAcceso)return s2Show();if(!S2.listo)return}
+  if(!S2.hum&&S2.m==='hum')S2.m='ndvi';
+  const I=s2Info(),vrs=[...new Set([...I.values()].map(o=>o.vr))].sort(),cls=(TEMAS.clase.order||[]).filter(c=>[...I.values()].some(o=>o.cl===c));
+  el.innerHTML=`<div class="s2top"><div class="s2tabs" role="tablist">${[['visor','Visor de modelos'],['analitica','Analítica']].map(([k,t])=>`<button role="tab" data-v="${k}" aria-selected="${S2.vista===k}">${t}</button>`).join('')}</div>
+    <div class="s2filt"><label>División<select id="s2Div"><option value="">Central Romana</option>${Object.entries(DIVN).map(([k,v])=>`<option value="${k}"${String(S2.div)===k?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label>Variedad<select id="s2Vr"><option value="">Todas</option>${vrs.map(v=>`<option${S2.vr===v?' selected':''}>${xesc(v)}</option>`).join('')}</select></label>
+      <label>Cepa<select id="s2Cl"><option value="">Todas</option>${cls.map(v=>`<option${S2.cl===v?' selected':''}>${xesc(v)}</option>`).join('')}</select></label></div></div>
+    <div id="s2Vista"></div>`;
+  $$('.s2tabs button').forEach(b=>b.onclick=()=>{S2.vista=b.dataset.v;s2Show()});
+  $('#s2Div').onchange=e=>{S2.div=e.target.value;s2Vista()};$('#s2Vr').onchange=e=>{S2.vr=e.target.value;s2Vista()};$('#s2Cl').onchange=e=>{S2.cl=e.target.value;s2Vista()};
+  s2Vista()}
+function s2Vista(){const v=$('#s2Vista');if(!v)return;if(S2.vista==='analitica'){s2Analitica(v);return}
+  if(!$('#s2Map')){v.innerHTML=`<div class="s2wrap"><div class="s2izq" id="s2Izq"></div><div class="s2der"><div class="s2map"><canvas id="s2Map"></canvas><div class="ttip" id="s2Tip"></div>
+    <div class="s2sel" id="s2Sel"></div><div class="s2fecha" id="s2Fecha"></div><div class="s2ley" id="s2Ley"></div></div></div></div>`}
+  s2Todo()}
+function s2Todo(){s2PanelModelo();s2PanelFecha();s2Mapa();s2Izq()}
+const s2Idx=()=>s2Dn(S2.fecha)-S2.d0;
+/* selector de modelo agrupado */
+function s2PanelModelo(abierto){const b=$('#s2Sel'),M=S2_MOD[S2.m],G={};Object.entries(S2_MOD).forEach(([k,v])=>{if(k==='hum'&&!S2.hum)return;(G[v.g]||(G[v.g]=[])).push([k,v])});S2_PROX.forEach(([g,n])=>(G[g]||(G[g]=[])).push([null,{n,c:'Próximamente'}]));
+  b.innerHTML=`<button type="button" class="s2selb" aria-expanded="${!!abierto}"><span><small>Modelo</small><b>${M.n}</b><em>${M.c}</em></span><svg viewBox="0 0 24 24"><path d="${abierto?'M6 9l6 6 6-6':'M6 15l6-6 6 6'}"/></svg></button>
+    ${abierto?`<div class="s2selp">${['Desarrollo','Agua','Alertas','Calidad del dato'].filter(g=>G[g]).map(g=>`<h4>${g}</h4><div class="s2selg">${G[g].map(([k,v])=>`<button type="button" ${k?`data-k="${k}"`:'disabled'} class="${k===S2.m?'on':''}"><b>${v.n}</b><small>${v.c}</small></button>`).join('')}</div>`).join('')}</div>`:''}`;
+  b.querySelector('.s2selb').onclick=e=>{e.stopPropagation();s2PanelModelo(!abierto)};
+  b.querySelectorAll('[data-k]').forEach(x=>x.onclick=e=>{e.stopPropagation();S2.m=x.dataset.k;s2Todo()});
+  if(!b._st){b._st=1;['pointerdown','wheel','dblclick','click'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()))}}
+/* navegador de fechas: fechas con imagen, nubes del día y paso anterior/siguiente */
+function s2Fechas(){if(S2._fe)return S2._fe;const g=new Map();(S2.meta.escenas||[]).forEach(e=>{const o=g.get(e.fecha)||g.set(e.fecha,{n:0,nub:0,pz:0}).get(e.fecha);o.n++;o.nub+=e.nubes;o.pz+=e.piezas});const L=[...g.entries()].map(([f,o])=>({f,nub:o.nub/o.n,pz:o.pz})).sort((a,b)=>a.f<b.f?-1:1);if(!L.length||L[L.length-1].f!==S2.hoy)L.push({f:S2.hoy,nub:null,pz:0,hoy:1});S2._fe=L;return L}
+function s2PanelFecha(){const b=$('#s2Fecha'),L=s2Fechas(),f=S2.fecha,ant=[...L].reverse().find(x=>x.f<f),sig=L.find(x=>x.f>f),o=L.find(x=>x.f===f);
+  b.innerHTML=`<span class="s2nub" title="Nubes promedio de las imágenes Sentinel-2 del día">${o&&o.nub!=null?`☁ ${fmt(o.nub,0)} %`:f===S2.hoy?'Hoy':'Sin imagen'}</span>
+    <button type="button" data-d="-1" ${ant?'':'disabled'} title="Imagen anterior" aria-label="Imagen anterior">‹</button><input type="date" id="s2Dia" value="${f}" min="${s2Iso(S2.d0)}" max="${S2.hoy}" aria-label="Fecha"><button type="button" data-d="1" ${sig?'':'disabled'} title="Imagen siguiente" aria-label="Imagen siguiente">›</button>`;
+  b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const t=+x.dataset.d<0?ant:sig;if(t){S2.fecha=t.f;s2Todo()}});
+  $('#s2Dia').onchange=e=>{if(e.target.value){S2.fecha=e.target.value;s2Todo()}};if(!b._st){b._st=1;['pointerdown','wheel','dblclick','click'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()))}}
+/* mapa */
+function s2Mapa(){const cv=$('#s2Map');if(!cv)return;const m=S2.m,i=s2Idx(),nuevo=!cv._im,im=imap(cv,{maxH:2000});S2.im=im;
+  if(nuevo)imBuscar(im,()=>EMBED_PIECES.filter(p=>s2Pasa(s2Pid(p))));
+  const C=new Map();EMBED_PIECES.forEach((p,j)=>{const k=s2Pid(p);if(!k||!s2Pasa(k))return;C.set(j,s2Color(m,s2Val(k,m,i))||'#C9D1DB')});
+  const oh=new Set();S2.obs.forEach((L,pid)=>{if(L.some(o=>o[0]===i+S2.d0))oh.add(pid)});S2.obsHoy=oh;
+  im.draw=v=>{const ctx=v.ctx,ring=r=>{r.forEach((q,k)=>{const[x,y]=v.px(q[0],q[1]);k?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()},poly=P=>{ctx.beginPath();P.forEach(p=>p.forEach(ring))};
+    if(!v.sat){ctx.fillStyle='#F4F6F9';ctx.fillRect(0,0,v.W,v.H);poly(EMBED_LAYERS.mask);ctx.fillStyle='#E6EAF0';ctx.fill('evenodd')}
+    const g=new Map();EMBED_PIECES.forEach((p,j)=>{if(!v.vis(j))return;const c=C.get(j);if(!c)return;(g.get(c)||g.set(c,[]).get(c)).push(p[3])});
+    g.forEach((rs,c)=>{ctx.beginPath();rs.forEach(ring);ctx.globalAlpha=v.sat?.88:1;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=v.sat?'rgba(255,255,255,.55)':'rgba(14,42,71,.22)';ctx.lineWidth=.5;ctx.stroke()});
+    if(S2.sel){ctx.beginPath();EMBED_PIECES.forEach(p=>{if(s2Pid(p)===S2.sel)ring(p[3])});ctx.strokeStyle='#0070C9';ctx.lineWidth=3;ctx.stroke()}
+    EMBED_LAYERS.divs.forEach(d=>{poly(d.polys);ctx.strokeStyle=v.sat?'rgba(255,255,255,.75)':'#0E2A47';ctx.lineWidth=1.1;ctx.stroke()})};
+  if(!cv._s2c){cv._s2c=1;cv.addEventListener('click',e=>{if(!im.v||!im.v.geo)return;const r=cv.getBoundingClientRect(),[lo,la]=im.v.geo(e.clientX-r.left,e.clientY-r.top),j=pieceAt(lo,la);if(j<0)return;const pid=s2Pid(EMBED_PIECES[j]);if(!pid)return;S2.sel=pid;im.render();s2Izq(true)});
+    cv.addEventListener('mousemove',e=>{if(!im.v||!im.v.geo)return;const r=cv.getBoundingClientRect(),[lo,la]=im.v.geo(e.clientX-r.left,e.clientY-r.top),j=pieceAt(lo,la),t=$('#s2Tip');if(j<0){t.style.display='none';return}const p=EMBED_PIECES[j],k=s2Pid(p),ii=s2Idx(),v=s2Val(k,S2.m,ii),z=S2.Z.get(k),o=s2Info().get(k);
+      t.innerHTML=`<b>${DIVN[p[0]]||''} · Tablón ${p[1]} · Pieza ${p[2]}</b><br>${S2_MOD[S2.m].n}: <b>${s2Fmt(S2.m,v)}</b>${S2.m==='hum'?'':z?`<br>${S2.obsHoy.has(k)?'Imagen limpia ese día':`Reconstruido · imagen más cercana a ${z.dias[ii]} días`}`:'<br>Sin imágenes limpias'}${o?`<br><small>${xesc(o.vr)} · ${xesc(o.cl)} · ${fmt(o.ac,1)} ac</small>`:''}`;t.style.left=Math.min(e.clientX-r.left+12,r.width-270)+'px';t.style.top=(e.clientY-r.top+12)+'px';t.style.display='block'});
+    cv.addEventListener('mouseleave',()=>{$('#s2Tip').style.display='none'})}
+  const key=S2.div||'all';if(im._vkey!==key){const sel=S2.div?EMBED_PIECES.filter(p=>p[0]===+S2.div):[],bb=bboxPts(sel.length?sel.flatMap(p=>p[3]):EMBED_LAYERS.mask.flatMap(p=>p[0]));if(im.fit(bb,Math.max(480,Math.min(window.innerHeight-200,860))))im._vkey=key}
+  im.render();const M=S2_MOD[m];$('#s2Ley').innerHTML=`<b>${M.n}</b>${M.cl.map((t,k)=>`<span><i style="background:${s2ClCol(m,k)}"></i>${t}</span>`).join('')}<span><i style="background:#C9D1DB"></i>Sin dato</span>`}
+/* ---------- gráficos reutilizables ---------- */
+function s2Lineas(X,S,o={}){const all=S.flatMap(s=>s.v).filter(x=>x!=null&&!isNaN(x));if(!all.length)return'<p class="note">Sin datos.</p>';
+  const W=o.w||620,H=o.h||230,L=46,R=10,T=12,B=o.xt?40:28,lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.05,y0=lo-pad,y1=hi+pad,Xp=k=>L+(W-L-R)*k/Math.max(X.length-1,1),Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0)),dec=o.dec??2;
+  let g='';for(let k=0;k<=4;k++){const v=y0+(y1-y0)*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E5EBF1"/><text x="${L-6}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="#5B6B7C">${v.toFixed(dec)}</text>`}
+  const paso=Math.ceil(X.length/14);X.forEach((x,k)=>{if(k%paso===0)g+=`<text x="${Xp(k)}" y="${H-B+15}" text-anchor="middle" font-size="10" fill="#5B6B7C">${x}</text>`});if(o.xt)g+=`<text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="#3D4F63">${o.xt}</text>`;
+  S.forEach(s=>{const pts=s.v.map((v,k)=>v==null||isNaN(v)?null:[Xp(k),Y(v),v,X[k]]).filter(Boolean);g+=`<path d="${pts.map((q,k)=>`${k?'L':'M'}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join('')}" fill="none" stroke="${s.c}" stroke-width="${S.length>1?2:2.6}" stroke-linejoin="round"/>`+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.8" fill="${s.c}"><title>${xesc(s.n)} · ${q[3]} · ${q[2].toFixed(dec+1)}</title></circle>`).join('')});
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>${S.length>1?`<div class="s2ley2">${S.map(s=>`<span><i style="background:${s.c}"></i>${xesc(s.n)}</span>`).join('')}</div>`:''}`}
+function s2Dona(D,unidad){const tot=D.reduce((s,x)=>s+x[1],0);if(!tot)return'<p class="note">Sin datos.</p>';let a=-Math.PI/2,g='';const cx=110,cy=110,R=95,r=55;
+  D.forEach(([n,v,c])=>{const b=a+v/tot*2*Math.PI,l=b-a>Math.PI?1:0,p=(t,rr)=>[cx+rr*Math.cos(t),cy+rr*Math.sin(t)];const[x1,y1]=p(a,R),[x2,y2]=p(b,R),[x3,y3]=p(b,r),[x4,y4]=p(a,r);
+    g+=`<path d="M${x1},${y1}A${R},${R} 0 ${l} 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${l} 0 ${x4},${y4}Z" fill="${c}" stroke="#fff" stroke-width="1.5"><title>${xesc(n)} · ${fmt(v,0)} ${unidad} (${fmt(v/tot*100,1)} %)</title></path>`;a=b});
+  return`<div class="s2dona"><svg viewBox="0 0 220 220" width="200">${g}<text x="110" y="106" text-anchor="middle" font-size="20" font-weight="800" fill="#0E2A47">${fmt(tot,0)}</text><text x="110" y="126" text-anchor="middle" font-size="11" fill="#5B6B7C">${unidad}</text></svg>
+    <div class="s2donal">${D.map(([n,v,c])=>`<span><i style="background:${c}"></i>${xesc(n)}<b>${fmt(v,0)}</b><small>${fmt(v/tot*100,0)} %</small></span>`).join('')}</div></div>`}
+/* promedio de un modelo agrupado por mes o por edad, ponderado por área (muestra cada 3 días) */
+function s2Agrupar(m,claves,kf,keys){const A=s2Info(),acc=new Map(keys.map(k=>[k,[0,0]]));for(let i=0;i<S2.n;i+=3){const d=i+S2.d0;claves.forEach(k=>{const g=kf(k,d);if(g==null)return;const a=acc.get(g);if(!a)return;const x=s2Val(k,m,i);if(x==null||isNaN(x))return;const w=A.get(k).ac||1;a[0]+=x*w;a[1]+=w})}return keys.map(k=>{const a=acc.get(k);return a[1]?a[0]/a[1]:null})}
+const s2Meses=()=>{const L=[];for(let d=new Date(S2.d0*864e5);d<=new Date(S2.hoy+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+1,1))L.push(d.toISOString().slice(0,7));return L};
+/* ---------- panel izquierdo del visor ---------- */
+function s2Izq(soloPieza){const el=$('#s2Izq');if(!el)return;if(soloPieza&&$('#s2Pz')){s2Pieza();$('#s2Pz').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const m=S2.m,M=S2_MOD[m],i=s2Idx(),I=s2Info(),P=s2Claves(m),acTot=P.reduce((s,k)=>s+(I.get(k).ac||0),0);
+  const cls=[0,0,0,0,0];let acDato=0;P.forEach(k=>{const c=s2Clase(m,s2Val(k,m,i));if(c<0)return;const a=I.get(k).ac||0;cls[c]+=a;acDato+=a});
+  const sem=`<div class="s2sem">${cls.map((a,k)=>{const p=acDato?a/acDato*100:0;return`<div><span class="s2semb"><b style="height:${Math.max(p,.6)}%;background:${s2ClCol(m,k)}"></b></span><em>${fmt(p,1)} %</em><small>${fmt(a,0)} ac</small><span class="s2seml">${M.cl[k]}</span></div>`}).join('')}</div>`;
+  const fil=[S2.div?DIVN[S2.div]:'Central Romana',S2.vr,S2.cl].filter(Boolean).join(' · ');
+  el.innerHTML=`<div class="s2cab"><small>${xesc(fil)}</small><h2>${M.n}</h2><p>${s2F(S2.fecha)} · ${fmt(acDato,0)} de ${fmt(acTot,0)} acres con dato</p><p class="s2desc">${M.d}</p></div>
+    <div class="s2box"><h3>Semáforo <small>% del área por clase el ${s2F(S2.fecha)}</small></h3>${acDato?sem:'<p class="note">Sin datos para esta fecha.</p>'}</div>
+    <div class="s2box"><h3>Evolución mensual <small>promedio ponderado por área</small>${!S2.div?`<label class="s2chk"><input type="checkbox" id="s2PorDiv"${S2.porDiv?' checked':''}> por división</label>`:''}</h3><div id="s2Evo"></div></div>
+    <div class="s2box" id="s2Pz"></div>
+    <details class="s2box"><summary><h3>Calidad del dato y comparación con NAX</h3></summary><div id="s2Cal"></div></details>
+    <details class="s2box"><summary><h3>Imágenes procesadas <small>${fmt(S2.meta.n_escenas||(S2.meta.escenas||[]).length)} · ${s2F(S2.meta.desde)} al ${s2F(S2.meta.hasta)}</small></h3></summary>${s2Escenas()}</details>`;
+  const pd=$('#s2PorDiv');if(pd)pd.onchange=e=>{S2.porDiv=e.target.checked;s2Evo()};s2Evo();s2Pieza();$('#s2Cal').innerHTML=s2Calidad()}
+function s2Evo(){const box=$('#s2Evo');if(!box)return;const m=S2.m;if(m==='dias'||m==='err'){box.innerHTML='<p class="note">Este modelo describe la calidad del dato: ver la validación más abajo.</p>';return}
+  const meses=s2Meses(),kf=(k,d)=>s2Iso(d).slice(0,7),grupos=S2.porDiv&&!S2.div?Object.keys(DIVN).map(Number):[0],I=s2Info(),todas=s2Claves(m);
+  const S=grupos.map((g,gi)=>({n:g?DIVN[g]:'Promedio',c:g?S2_PAL[gi%S2_PAL.length]:'#0E2A47',v:s2Agrupar(m,g?todas.filter(k=>I.get(k).div===g):todas,kf,meses)})).filter(x=>x.v.some(v=>v!=null));
+  box.innerHTML=s2Lineas(meses.map(x=>S2_MES[+x.slice(5,7)-1]+' '+x.slice(2,4)),S,{dec:S2_MOD[m].dec})}
+/* pieza seleccionada: serie con relleno de nubes (o humedad), NAX y modelos de NAX */
+function s2Pieza(){const box=$('#s2Pz');if(!box)return;const pid=S2.sel,m=S2.m;if(!pid){box.innerHTML=`<h3>Pieza seleccionada</h3><p class="note">Haz clic en una pieza del mapa (o búscala por tablón) para ver su serie con el relleno de nubes.</p>`;return}
+  const p=EMBED_PIECES.find(q=>s2Pid(q)===pid),inf=s2Info().get(pid),tit=p?`${DIVN[p[0]]} · Tablón ${p[1]} · Pieza ${p[2]}`:'Pieza',NX=S2.nax&&S2.nax.get(pid),O=(S2.obs.get(pid)||[]),z=S2.Z.get(pid),n=S2.n,W=620,H=240,L=46,R=48,T=12,B=28,X=i=>L+(W-L-R)*i/Math.max(n-1,1),hoyI=s2Idx();
+  let g='',ley='',lo,hi,Y,dec=S2_MOD[m].dec;
+  const ejes=()=>{for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E5EBF1"/><text x="${L-6}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="#5B6B7C">${v.toFixed(dec)}</text>`}
+    s2Meses().forEach(mm=>{const i=s2Dn(mm+'-01')-S2.d0;if(i>=0)g+=`<text x="${X(i)+2}" y="${H-B+14}" font-size="10" fill="#5B6B7C">${S2_MES[+mm.slice(5,7)-1]}</text>`});
+    if(inf&&inf.corte!=null&&inf.corte>=S2.d0)g+=`<line x1="${X(inf.corte-S2.d0)}" x2="${X(inf.corte-S2.d0)}" y1="${T}" y2="${H-B}" stroke="#7B4FD6" stroke-width="1.5"/><text x="${X(inf.corte-S2.d0)+3}" y="${T+10}" font-size="10" fill="#7B4FD6">corte</text>`;
+    g+=`<line x1="${X(hoyI)}" x2="${X(hoyI)}" y1="${T}" y2="${H-B}" stroke="#EE3B33" stroke-dasharray="3 3"/>`};
+  const naxL=(k,mismoEje)=>{const Lx=NX&&NX[k];if(!Lx||!Lx.length)return;const v=Lx.map(x=>x.v),a=Math.min(...v),b=Math.max(...v),Y2=mismoEje?Y:t=>T+(H-T-B)*(1-(t-a)/((b-a)||1));
+    Lx.forEach(x=>{const i=s2Dn(x.f)-S2.d0;if(i<0)return;const cx=X(i),cy=Y2(x.v);g+=`<rect x="${cx-5}" y="${cy-5}" width="10" height="10" transform="rotate(45 ${cx} ${cy})" fill="#F28C28" stroke="#fff" stroke-width="1.5"><title>NAX ${xesc(k)} · ${s2F(x.f)} · ${x.v.toFixed(2)}</title></rect>`});
+    if(!mismoEje)for(let k2=0;k2<=4;k2++){const t=a+(b-a)*k2/4;g+=`<text x="${W-R+5}" y="${Y2(t)+3}" font-size="10" fill="#F28C28">${t.toFixed(t<10?2:0)}</text>`}
+    ley+=`<span><i class="rombo"></i>NAX · ${xesc(k)}${mismoEje?'':' (eje derecho)'}</span>`};
+  if(m==='hum'){const Hh=(S2.hum&&S2.hum.get(pid))||[],NXL=NX&&NX.moisture_percentage_ai||[];if(!Hh.length){box.innerHTML=`<h3>${tit}</h3><p class="note">Sin pasadas de radar para esta pieza.</p>`;return}
+    const v=Hh.map(x=>x[1]).concat(NXL.map(x=>x.v));lo=Math.min(...v)-3;hi=Math.max(...v)+3;Y=t=>T+(H-T-B)*(1-(t-lo)/(hi-lo));ejes();
+    const pts=Hh.map(x=>[X(x[0]-S2.d0),Y(x[1]),x]);g+=`<path d="${pts.map((q,k)=>`${k?'L':'M'}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join('')}" fill="none" stroke="#35978F" stroke-width="2"/>`+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#01665E"><title>${s2F(s2Iso(q[2][0]))} · ${q[2][1].toFixed(0)} %</title></circle>`).join('');
+    ley=`<span><i style="background:#01665E;border-radius:50%"></i>Modelo propio (cada pasada del radar)</span>`;naxL('moisture_percentage_ai',true)}
+  else{const k=m==='dias'||m==='err'?'ndvi':m;if(!z){box.innerHTML=`<h3>${tit}</h3><p class="note">Sin imágenes limpias de esta pieza.</p>`;return}dec=S2_MOD[k].dec+1;
+    const ser=Array.from(z[k]),ov=O.map(o=>o[{ndvi:1,ndre:2,ndmi:3}[k]]),all=ser.slice(z.first).concat(ov);lo=Math.min(...all)-.03;hi=Math.max(...all)+.03;Y=t=>T+(H-T-B)*(1-(t-lo)/(hi-lo));ejes();
+    const up=[],dn=[];for(let i=z.first;i<n;i+=2){const e=s2ErrDe(z.dias[i],i>z.last)||0;up.push(`${X(i).toFixed(1)},${Y(ser[i]+e).toFixed(1)}`);dn.push(`${X(i).toFixed(1)},${Y(ser[i]-e).toFixed(1)}`)}
+    g+=`<path d="M${up.join('L')}L${dn.reverse().join('L')}Z" fill="#0070C9" fill-opacity=".12"/>`;
+    g+=`<path d="${ser.slice(z.first,z.last+1).map((v,j)=>`${j?'L':'M'}${X(j+z.first).toFixed(1)},${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="#0070C9" stroke-width="2.2"/>`;
+    if(z.last<n-1)g+=`<path d="M${X(z.last)},${Y(ser[z.last])}L${X(n-1)},${Y(ser[z.last])}" stroke="#0070C9" stroke-width="2" stroke-dasharray="5 4"/>`;
+    O.forEach((o,j)=>{const i=o[0]-S2.d0;g+=`<circle cx="${X(i)}" cy="${Y(ov[j])}" r="3.6" fill="#0E2A47"><title>${s2F(s2Iso(o[0]))} · ${ov[j].toFixed(3)} · ${o[4]} % despejado</title></circle>`});
+    ley=`<span><i style="background:#0E2A47;border-radius:50%"></i>Imagen limpia</span><span><i style="background:#0070C9;height:3px"></i>Reconstruido (relleno de nubes)</span><span><i style="background:#0070C9;opacity:.25"></i>Error esperado</span><span><i style="background:#EE3B33;height:2px"></i>Fecha elegida</span>`;
+    const nk=NX&&Object.keys(NX),f=k==='ndvi'?nk&&nk.find(x=>/ndvi/i.test(x)):k==='ndmi'?nk&&(nk.find(x=>/leaf_water/i.test(x))||nk.find(x=>/moisture_percentage_ai/i.test(x))):nk&&nk.find(x=>/biomass|lai/i.test(x));if(f)naxL(f,k==='ndvi')}
+  const v=s2Val(pid,m,hoyI),mods=NX?Object.keys(NX).sort().map(k=>{const Lx=NX[k],u=Lx[Lx.length-1];return`<span><b>${xesc(k)}</b>${u.v.toFixed(Math.abs(u.v)<10?3:1)}<small>${s2F(u.f)}</small></span>`}).join(''):'';
+  box.innerHTML=`<h3>${tit}</h3><p class="s2pzd">${inf?`${xesc(inf.vr)} · ${xesc(inf.cl)} · ${fmt(inf.ac,1)} ac${inf.corte!=null?` · último corte ${s2F(s2Iso(inf.corte))}`:''}`:''}<br>${S2_MOD[m].n} el ${s2F(S2.fecha)}: <b>${s2Fmt(m,v)}</b>${m!=='hum'&&z?` · ${S2.obsHoy&&S2.obsHoy.has(pid)?'imagen limpia ese día':`reconstruido (imagen más cercana a ${z.dias[hoyI]} días)`}`:''}</p>
+    <svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg><div class="s2ley2">${ley}</div>${mods?`<h4 class="s2h4">Modelos de NAX en esta pieza <small>último valor</small></h4><div class="s2mods">${mods}</div>`:''}`}
+/* calidad del dato: validación del relleno, modelo de humedad y comparación con NAX */
+function s2Calidad(){const val=S2.meta.validacion||{},NX=S2.meta.nax||{},h=S2.hmeta;
+  const vt=(t,tit)=>val[t]&&val[t].length?`<div><h4 class="s2h4">${tit}</h4><table class="s2t"><tr><th>Días a la imagen</th><th class="n">Casos</th><th class="n">Error NDVI</th></tr>${val[t].map(r=>`<tr><td>${r.dias}</td><td class="n">${fmt(r.n)}</td><td class="n"><b>± ${r.rmse.toFixed(3)}</b></td></tr>`).join('')}</table></div>`:'';
+  const rc=r=>`<b style="color:${Math.abs(r)>=.8?'#1A9850':Math.abs(r)>=.5?'#B7791F':'#C62828'}">${r.toFixed(2)}</b>`,q=o=>o?`${rc(o.r)} <small>r</small> · ± ${o.rmse.toFixed(1)} pts`:'–';
+  const cmp=(NX.comparacion||[]).map(c=>{const o=c.reconstruido||c.observado;return o?`<tr><td>${{ndvi:'Vigor (NDVI)',ndre:'Clorofila (NDRE)',ndmi:'Agua en la planta (NDMI)'}[c.var]}</td><td>${xesc(c.prod)}</td><td class="n">${rc(o.r)}</td><td class="n">${fmt(o.n)}</td></tr>`:''}).join('');
+  return`<p class="note">Para saber cuánto confiar en un dato reconstruido, el robot oculta imágenes reales, las reconstruye y mide el error. "Entre imágenes" = el dato queda entre dos imágenes limpias; "Valor de hoy" = cuando la última imagen limpia tiene varios días.</p>
+    <div class="s2g2">${vt('interior','Relleno entre imágenes')}${vt('final','Valor de hoy')}</div>
+    ${h?`<h4 class="s2h4">Modelo propio de humedad <small>${fmt(h.etiquetas)} valores de NAX · ${fmt(h.piezas)} piezas · ${h.fechas} fechas</small></h4><table class="s2t"><tr><th>Prueba</th><th>Modelo propio</th><th>Sin modelo</th></tr><tr><td>Piezas nunca vistas</td><td>${q(h.piezas_nuevas)}</td><td>${q(h.base_piezas_nuevas)}</td></tr>${h.fechas_futuras?`<tr><td>Fechas futuras</td><td>${q(h.fechas_futuras)}</td><td>${q(h.base_fechas_futuras)}</td></tr>`:''}</table>
+      <div class="s2imp">${(h.importancia||[]).slice(0,6).map(([n,v])=>`<div><span>${xesc(n)}</span><i><b style="width:${Math.max(0,v/Math.max(...h.importancia.map(x=>x[1]),1e-9)*100)}%"></b></i></div>`).join('')}</div>`:''}
+    ${cmp?`<h4 class="s2h4">Comparación con NAX <small>misma pieza y fecha · correlación</small></h4><table class="s2t"><tr><th>Modelo propio</th><th>Modelo NAX</th><th class="n">r</th><th class="n">Casos</th></tr>${cmp}</table><p class="note">r cerca de 1 = dicen lo mismo; negativo = van en sentido contrario (la humedad del suelo de NAX no es el agua de la planta).</p>`:''}
+    ${(NX.modelos||[]).length?`<h4 class="s2h4">Modelos de NAX disponibles para entrenar</h4><div class="s2mods">${NX.modelos.map(x=>`<span><b>${xesc(x.prod)}</b>${fmt(x.piezas)} piezas · ${x.fechas} fechas</span>`).join('')}</div>`:''}`}
+const s2Escenas=()=>`<div class="s2esc"><table class="s2t"><tr><th>Fecha</th><th>Escena</th><th class="n">Nubes</th><th class="n">Piezas despejadas</th></tr>${(S2.meta.escenas||[]).slice().reverse().map(e=>`<tr><td>${s2F(e.fecha)}</td><td><small>${xesc(e.id)}</small></td><td class="n">${fmt(e.nubes,0)} %</td><td class="n">${fmt(e.piezas)}</td></tr>`).join('')}</table></div><p class="note">Sentinel-2 L2A (Copernicus) · catálogo abierto Earth Search (AWS) · radar Sentinel-1 RTC (Planetary Computer). Actualizado ${new Date(S2.meta.upd).toLocaleString('es-DO')}.</p>`;
+/* ---------- analítica ---------- */
+function s2Analitica(el){const I=s2Info(),todas=[...I.keys()].filter(s2Pasa),conD=todas.filter(k=>S2.Z.has(k)),ac=L=>L.reduce((s,k)=>s+(I.get(k).ac||0),0),F=s2Fechas().filter(x=>!x.hoy),ult=F[F.length-1];
+  const gaps=F.slice(-12).map((x,i,a)=>i?s2Dn(x.f)-s2Dn(a[i-1].f):null).filter(Boolean).sort((a,b)=>a-b),paso=gaps.length?gaps[Math.floor(gaps.length/2)]:5,prox=ult?s2Iso(s2Dn(ult.f)+paso):null;
+  const ed=[0,0,0,0,0,0,0],edL=['0–3 meses','3–6','6–9','9–12','12–15','15–18','> 18 / sin dato'],hoyD=s2Dn(S2.hoy);todas.forEach(k=>{const e=s2Edad(k,hoyD),b=e==null?6:Math.min(6,Math.floor(e/3));ed[b]+=I.get(k).ac||0});
+  const vr=new Map();todas.forEach(k=>{const o=I.get(k);vr.set(o.vr,(vr.get(o.vr)||0)+o.ac)});const vrL=[...vr.entries()].sort((a,b)=>b[1]-a[1]),top=vrL.slice(0,9),otras=vrL.slice(9).reduce((s,x)=>s+x[1],0);
+  const EC=['#D6E6F5','#85B4DF','#2F7BC0','#1E5E14','#7CB342','#F59E0B','#B0B7C3'];
+  const mods=Object.entries(S2_MOD).filter(([k])=>!['dias','err'].includes(k)&&(k!=='hum'||S2.hum));if(!mods.some(([k])=>k===S2.ma))S2.ma='ndvi';
+  el.innerHTML=`<div class="s2kpi"><div class="card"><small>Fecha de imagen</small><b>${ult?s2F(ult.f):'–'}</b><em>última imagen Sentinel-2 procesada${ult&&ult.nub!=null?` · ${fmt(ult.nub,0)} % nubes`:''}</em></div>
+      <div class="card"><small>Fecha de próxima imagen</small><b>${prox?s2F(prox):'–'}</b><em>estimada: pasa cada ${paso} días</em></div>
+      <div class="card"><small>Acres totales</small><b>${fmt(ac(todas),0)}</b><em>${fmt(todas.length)} piezas de la cartografía</em></div>
+      <div class="card"><small>Acres analizados</small><b>${fmt(ac(conD),0)}</b><em>piezas con serie satelital (${fmt(ac(conD)/Math.max(ac(todas),1)*100,1)} %)</em></div></div>
+    <div class="s2g2"><div class="card"><h3 class="s2h3">Edad de la caña y acres <small>desde el último corte</small></h3>${s2Dona(ed.map((v,i)=>[edL[i],v,EC[i]]).filter(x=>x[1]>0),'acres')}</div>
+      <div class="card"><h3 class="s2h3">Variedad y acres</h3>${s2Dona(top.map(([n,v],i)=>[n,v,S2_PAL[i%S2_PAL.length]]).concat(otras?[['Otras',otras,'#C9D1DB']]:[]),'acres')}</div></div>
+    <div class="card"><div class="s2tabs s2tabs2" role="tablist">${mods.map(([k,v])=>`<button role="tab" data-k="${k}" aria-selected="${S2.ma===k}">${v.n}</button>`).join('')}</div><div id="s2An"></div></div>`;
+  $$('.s2tabs2 button').forEach(b=>b.onclick=()=>{S2.ma=b.dataset.k;s2Analitica(el)});s2AnModelo()}
+function s2AnModelo(){const box=$('#s2An');if(!box)return;const m=S2.ma,M=S2_MOD[m],I=s2Info(),todas=s2Claves(m),meses=s2Meses();
+  const grupos=!S2.div?[0,...Object.keys(DIVN).map(Number)]:[+S2.div];
+  const Sm=grupos.map((g,gi)=>({n:g?DIVN[g]:'Central Romana',c:g?S2_PAL[gi%S2_PAL.length]:'#0E2A47',v:s2Agrupar(m,g?todas.filter(k=>I.get(k).div===g):todas,(k,d)=>s2Iso(d).slice(0,7),meses)})).filter(x=>x.v.some(v=>v!=null));
+  const edades=[...Array(19).keys()],Se=grupos.map((g,gi)=>({n:g?DIVN[g]:'Central Romana',c:g?S2_PAL[gi%S2_PAL.length]:'#0E2A47',v:s2Agrupar(m,g?todas.filter(k=>I.get(k).div===g):todas,(k,d)=>{const e=s2Edad(k,d);return e==null||e>18.99?null:Math.floor(e)},edades)})).filter(x=>x.v.some(v=>v!=null));
+  const vr=new Map();todas.forEach(k=>{const o=I.get(k);vr.set(o.vr,(vr.get(o.vr)||0)+o.ac)});const tv=[...vr.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+  const Sv=tv.map((v,i)=>({n:v,c:S2_PAL[i%S2_PAL.length],v:s2Agrupar(m,todas.filter(k=>I.get(k).vr===v),(k,d)=>{const e=s2Edad(k,d);return e==null||e>18.99?null:Math.floor(e)},edades)})).filter(x=>x.v.some(v=>v!=null));
+  box.innerHTML=`<p class="s2desc">${M.d}</p><div class="s2g2"><div><h3 class="s2h3">Promedio de ${M.n.toLowerCase()} por mes</h3>${s2Lineas(meses.map(x=>S2_MES[+x.slice(5,7)-1]+' '+x.slice(2,4)),Sm,{dec:M.dec})}
+      <p class="note">Promedio de cada mes, ponderado por el área de cada pieza, con los valores reconstruidos de cada día (relleno de nubes).</p></div>
+    <div><h3 class="s2h3">Promedio de ${M.n.toLowerCase()} por edad (meses)</h3>${s2Lineas(edades.map(String),Se,{dec:M.dec,xt:'Edad de la caña (meses desde el último corte)'})}
+      <p class="note">Curva de crecimiento: cada pieza aporta según la edad que tenía en cada fecha. Por ahora hay un año de imágenes, así que no todas las edades tienen piezas de todas las divisiones.</p></div></div>
+    <h3 class="s2h3">Curva por edad de las variedades principales</h3>${s2Lineas(edades.map(String),Sv,{dec:M.dec,xt:'Edad de la caña (meses)',w:1240,h:260})}`}
 
 /* ================= INICIO (portada) ================= */
 const HM_GR=[
