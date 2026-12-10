@@ -7,7 +7,8 @@
 import { getJD } from './jd.js';
 
 const API = 'https://partnerapi.deere.com/platform/machines/';
-const MESES = 6, POR_CORRIDA = 15, REFRESCO_H = 6, CUPO_DIA = 35000;   // CUPO_DIA: filas máximas que escribe el historial por día (plan gratuito de D1: 100 000 escrituras/día en total)
+const MESES = 6, POR_CORRIDA = 40, REFRESCO_H = 1, CUPO_DIA = 300000;   // Workers Paid: alertas y horas se refrescan cada hora
+//   // CUPO_DIA: filas máximas que escribe el historial por día (plan gratuito de D1: 100 000 escrituras/día en total)
 const iso = d => new Date(d).toISOString().replace(/\.\d{3}Z$/, 'Z');
 const diaRD = t => new Date(Date.parse(t) - 4 * 36e5).toISOString().slice(0, 10);
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

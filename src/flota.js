@@ -418,20 +418,23 @@ const flNotaHtml=o=>o&&o.nota?`<div class="nota"><b>Anotación</b>${xesc(o.nota)
 
 /* ================= notificaciones de alertas de la maquinaria (en toda la plataforma) ================= */
 const FLN={items:[],t:0};
-function flNotiCalc(d){const ahora=Date.now(),out=[],nom=m=>m.nombre||m.id,byId=new Map(d.maq.map(m=>[m.id,m]));
-  (d.alj||[]).forEach(x=>{const v=flJdSev(x.color);if(v[0]==='info')return;const t=Date.parse(x.ultima);if(!(ahora-t<24*36e5))return;const m=byId.get(x.id);if(!m)return;
-    out.push({k:'jd|'+x.id+'|'+x.cod,sev:v[0],id:x.id,maq:nom(m),fre:flFre(m),t,tit:(v[0]==='crit'?'Falla':'Aviso')+' John Deere · '+x.cod,det:x.descr||''})});
-  d.maq.forEach(m=>{const s=flSenal(m);if(s&&!m.sin_iso){const h=(ahora-s)/36e5;if(h>24&&h<72)out.push({k:'sr|'+m.id+'|'+s.toISOString().slice(0,10),sev:'warn',id:m.id,maq:nom(m),fre:flFre(m),t:+s,tit:'Dejó de reportar',det:'última señal '+flFecha(s)})}
-    if(m.comb_pct!=null&&m.comb_pct<15&&s&&(ahora-s)/36e5<24)out.push({k:'tq|'+m.id+'|'+new Date().toISOString().slice(0,10),sev:'warn',id:m.id,maq:nom(m),fre:flFre(m),t:+s,tit:'Tanque bajo',det:fmt(m.comb_pct,0)+' % de combustible'});
-    if(m.def_pct!=null&&m.def_pct<10&&s&&(ahora-s)/36e5<24)out.push({k:'df|'+m.id+'|'+new Date().toISOString().slice(0,10),sev:'warn',id:m.id,maq:nom(m),fre:flFre(m),t:+s,tit:'DEF bajo',det:fmt(m.def_pct,0)+' % de DEF'})});
+function flNotiCalc(d){const ahora=Date.now(),out=[],nom=m=>m.nombre||m.id,byId=new Map(d.maq.map(m=>[m.id,m])),it=(m,o)=>out.push({id:m.id,maq:nom(m),fre:flFre(m),cos:flEsCos(m),...o}),hoy=new Date(ahora-4*36e5).toISOString().slice(0,10);
+  (d.alj||[]).forEach(x=>{const v=flJdSev(x.color),txt=(x.descr||'')+' '+(x.descr_en||''),ral=/idle|ralent/i.test(txt);if(v[0]==='info'&&!ral)return;const t=Date.parse(x.ultima);if(!(ahora-t<24*36e5))return;const m=byId.get(x.id);if(!m)return;
+    it(m,{k:'jd|'+x.id+'|'+x.cod,sev:v[0]==='info'?'warn':v[0],t,tit:(ral?'Ralentí alto (John Deere)':(v[0]==='crit'?'Falla':'Aviso')+' John Deere')+' · '+x.cod,det:x.descr||''})});
+  // ralentí alto de hoy, calculado con la telemetría (horas de motor y de ralentí del día)
+  (d.dia||[]).forEach(r=>{if(r.fecha!==hoy||r.hist)return;const m=byId.get(r.id);if(!m||!(r.horas>=1))return;const p=(r.ralenti||0)/r.horas;if(p<.35)return;
+    it(m,{k:'ra|'+r.id+'|'+hoy,sev:p>=.5?'crit':'warn',t:+(flSenal(m)||ahora),tit:'Ralentí muy alto hoy',det:`${fmt(p*100,0)} % del tiempo en ralentí (${fmt(r.ralenti,1)} h de ${fmt(r.horas,1)} h de motor)`})});
+  d.maq.forEach(m=>{const s=flSenal(m);if(s&&!m.sin_iso){const h=(ahora-s)/36e5;if(h>24&&h<72)it(m,{k:'sr|'+m.id+'|'+s.toISOString().slice(0,10),sev:'warn',t:+s,tit:'Dejó de reportar',det:'última señal '+flFecha(s)})}
+    if(m.comb_pct!=null&&m.comb_pct<15&&s&&(ahora-s)/36e5<24)it(m,{k:'tq|'+m.id+'|'+hoy,sev:'warn',t:+s,tit:'Tanque bajo',det:fmt(m.comb_pct,0)+' % de combustible'});
+    if(m.def_pct!=null&&m.def_pct<10&&s&&(ahora-s)/36e5<24)it(m,{k:'df|'+m.id+'|'+hoy,sev:'warn',t:+s,tit:'DEF bajo',det:fmt(m.def_pct,0)+' % de DEF'})});
   return out.sort((a,b)=>(a.sev==='crit'?0:1)-(b.sev==='crit'?0:1)||b.t-a.t)}
 /* vistas: se guardan con la fecha y se olvidan a los 3 días; la lista muestra solo lo que no se ha visto */
 const flNotiVistos=()=>{try{const o=JSON.parse(localStorage.getItem('flNotiV2')||'{}'),lim=Date.now()-3*864e5;Object.keys(o).forEach(k=>{if(o[k]<lim)delete o[k]});return o}catch(e){return{}}};
 const flNotiMarcar=K=>{const o=flNotiVistos(),t=Date.now();K.forEach(k=>o[k]=t);try{localStorage.setItem('flNotiV2',JSON.stringify(o))}catch(e){}};
-function flNotiPintar(){const b=$('#ntB');if(!b)return;const V=flNotiVistos(),I0=FL.cos?FLN.items.filter(x=>x.fre):FLN.items,I=I0.filter(x=>!V[x.k]),cr=I.filter(x=>x.sev==='crit').length,vis=I0.length-I.length;
+function flNotiPintar(){const b=$('#ntB');if(!b)return;const V=flNotiVistos(),I0=FLN.items.filter(x=>FL.cos?x.cos:!x.cos),I=I0.filter(x=>!V[x.k]),cr=I.filter(x=>x.sev==='crit').length,vis=I0.length-I.length;
   $('#ntN').textContent=I.length>99?'99+':I.length;$('#ntN').hidden=!I.length;b.classList.toggle('crit',cr>0);b.classList.toggle('nuevo',I.length>0);
   b.title=I.length?`${I.length} alerta${I.length>1?'s':''} nueva${I.length>1?'s':''}${cr?` · ${cr} grave${cr>1?'s':''}`:''}`:'Sin alertas nuevas';
-  const p=$('#ntP');p.innerHTML=`<div class="ntH"><b>Alertas nuevas</b><span>últimas 24 h</span></div>${I.length?I.slice(0,40).map(x=>`<div class="ntI ${x.sev}" data-id="${xesc(x.id)}" data-k="${xesc(x.k)}" role="button" tabindex="0"><i></i><span><b>${xesc(x.maq)}${x.fre?` <small>${xesc(x.fre)}</small>`:''}</b>${xesc(x.tit)}${x.det?`<em>${xesc(x.det)}</em>`:''}</span><time>${flFecha(new Date(x.t))}</time><button type="button" class="ntX" title="Marcar como vista" aria-label="Marcar como vista">✓</button></div>`).join(''):`<p class="ntV">✓ Sin alertas nuevas.${vis?` <small>${vis} ya vista${vis>1?'s':''} hoy.</small>`:''}</p>`}<div class="ntF"><button type="button" id="ntInf">Generar informe</button>${I.length?'<button type="button" id="ntOk">Marcar todas como vistas</button>':''}</div>`;
+  const p=$('#ntP');p.innerHTML=`<div class="ntH"><b>Alertas nuevas · ${FL.cos?'cosechadoras':'tractores y demás equipos'}</b><span>últimas 24 h</span></div>${I.length?I.slice(0,40).map(x=>`<div class="ntI ${x.sev}" data-id="${xesc(x.id)}" data-k="${xesc(x.k)}" role="button" tabindex="0"><i></i><span><b>${xesc(x.maq)}${x.fre?` <small>${xesc(x.fre)}</small>`:''}</b>${xesc(x.tit)}${x.det?`<em>${xesc(x.det)}</em>`:''}</span><time>${flFecha(new Date(x.t))}</time><button type="button" class="ntX" title="Marcar como vista" aria-label="Marcar como vista">✓</button></div>`).join(''):`<p class="ntV">✓ Sin alertas nuevas.${vis?` <small>${vis} ya vista${vis>1?'s':''} hoy.</small>`:''}</p>`}<div class="ntF"><button type="button" id="ntInf">Generar informe</button>${I.length?'<button type="button" id="ntOk">Marcar todas como vistas</button>':''}</div>`;
   $$('#ntP .ntI').forEach(e=>{e.onclick=ev=>{if(ev.target.closest('.ntX')){flNotiMarcar([e.dataset.k]);flNotiPintar();return}p.hidden=true;FL.sel=null;flSel(e.dataset.id);const d=$('#flDet')||$('#flTb');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})}});
   const ok=$('#ntOk');if(ok)ok.onclick=()=>{flNotiMarcar(I.map(x=>x.k));flNotiPintar()};
   $('#ntInf').onclick=()=>{p.hidden=true;flInfDlg()};
