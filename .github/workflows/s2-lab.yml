@@ -40,7 +40,9 @@ jobs:
         with:
           path: |
             nax/historico_actual.csv
+            nax/historico_campana_anterior.csv
             nax/historico_retenido.csv
+            nax/estado_robot.txt
           key: nax-historico-${{ github.run_id }}
           restore-keys: nax-historico-
       - name: Procesar imágenes nuevas, rellenar nubes y publicar
