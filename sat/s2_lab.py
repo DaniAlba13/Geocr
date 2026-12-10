@@ -152,7 +152,7 @@ def rellenar(obs, val_max=2500):
     dias = pd.date_range(ini, HOY, freq="D")
     ix = {d.date().isoformat(): i for i, d in enumerate(dias)}
     n = len(dias)
-    snap, val = [], []
+    snap, val, Z = [], [], {}
     rng = np.random.default_rng(7)
     O = obs[obs.fecha >= ini.isoformat()]
     k = 0
@@ -169,6 +169,10 @@ def rellenar(obs, val_max=2500):
         w = (~np.isnan(y["ndvi"])).astype(float)
         z = {v: whittaker(y[v], w) for v in y}
         last = ob[-1]
+        zz = {v: z[v].copy() for v in z}
+        for v in zz:
+            zz[v][last + 1:] = zz[v][last]
+        Z[pid] = zz
         hoy = {v: float(z[v][last]) for v in z}           # después de la última imagen: se mantiene el valor
         snap.append({"id": pid, **{v: round(hoy[v], 4) for v in hoy}, "ult": dias[last].date().isoformat(),
                      "dias": int(n - 1 - last), "nobs": int(len(ob))})
@@ -204,7 +208,88 @@ def rellenar(obs, val_max=2500):
         return res["final"][-1]["rmse"] if res["final"] else None
     for s in snap:
         s["err"] = err_final(s["dias"])
-    return snap, res
+    return snap, res, Z, [d.date().isoformat() for d in dias]
+
+
+NAX_DIR = os.path.join(RAIZ, "nax")
+NAX_SERIE = ("ndvi", "humidity", "moisture", "ripening", "lai", "yield", "biomass")   # modelos que se guardan por pieza
+
+
+def nax_largo():
+    """Histórico del robot NAX (caché de GitHub) en formato largo: cod, fecha, prod, valor."""
+    H = []
+    for n in ("historico_actual.csv", "historico_retenido.csv"):
+        ruta = os.path.join(NAX_DIR, n)
+        if not os.path.exists(ruta):
+            continue
+        h = pd.read_csv(ruta, low_memory=False)
+        if "name" not in h.columns:
+            continue
+        h["cod"] = h["name"].astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(11)
+        h["fecha"] = h["timestamp"].astype(str).str.slice(0, 10) if "timestamp" in h.columns else None
+        if "product_name" in h.columns and "mean" in h.columns:
+            h["valor"] = pd.to_numeric(h["mean"], errors="coerce"); h["prod"] = h["product_name"].astype(str)
+            H.append(h.dropna(subset=["valor", "fecha"])[["cod", "fecha", "prod", "valor"]])
+        else:
+            cols = [c for c in h.columns if c not in ("name", "timestamp", "cod", "fecha") and pd.api.types.is_numeric_dtype(h[c])]
+            for c in cols:
+                x = h[["cod", "fecha"]].copy(); x["prod"] = c; x["valor"] = pd.to_numeric(h[c], errors="coerce"); H.append(x.dropna(subset=["valor", "fecha"]))
+    if not H:
+        return None
+    return pd.concat(H).drop_duplicates(["cod", "fecha", "prod"])
+
+
+def comparar_nax(obs, Z, dias_z, pzs):
+    """Modelos de NAX disponibles, comparación con los índices propios y series por pieza para la plataforma."""
+    H = nax_largo()
+    if H is None or H.empty:
+        print("Sin histórico NAX en la caché: no se compara.")
+        return None
+    cuenta = {}
+    for p in pzs:
+        cuenta[p["cod"]] = cuenta.get(p["cod"], 0) + 1
+    cod2 = {p["cod"]: (p["id"], p["div"]) for p in pzs if cuenta[p["cod"]] == 1 and p["cod"].strip("0")}
+    H = H[H.cod.isin(cod2)].copy()
+    H["id"] = H.cod.map(lambda c: cod2[c][0]); H["div"] = H.cod.map(lambda c: cod2[c][1])
+    modelos = [{"prod": k, "fechas": int(g.fecha.nunique()), "piezas": int(g.id.nunique()), "desde": g.fecha.min(), "hasta": g.fecha.max(),
+                "media": round(float(g.valor.mean()), 3)} for k, g in H.groupby("prod")]
+    modelos.sort(key=lambda m: -m["piezas"])
+    print("Modelos NAX:", [(m["prod"], m["fechas"], m["piezas"]) for m in modelos])
+    # comparación: NDVI propio vs NDVI de NAX; NDMI propio vs humedad de NAX (unidades distintas: solo correlación)
+    di = {d: i for i, d in enumerate(dias_z)}
+    pares = [("ndvi", lambda p: "ndvi" in p.lower() and not any(x in p.lower() for x in ("evolution", "anomal", "median", "optimal"))),
+             ("ndmi", lambda p: any(x in p.lower() for x in ("humidity", "moisture"))),
+             ("ndre", lambda p: "lai" in p.lower())]
+    comp = []
+    o2 = obs.copy(); o2["t"] = pd.to_datetime(o2.fecha)
+    for var, ok in pares:
+        for prod in sorted(p for p in H["prod"].unique() if ok(p)):
+            h = H[H["prod"] == prod]
+            # (a) contra la imagen limpia propia más cercana (±3 días)
+            h2 = h.assign(t=pd.to_datetime(h.fecha)).sort_values("t")
+            m = pd.merge_asof(h2, o2.sort_values("t")[["id", "t", var]], on="t", by="id", tolerance=pd.Timedelta(days=3), direction="nearest").dropna(subset=[var])
+            # (b) contra la serie propia reconstruida del mismo día
+            md = [(z[var][di[f]], v) for pid, f, v in zip(h.id, h.fecha, h.valor) if (z := Z.get(pid)) is not None and f in di]
+            def met(a, b):
+                a, b = np.asarray(a, float), np.asarray(b, float)
+                if len(a) < 20:
+                    return None
+                e = a - b
+                return {"n": int(len(a)), "r": round(float(np.corrcoef(a, b)[0, 1]), 3), "rmse": round(float(np.sqrt((e ** 2).mean())), 4), "sesgo": round(float(e.mean()), 4)}
+            c = {"var": var, "prod": prod, "observado": met(m[var], m["valor"]), "reconstruido": met([x[0] for x in md], [x[1] for x in md])}
+            if c["observado"] or c["reconstruido"]:
+                if var == "ndvi" and md:   # muestra para el diagrama de dispersión
+                    k = np.random.default_rng(3).choice(len(md), size=min(600, len(md)), replace=False)
+                    c["muestra"] = [[round(float(md[i][1]), 3), round(float(md[i][0]), 3)] for i in k]
+                comp.append(c)
+    print("Comparación NAX:", json.dumps([{k: v for k, v in c.items() if k != "muestra"} for c in comp], ensure_ascii=False))
+    # series de NAX por pieza (últimos 180 días; como mucho una fecha cada 3 días por modelo) para dibujarlas junto a las propias
+    ini = (HOY - timedelta(days=180)).isoformat()
+    S = H[(H.fecha >= ini) & H["prod"].str.lower().str.contains("|".join(NAX_SERIE))].copy()
+    if len(S):
+        S["k"] = (pd.to_datetime(S.fecha) - pd.Timestamp(ini)).dt.days // 3
+        S = S.sort_values("fecha").groupby(["id", "prod", "k"], as_index=False).last()
+    return {"modelos": modelos, "comparacion": comp, "serie": S[["id", "div", "fecha", "prod", "valor"]] if len(S) else None}
 
 
 def ingest(ops):
@@ -221,7 +306,7 @@ def ingest(ops):
     sys.exit("No se pudo publicar en AgroAP-CR.")
 
 
-def publicar(obs, snap, val, escenas, pzs):
+def publicar(obs, snap, val, escenas, pzs, nax=None):
     if not URL_ or not TOKEN:
         print("Sin GEOCR_URL / GEOCR_INGEST_TOKEN: no se publica.")
         return
@@ -236,12 +321,24 @@ def publicar(obs, snap, val, escenas, pzs):
             did = f"{int(div)}-{k // CH}"
             ingest([{"op": "set", "coll": "s2_obs", "id": did, "data": {"div": int(div), "f": F, "p": P, "r": R[k:k + CH]}}])
             partes.append(did)
+    nax_partes = []
+    if nax and nax.get("serie") is not None and len(nax["serie"]):
+        H = nax["serie"]
+        prods = sorted(H["prod"].unique())
+        for div, g in H.groupby("div"):
+            F = sorted(g.fecha.unique()); P = sorted(g.id.unique()); fi = {f: i for i, f in enumerate(F)}; pi = {p: i for i, p in enumerate(P)}; ki = {k: i for i, k in enumerate(prods)}
+            R = [[pi[r.id], fi[r.fecha], ki[r.prod], round(float(r.valor), 4)] for r in g.itertuples()]
+            for k in range(0, max(len(R), 1), 40000):
+                did = f"{int(div)}-{k // 40000}"
+                ingest([{"op": "set", "coll": "s2_nax", "id": did, "data": {"div": int(div), "prods": prods, "f": F, "p": P, "r": R[k:k + 40000]}}])
+                nax_partes.append(did)
     S = [[s["id"], s["ndvi"], s["ndre"], s["ndmi"], s["ult"], s["dias"], s["err"], s["nobs"]] for s in snap]
     ingest([{"op": "set", "coll": "s2_snap", "id": "actual", "data": {"hoy": HOY.isoformat(), "cols": ["id", "ndvi", "ndre", "ndmi", "ult", "dias", "err", "nobs"], "r": S}}])
     meta = {"upd": datetime.now(timezone.utc).isoformat(timespec="seconds"), "hoy": HOY.isoformat(), "partes": partes,
             "piezas": len(pzs), "piezas_con_dato": len(snap), "observaciones": int(len(obs)),
             "desde": obs.fecha.min() if len(obs) else None, "hasta": obs.fecha.max() if len(obs) else None,
-            "escenas": escenas[-150:], "validacion": val, "fuente": "Sentinel-2 L2A (Copernicus) · Earth Search AWS",
+            "escenas": escenas[-150:], "validacion": val,
+            "nax": {k: v for k, v in (nax or {}).items() if k != "serie"}, "nax_partes": nax_partes, "fuente": "Sentinel-2 L2A (Copernicus) · Earth Search AWS",
             "metodo": {"despejado_min": MIN_DESPEJADO, "lambda": LAMBDA, "borde_m": 10}}
     ingest([{"op": "set", "coll": "s2_meta", "id": "actual", "data": meta}])
     print(f"Publicado: {len(partes)} partes de observaciones, {len(S)} piezas en la foto del día.")
@@ -290,10 +387,11 @@ def main():
     json.dump(esc, open(ESC_JSON, "w"))
     if obs.empty:
         sys.exit("Sin observaciones.")
-    snap, val = rellenar(obs)
+    snap, val, Z, dias_z = rellenar(obs)
+    nax = comparar_nax(obs, Z, dias_z, pzs)
     print(f"Observaciones: {len(obs)} · piezas con dato: {len(snap)} de {len(pzs)}")
     print("Validación:", json.dumps(val, ensure_ascii=False))
-    publicar(obs, snap, val, esc, pzs)
+    publicar(obs, snap, val, esc, pzs, nax)
     print(f"Listo en {(time.time() - t0) / 60:.1f} min")
 
 

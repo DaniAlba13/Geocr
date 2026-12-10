@@ -35,6 +35,14 @@ jobs:
           path: sat/estado
           key: s2lab-estado-${{ github.run_id }}
           restore-keys: s2lab-estado-
+      - name: Histórico de NAX (caché del robot NAX, para comparar y entrenar)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            nax/historico_actual.csv
+            nax/historico_retenido.csv
+          key: nax-historico-${{ github.run_id }}
+          restore-keys: nax-historico-
       - name: Procesar imágenes nuevas, rellenar nubes y publicar
         env:
           DIAS: ${{ inputs.dias || '240' }}
