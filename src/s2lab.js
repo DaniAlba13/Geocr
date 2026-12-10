@@ -1,8 +1,9 @@
 /* ================= Laboratorio Sentinel-2 (apartado oculto, solo usuarios en LAB_HASH) ================= */
 const S2={meta:null,snap:null,obs:new Map(),idx:'ndvi',vista:'hoy',div:'',sel:null,im:null,carg:false,sinAcceso:false};
-const S2_IDX={ndvi:{n:'NDVI',d:'vigor y biomasa',r:[.15,.85]},ndre:{n:'NDRE',d:'clorofila / nitrógeno (borde rojo)',r:[.05,.55]},ndmi:{n:'NDMI',d:'humedad de la planta',r:[-.15,.45]}};
+const S2_IDX={ndvi:{n:'NDVI',d:'vigor y biomasa',r:[.15,.85]},ndre:{n:'NDRE',d:'clorofila / nitrógeno (borde rojo)',r:[.05,.55]},ndmi:{n:'NDMI',d:'humedad de la planta',r:[-.15,.45]},hum:{n:'Humedad (modelo propio)',d:'humedad estimada con radar Sentinel-1 + índices ópticos, entrenada con la humedad de NAX',r:[20,80]}};
+const S2_HUMR=['#8C510A','#BF812D','#DFC27D','#F6E8C3','#C7EAE5','#80CDC1','#35978F','#01665E'];
 const S2_RAMPA=['#A50026','#E8553F','#F9A65A','#FEE08B','#D9EF8B','#91CF60','#1A9850','#006837'];
-const s2Col=(v,[a,b])=>{if(v==null||isNaN(v))return null;const t=Math.max(0,Math.min(.9999,(v-a)/(b-a)));return S2_RAMPA[Math.floor(t*S2_RAMPA.length)]};
+const s2Col=(v,[a,b],RR=S2_RAMPA)=>{if(v==null||isNaN(v))return null;const t=Math.max(0,Math.min(.9999,(v-a)/(b-a)));return RR[Math.floor(t*RR.length)]};
 const s2ColDias=d=>d==null?null:d<=5?'#1A9850':d<=10?'#91CF60':d<=20?'#FEE08B':d<=40?'#F9A65A':'#A50026';
 const s2ColErr=e=>e==null?null:e<=.04?'#1A9850':e<=.07?'#91CF60':e<=.1?'#FEE08B':e<=.15?'#F9A65A':'#A50026';
 const s2F=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'–';
@@ -13,9 +14,12 @@ async function s2Show(){const el=$('#s2Body');if(!el)return;
     const[m,s]=await Promise.all([s2Get('s2_meta/actual'),s2Get('s2_snap/actual')]);S2.carg=false;
     if(m&&m.__no&&!(s&&s.r)){const me=await fetch('/api/me').then(r=>r.json()).catch(()=>({}));if(!me.lab){S2.sinAcceso=true;return s2Show()}}
     if(!m||m.__no){el.innerHTML='<div class="card"><p>El robot de Sentinel-2 todavía no ha publicado datos. La primera carga (240 días de imágenes) corre en GitHub y tarda un rato.</p></div>';return}
-    S2.meta=m;S2.snap=s&&s.r?s:{r:[],cols:[]}}
+    S2.meta=m;S2.snap=s&&s.r?s:{r:[],cols:[]};
+    const[hm,hs]=await Promise.all([s2Get('s2_hummeta/actual'),s2Get('s2_humsnap/actual')]);S2.hmeta=hm&&!hm.__no?hm:null;S2.hsnap=hs&&hs.r?hs:null;
+    if(S2.hsnap){const v=S2.hsnap.r.map(r=>r[1]).sort((a,b)=>a-b);if(v.length>20)S2_IDX.hum.r=[Math.floor(v[Math.floor(v.length*.05)]),Math.ceil(v[Math.floor(v.length*.95)])]}}
   if(!S2.meta)return;s2Draw()}
-function s2Datos(){const M=new Map();(S2.snap.r||[]).forEach(r=>M.set(r[0],{id:r[0],ndvi:r[1],ndre:r[2],ndmi:r[3],ult:r[4],dias:r[5],err:r[6],nobs:r[7]}));return M}
+function s2Datos(){if(S2._D)return S2._D;const M=new Map();(S2.snap.r||[]).forEach(r=>M.set(r[0],{id:r[0],ndvi:r[1],ndre:r[2],ndmi:r[3],ult:r[4],dias:r[5],err:r[6],nobs:r[7]}));
+  if(S2.hsnap)S2.hsnap.r.forEach(r=>{const o=M.get(r[0])||M.set(r[0],{id:r[0]}).get(r[0]);o.hum=r[1];o.hfecha=r[2];o.hdias=r[3]});S2._D=M;return M}
 const s2Div=pid=>{if(!S2.pdiv){S2.pdiv=new Map();EMBED_PIECES.forEach(p=>{const k=s2Pid(p);if(k)S2.pdiv.set(k,p[0])})}return S2.pdiv.get(pid)};
 const s2Pid=p=>p[4]!==undefined&&p[4]!==null?String(p[4]):'';   // clave: índice del registro de la cartografía (igual que el robot)
 function s2Draw(){const el=$('#s2Body'),m=S2.meta,D=s2Datos(),I=S2_IDX[S2.idx];
@@ -35,19 +39,20 @@ function s2Draw(){const el=$('#s2Body'),m=S2.meta,D=s2Datos(),I=S2_IDX[S2.idx];
     <div class="card"><small>Días a la última imagen limpia</small><b>${med(L.map(x=>x.dias))??'–'}</b><em>mediana por pieza</em></div>
     <div class="card"><small>Error esperado hoy</small><b>${(()=>{const e=med(L.map(x=>x.err));return e==null?'–':'± '+e.toFixed(3)})()}</b><em>NDVI, mediana por pieza</em></div>
     <div class="card"><small>Imágenes procesadas</small><b>${fmt(m.n_escenas||nE)}</b><em>${s2F(m.desde)} al ${s2F(m.hasta)}</em></div></div>
-  <div class="card s2c"><div class="s2bar"><div class="s2seg" id="s2Idx">${Object.entries(S2_IDX).map(([k,v])=>`<button data-k="${k}"${k===S2.idx?' class="on"':''} title="${v.d}">${v.n}</button>`).join('')}</div>
-    <div class="s2seg" id="s2Vis">${[['hoy','Valor de hoy'],['dias','Días a la última imagen'],['err','Error esperado']].map(([k,t])=>`<button data-k="${k}"${k===S2.vista?' class="on"':''}>${t}</button>`).join('')}</div>
+  <div class="card s2c"><div class="s2bar"><div class="s2seg" id="s2Idx">${Object.entries(S2_IDX).filter(([k])=>k!=='hum'||S2.hsnap).map(([k,v])=>`<button data-k="${k}"${k===S2.idx?' class="on"':''} title="${v.d}">${k==='hum'?'Humedad (modelo propio)':v.n}</button>`).join('')}</div>
+    <div class="s2seg" id="s2Vis">${(S2.idx==='hum'?[['hoy','Valor de hoy'],['dias','Días al radar']]:[['hoy','Valor de hoy'],['dias','Días a la última imagen'],['err','Error esperado']]).map(([k,t])=>`<button data-k="${k}"${k===S2.vista?' class="on"':''}>${t}</button>`).join('')}</div>
     <label>División <select id="s2Div"><option value="">Todas</option>${Object.entries(DIVN).map(([k,v])=>`<option value="${k}"${String(S2.div)===k?' selected':''}>${v}</option>`).join('')}</select></label></div>
     <div class="s2map"><canvas id="s2Map"></canvas><div class="ttip" id="s2Tip"></div></div><div class="s2ley" id="s2Ley"></div>
     <p class="note">${I.n}: ${I.d}. Valor de hoy = reconstruido con el suavizado de la serie de cada pieza; después de la última imagen limpia se mantiene el último valor. Haz clic en una pieza para ver su serie.</p></div>
   <div class="card" id="s2Serie"><p class="note">Haz clic en una pieza del mapa para ver su serie de ${I.n}.</p></div>
+  ${s2HumCard()}
   ${nxCard}
   <div class="card"><h2 class="s2h2">Validación del relleno de nubes</h2><p class="note">Se ocultan imágenes reales y se reconstruyen. <b>Interior</b>: el dato oculto queda entre dos imágenes. <b>Final</b>: el dato de "hoy" cuando la última imagen limpia tiene varios días (se mantiene el último valor).</p><div class="s2g2">${vt('interior','Interior de la serie')}${vt('final','Valor de hoy (final de la serie)')}</div></div>
   <div class="card"><h2 class="s2h2">Imágenes Sentinel-2 procesadas <small>${m.fuente||''}</small></h2><div class="s2esc"><table class="s2t"><tr><th>Fecha</th><th>Escena</th><th class="n">Nubes</th><th class="n">Piezas despejadas</th></tr>${E.slice().reverse().slice(0,60).map(e=>`<tr><td>${s2F(e.fecha)}</td><td><small>${xesc(e.id)}</small></td><td class="n">${fmt(e.nubes,0)} %</td><td class="n">${fmt(e.piezas)}</td></tr>`).join('')}</table></div>
     <p class="note">Actualizado ${new Date(m.upd).toLocaleString('es-DO')} · ${fmt(m.observaciones)} observaciones guardadas.</p></div>`;
-  $$('#s2Idx button').forEach(b=>b.onclick=()=>{S2.idx=b.dataset.k;s2Draw()});$$('#s2Vis button').forEach(b=>b.onclick=()=>{S2.vista=b.dataset.k;s2Draw()});$('#s2Div').onchange=e=>{S2.div=e.target.value;s2Draw()};
+  $$('#s2Idx button').forEach(b=>b.onclick=()=>{S2.idx=b.dataset.k;if(b.dataset.k==='hum'&&S2.vista==='err')S2.vista='hoy';s2Draw()});$$('#s2Vis button').forEach(b=>b.onclick=()=>{S2.vista=b.dataset.k;s2Draw()});$('#s2Div').onchange=e=>{S2.div=e.target.value;s2Draw()};
   s2Mapa(D);if(S2.sel)s2Serie(S2.sel)}
-function s2Mapa(D){const cv=$('#s2Map');if(!cv)return;const I=S2_IDX[S2.idx],colDe=o=>!o?null:S2.vista==='dias'?s2ColDias(o.dias):S2.vista==='err'?s2ColErr(o.err):s2Col(o[S2.idx],I.r);
+function s2Mapa(D){const cv=$('#s2Map');if(!cv)return;const I=S2_IDX[S2.idx];const H=S2.idx==='hum',colDe=o=>!o?null:S2.vista==='dias'?s2ColDias(H?o.hdias:o.dias):S2.vista==='err'&&!H?s2ColErr(o.err):s2Col(o[S2.idx],I.r,H?S2_HUMR:S2_RAMPA);
   const nuevo=!cv._im,im=imap(cv,{maxH:600});S2.im=im;if(nuevo)imBuscar(im,()=>S2.div?EMBED_PIECES.filter(p=>p[0]===+S2.div):EMBED_PIECES);const K=new Map();EMBED_PIECES.forEach((p,i)=>{const o=D.get(s2Pid(p));if(o)K.set(i,o)});
   im.draw=v=>{const ctx=v.ctx,ring=r=>{r.forEach((q,i)=>{const[x,y]=v.px(q[0],q[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()},poly=P=>{ctx.beginPath();P.forEach(p=>p.forEach(ring))};
     if(!v.sat){ctx.fillStyle='#F4F6F9';ctx.fillRect(0,0,v.W,v.H);poly(EMBED_LAYERS.mask);ctx.fillStyle='#E6EAF0';ctx.fill('evenodd')}
@@ -57,11 +62,11 @@ function s2Mapa(D){const cv=$('#s2Map');if(!cv)return;const I=S2_IDX[S2.idx],col
     EMBED_LAYERS.divs.forEach(d=>{poly(d.polys);ctx.strokeStyle=v.sat?'rgba(255,255,255,.75)':'#0E2A47';ctx.lineWidth=1.1;ctx.stroke()})};
   if(!cv._s2c){cv._s2c=1;cv.addEventListener('click',e=>{if(!im.v||!im.v.geo)return;const r=cv.getBoundingClientRect(),[lo,la]=im.v.geo(e.clientX-r.left,e.clientY-r.top),i=pieceAt(lo,la);if(i<0)return;const pid=s2Pid(EMBED_PIECES[i]);if(!pid)return;S2.sel=pid;im.render();s2Serie(pid)});
     cv.addEventListener('mousemove',e=>{if(!im.v||!im.v.geo)return;const r=cv.getBoundingClientRect(),[lo,la]=im.v.geo(e.clientX-r.left,e.clientY-r.top),i=pieceAt(lo,la),t=$('#s2Tip');if(i<0){t.style.display='none';return}const p=EMBED_PIECES[i],o=s2Datos().get(s2Pid(p));
-      t.innerHTML=`<b>${DIVN[p[0]]||''} · Tablón ${p[1]} · Pieza ${p[2]}</b><br>${o?`${S2_IDX[S2.idx].n} ${(o[S2.idx]??0).toFixed(3)} · última imagen ${s2F(o.ult)} (${o.dias} días) · error ± ${o.err!=null?o.err.toFixed(3):'–'}`:'Sin imágenes limpias todavía'}`;t.style.left=Math.min(e.clientX-r.left+12,r.width-260)+'px';t.style.top=(e.clientY-r.top+12)+'px';t.style.display='block'});
+      t.innerHTML=`<b>${DIVN[p[0]]||''} · Tablón ${p[1]} · Pieza ${p[2]}</b><br>${o?(S2.idx==='hum'?(o.hum!=null?`Humedad ${o.hum.toFixed(0)} % · radar del ${s2F(o.hfecha)} (${o.hdias} días)`:'Sin pasada de radar reciente'):`${S2_IDX[S2.idx].n} ${(o[S2.idx]??0).toFixed(3)} · última imagen ${s2F(o.ult)} (${o.dias} días) · error ± ${o.err!=null?o.err.toFixed(3):'–'}`):'Sin imágenes limpias todavía'}`;t.style.left=Math.min(e.clientX-r.left+12,r.width-260)+'px';t.style.top=(e.clientY-r.top+12)+'px';t.style.display='block'});
     cv.addEventListener('mouseleave',()=>{$('#s2Tip').style.display='none'})}
   const key=S2.div||'all';if(im._vkey!==key){const sel=S2.div?EMBED_PIECES.filter(p=>p[0]===+S2.div):[],bb=bboxPts(sel.length?sel.flatMap(p=>p[3]):EMBED_LAYERS.mask.flatMap(p=>p[0]));if(im.fit(bb,im.H||undefined))im._vkey=key}
   im.render();
-  const ley=$('#s2Ley');if(S2.vista==='hoy'){const[a,b]=I.r,n=S2_RAMPA.length;ley.innerHTML=S2_RAMPA.map((c,k)=>`<span><i style="background:${c}"></i>${(a+(b-a)*k/n).toFixed(2)}</span>`).join('')+'<span><i style="background:#C9D1DB"></i>sin dato</span>'}
+  const ley=$('#s2Ley');if(S2.vista==='hoy'||(H&&S2.vista==='err')){const[a,b]=I.r,RR=H?S2_HUMR:S2_RAMPA,n=RR.length;ley.innerHTML=RR.map((c,k)=>`<span><i style="background:${c}"></i>${H?Math.round(a+(b-a)*k/n)+' %':(a+(b-a)*k/n).toFixed(2)}</span>`).join('')+'<span><i style="background:#C9D1DB"></i>sin dato</span>'}
   else if(S2.vista==='dias')ley.innerHTML=[['#1A9850','≤ 5 días'],['#91CF60','6–10'],['#FEE08B','11–20'],['#F9A65A','21–40'],['#A50026','> 40'],['#C9D1DB','sin dato']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
   else ley.innerHTML=[['#1A9850','≤ 0.04'],['#91CF60','0.04–0.07'],['#FEE08B','0.07–0.10'],['#F9A65A','0.10–0.15'],['#A50026','> 0.15'],['#C9D1DB','sin dato']].map(([c,t])=>`<span><i style="background:${c}"></i>± ${t}</span>`).join('')}
 /* observaciones de una división (en partes) */
@@ -79,7 +84,7 @@ function s2Whit(y,w,lam=50){const n=y.length;if(n<3)return y.slice();const A=Arr
   const L=Array.from({length:n},()=>[0,0,0]);for(let i=0;i<n;i++){for(let j=Math.max(0,i-2);j<=i;j++){let s=A[j][i-j];for(let k=Math.max(0,i-2);k<j;k++)s-=L[i][i-k]*L[j][j-k];if(i===j)L[i][0]=Math.sqrt(Math.max(s,1e-12));else L[i][i-j]=s/L[j][0]}}
   const z=new Array(n);for(let i=0;i<n;i++){let s=b[i];for(let k=Math.max(0,i-2);k<i;k++)s-=L[i][i-k]*z[k];z[i]=s/L[i][0]}
   const x=new Array(n);for(let i=n-1;i>=0;i--){let s=z[i];for(let k=i+1;k<=Math.min(n-1,i+2);k++)s-=L[k][k-i]*x[k];x[i]=s/L[i][0]}return x}
-async function s2Serie(pid){const box=$('#s2Serie');if(!box)return;const div=s2Div(pid),p=EMBED_PIECES.find(q=>s2Pid(q)===pid),I=S2_IDX[S2.idx];
+async function s2Serie(pid){if(S2.idx==='hum')return s2SerieHum(pid);const box=$('#s2Serie');if(!box)return;const div=s2Div(pid),p=EMBED_PIECES.find(q=>s2Pid(q)===pid),I=S2_IDX[S2.idx];
   box.innerHTML='<p class="note">Cargando la serie…</p>';const[M,NXM]=await Promise.all([s2Obs(div),s2Nax(div).catch(()=>new Map())]),O=(M.get(pid)||[]),o=s2Datos().get(pid),NX=s2NaxDe(NXM.get(pid),S2.idx);
   if(!O.length){box.innerHTML=`<h2 class="s2h2">${p?`${DIVN[p[0]]} · Tablón ${p[1]} · Pieza ${p[2]}`:'Pieza'}</h2><p class="note">Sin imágenes limpias de esta pieza en el período.</p>`;return}
   const t0=Date.parse(O[0].f),hoy=Date.parse(S2.meta.hoy),n=Math.round((hoy-t0)/864e5)+1,y=new Array(n).fill(NaN),w=new Array(n).fill(0);O.forEach(r=>{const i=Math.round((Date.parse(r.f)-t0)/864e5);if(i>=0&&i<n){y[i]=r[S2.idx];w[i]=1}});
@@ -98,3 +103,30 @@ async function s2Serie(pid){const box=$('#s2Serie');if(!box)return;const div=s2D
     <div class="s2ley"><span><i style="background:#0E2A47;border-radius:50%"></i>Imagen limpia (observado)</span><span><i style="background:#0070C9;height:3px"></i>Serie reconstruida</span><span><i style="background:repeating-linear-gradient(90deg,#0070C9 0 5px,transparent 5px 9px);height:3px"></i>Sin imagen nueva: se mantiene el último valor</span>${NX?`<span><i style="background:#F28C28"></i>NAX · ${xesc(NX.k)}${misma?'':' (escala de la derecha)'}</span>`:''}</div>
     ${(()=>{const X2=NXM.get(pid);if(!X2)return'';const K=Object.keys(X2).sort();return`<h3 class="s2h">Modelos de NAX en esta pieza <small>último valor de cada modelo</small></h3><div class="s2mods">${K.map(k=>{const L=X2[k],u=L[L.length-1];return`<span><b>${xesc(k)}</b>${u.v.toFixed(Math.abs(u.v)<10?3:1)}<small>${s2F(u.f)} · ${L.length} fecha${L.length>1?'s':''}</small></span>`}).join('')}</div>`})()}
     ${o?`<p class="note">Hoy: <b>${I.n} ${(o[S2.idx]??0).toFixed(3)}</b> · última imagen limpia ${s2F(o.ult)} (hace ${o.dias} días) · error esperado ± ${o.err!=null?o.err.toFixed(3):'–'} (NDVI).</p>`:''}`}
+
+/* ---------- modelo propio de humedad ---------- */
+function s2HumCard(){const h=S2.hmeta;if(!h)return'';const q=o=>o?`<b>${o.r.toFixed(2)}</b> <small>r</small> · ± ${o.rmse.toFixed(1)} <small>puntos de humedad</small>`:'–';
+  const imp=h.importancia||[],mx=Math.max(...imp.map(x=>x[1]),1e-9);
+  const sc=(()=>{const P=h.muestra;if(!P||!P.length)return'';const lo=Math.min(...P.flat()),hi=Math.max(...P.flat()),W=300,H=260,L=36,T=10,X=v=>L+(W-L-10)*(v-lo)/(hi-lo),Y=v=>T+(H-T-28)*(1-(v-lo)/(hi-lo));let g=`<line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="#EE3B33" stroke-dasharray="4 3"/>`;for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<text x="${L-5}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#5B6B7C">${v.toFixed(0)}</text><text x="${X(v)}" y="${H-12}" font-size="9" text-anchor="middle" fill="#5B6B7C">${v.toFixed(0)}</text>`}P.forEach(([a,b])=>{g+=`<circle cx="${X(a).toFixed(1)}" cy="${Y(b).toFixed(1)}" r="2" fill="#35978F" fill-opacity=".5"/>`});return`<svg viewBox="0 0 ${W} ${H}" class="s2sc">${g}<text x="${(W+L)/2}" y="${H}" font-size="10" text-anchor="middle" fill="#3D4F63">Humedad NAX (%)</text><text transform="translate(10,${H/2}) rotate(-90)" font-size="10" text-anchor="middle" fill="#3D4F63">Modelo propio (%)</text></svg><p class="note" style="text-align:center">Fechas que el modelo no vio al entrenar</p>`})();
+  return`<div class="card"><h2 class="s2h2">Modelo propio de humedad <small>radar Sentinel-1 + índices ópticos · NAX como maestro</small></h2>
+  <p class="note">El radar ve a través de las nubes, así que hay humedad aunque no haya imagen óptica limpia. El modelo aprende de ${fmt(h.etiquetas)} valores de humedad de NAX (${fmt(h.piezas)} piezas, ${h.fechas} fechas, ${s2F(h.desde)} – ${s2F(h.hasta)}) y se pone a prueba con piezas y fechas que no vio.</p>
+  <div class="s2g2"><div><table class="s2t"><tr><th>Prueba</th><th>Modelo propio</th><th>Sin modelo (promedio)</th></tr>
+    <tr><td>Piezas nunca vistas</td><td>${q(h.piezas_nuevas)}</td><td>${q(h.base_piezas_nuevas)}</td></tr>
+    ${h.fechas_futuras?`<tr><td>Fechas futuras <small>(${h.fechas_futuras.fechas.map(s2F).join(', ')})</small></td><td>${q(h.fechas_futuras)}</td><td>${q(h.base_fechas_futuras)}</td></tr>`:''}</table>
+    <p class="note">r cerca de 1 y error bajo = el modelo reproduce a NAX. La columna "sin modelo" es la referencia mínima a superar.</p>
+    <h3 class="s2h">Qué pesa más en el modelo</h3><div class="s2imp">${imp.map(([n,v])=>`<div><span>${xesc(n)}</span><i><b style="width:${Math.max(0,v/mx*100)}%"></b></i></div>`).join('')}</div></div><div>${sc}</div></div>
+  <p class="note">Humedad de hoy en ${fmt(h.piezas_hoy)} piezas (pasada de radar de los últimos 12 días) · actualizado ${new Date(h.upd).toLocaleString('es-DO')}.</p></div>`}
+async function s2Hum(div){S2.hum=S2.hum||new Map();if(S2.hum.has(div))return S2.hum.get(div);const ids=((S2.hmeta&&S2.hmeta.partes)||[]).filter(x=>x.split('-')[0]===String(div)),M=new Map();
+  for(const id of ids){const d=await s2Get('s2_hum/'+id);if(!d||d.__no)continue;d.r.forEach(r=>{const pid=d.p[r[0]];(M.get(pid)||M.set(pid,[]).get(pid)).push({f:d.f[r[1]],v:r[2]/10})})}
+  M.forEach(L=>L.sort((a,b)=>a.f<b.f?-1:1));S2.hum.set(div,M);return M}
+async function s2SerieHum(pid){const box=$('#s2Serie');if(!box)return;const div=s2Div(pid),p=EMBED_PIECES.find(q=>s2Pid(q)===pid);box.innerHTML='<p class="note">Cargando la serie…</p>';
+  const[HM,NXM]=await Promise.all([s2Hum(div),s2Nax(div).catch(()=>new Map())]),O=HM.get(pid)||[],nx=NXM.get(pid),NXL=nx&&nx.moisture_percentage_ai||[],o=s2Datos().get(pid);
+  const tit=p?`${DIVN[p[0]]} · Tablón ${p[1]} · Pieza ${p[2]}`:'Pieza';if(!O.length){box.innerHTML=`<h2 class="s2h2">${tit}</h2><p class="note">Sin pasadas de radar para esta pieza.</p>`;return}
+  const t0=Math.min(Date.parse(O[0].f),NXL.length?Date.parse(NXL[0].f):Infinity),t1=Date.parse(S2.meta.hoy),W=900,H=260,Lm=46,R=14,T=14,B=30,vals=O.map(x=>x.v).concat(NXL.map(x=>x.v)),lo=Math.min(...vals)-3,hi=Math.max(...vals)+3,X=t=>Lm+(W-Lm-R)*(t-t0)/Math.max(t1-t0,1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let g='';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E5EBF1"/><text x="${Lm-6}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="#5B6B7C">${v.toFixed(0)} %</text>`}
+  for(let d=new Date(t0);d<=t1;d.setUTCMonth(d.getUTCMonth()+1)){const m=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);if(m<t0)continue;g+=`<text x="${X(m)+3}" y="${H-B+14}" font-size="10" fill="#5B6B7C">${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][new Date(m).getUTCMonth()]}</text>`}
+  g+=`<path d="${O.map((x,i)=>`${i?'L':'M'}${X(Date.parse(x.f)).toFixed(1)},${Y(x.v).toFixed(1)}`).join('')}" fill="none" stroke="#35978F" stroke-width="2"/>`+O.map(x=>`<circle cx="${X(Date.parse(x.f))}" cy="${Y(x.v)}" r="3" fill="#01665E"><title>${s2F(x.f)} · modelo ${x.v.toFixed(0)} %</title></circle>`).join('');
+  g+=NXL.map(x=>{const cx=X(Date.parse(x.f)),cy=Y(x.v);return`<rect x="${cx-5}" y="${cy-5}" width="10" height="10" transform="rotate(45 ${cx} ${cy})" fill="#F28C28" stroke="#fff" stroke-width="1.5"><title>NAX ${s2F(x.f)} · ${x.v.toFixed(0)} %</title></rect>`}).join('');
+  box.innerHTML=`<h2 class="s2h2">${tit} <small>Humedad · ${O.length} pasadas de radar</small></h2><svg viewBox="0 0 ${W} ${H}" width="100%" class="s2svg">${g}</svg>
+    <div class="s2ley"><span><i style="background:#01665E;border-radius:50%"></i>Modelo propio (cada pasada del radar)</span><span><i style="background:#F28C28"></i>Humedad de NAX</span></div>
+    ${o&&o.hum!=null?`<p class="note">Hoy: <b>${o.hum.toFixed(0)} %</b> con la pasada de radar del ${s2F(o.hfecha)} (hace ${o.hdias} días).</p>`:''}`}
