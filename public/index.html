@@ -4645,7 +4645,7 @@ async function s2Show(){const el=$('#s2Body');if(!el)return;
   if(!S2.meta)return;s2Draw()}
 function s2Datos(){const M=new Map();(S2.snap.r||[]).forEach(r=>M.set(r[0],{id:r[0],ndvi:r[1],ndre:r[2],ndmi:r[3],ult:r[4],dias:r[5],err:r[6],nobs:r[7]}));return M}
 const s2Div=pid=>{if(!S2.pdiv){S2.pdiv=new Map();EMBED_PIECES.forEach(p=>{const k=s2Pid(p);if(k)S2.pdiv.set(k,p[0])})}return S2.pdiv.get(pid)};
-const s2Pid=p=>{const r=p[4]!==undefined?ATT.rec[p[4]]:null;return r&&r[0]?String(r[0]).padStart(11,'0'):''};
+const s2Pid=p=>p[4]!==undefined&&p[4]!==null?String(p[4]):'';   // clave: índice del registro de la cartografía (igual que el robot)
 function s2Draw(){const el=$('#s2Body'),m=S2.meta,D=s2Datos(),I=S2_IDX[S2.idx];
   const L=[...D.values()].filter(x=>!S2.div||s2Div(x.id)===+S2.div),med=a=>{const b=a.filter(v=>v!=null).sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null};
   const E=m.escenas||[],ult=E[E.length-1],nE=E.length,val=m.validacion||{};
@@ -4697,7 +4697,7 @@ function s2Whit(y,w,lam=50){const n=y.length;if(n<3)return y.slice();const A=Arr
   const x=new Array(n);for(let i=n-1;i>=0;i--){let s=z[i];for(let k=i+1;k<=Math.min(n-1,i+2);k++)s-=L[k][k-i]*x[k];x[i]=s/L[i][0]}return x}
 async function s2Serie(pid){const box=$('#s2Serie');if(!box)return;const div=s2Div(pid),p=EMBED_PIECES.find(q=>s2Pid(q)===pid),I=S2_IDX[S2.idx];
   box.innerHTML='<p class="note">Cargando la serie…</p>';const M=await s2Obs(div),O=(M.get(pid)||[]),o=s2Datos().get(pid);
-  if(!O.length){box.innerHTML=`<h2 class="s2h2">${p?`${DIVN[p[0]]} · Tablón ${p[1]} · Pieza ${p[2]}`:pid}</h2><p class="note">Sin imágenes limpias de esta pieza en el período.</p>`;return}
+  if(!O.length){box.innerHTML=`<h2 class="s2h2">${p?`${DIVN[p[0]]} · Tablón ${p[1]} · Pieza ${p[2]}`:'Pieza'}</h2><p class="note">Sin imágenes limpias de esta pieza en el período.</p>`;return}
   const t0=Date.parse(O[0].f),hoy=Date.parse(S2.meta.hoy),n=Math.round((hoy-t0)/864e5)+1,y=new Array(n).fill(NaN),w=new Array(n).fill(0);O.forEach(r=>{const i=Math.round((Date.parse(r.f)-t0)/864e5);if(i>=0&&i<n){y[i]=r[S2.idx];w[i]=1}});
   const last=w.lastIndexOf(1),z=s2Whit(y,w);for(let i=last+1;i<n;i++)z[i]=z[last];
   const W=900,H=260,Lm=46,R=14,T=14,B=30,vals=O.map(r=>r[S2.idx]).concat(z),lo=Math.min(...vals)-.03,hi=Math.max(...vals)+.03,X=i=>Lm+(W-Lm-R)*i/Math.max(n-1,1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));

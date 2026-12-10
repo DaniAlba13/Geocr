@@ -65,10 +65,10 @@ def piezas():
         g.setdefault(ri, {"div": int(div), "tab": str(tab), "pz": pz, "rings": []})["rings"].append(ring)
     out = []
     for ri, o in g.items():
-        pid = str(A["rec"][ri][0]).zfill(11)
+        cod = str(A["rec"][ri][0]).zfill(11)   # ID de Central Romana (puede faltar o repetirse en la cartografía)
         polys = [Polygon(r) for r in o["rings"] if len(r) >= 4]
-        if polys:
-            out.append({"id": pid, "div": o["div"], "tab": o["tab"], "pz": o["pz"], "polys": polys})
+        if polys:   # clave única: índice del registro de la cartografía (el mismo que usa la plataforma)
+            out.append({"id": str(ri), "cod": cod, "div": o["div"], "tab": o["tab"], "pz": o["pz"], "polys": polys})
     return out
 
 
@@ -253,7 +253,7 @@ def main():
     pzs = piezas()
     allb = [p.bounds for pp in pzs for p in pp["polys"]]
     CR_BBOX = (min(b[0] for b in allb), min(b[1] for b in allb), max(b[2] for b in allb), max(b[3] for b in allb))
-    obs = pd.read_csv(OBS_CSV, dtype={"id": str}) if os.path.exists(OBS_CSV) else pd.DataFrame(columns=["id", "div", "fecha", "desp", "ndvi", "ndre", "ndmi"])
+    obs = pd.read_csv(OBS_CSV, dtype={"id": str, "fecha": str}) if os.path.exists(OBS_CSV) else pd.DataFrame(columns=["id", "div", "fecha", "desp", "ndvi", "ndre", "ndmi"])
     esc = json.load(open(ESC_JSON)) if os.path.exists(ESC_JSON) else []
     hechas = {e["id"] for e in esc}
     dias = DIAS_INI if obs.empty else max(DIAS_NUEVAS, 0)
