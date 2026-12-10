@@ -8,3 +8,4 @@ scipy
 matplotlib
 planetary-computer
 scikit-learn
+requests

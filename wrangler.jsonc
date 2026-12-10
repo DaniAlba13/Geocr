@@ -16,7 +16,7 @@
   // Conserva las variables puestas en el panel (EDITORES); los secrets (INGEST_TOKEN) se conservan siempre.
   "keep_vars": true,
   // Workers Paid activo (dic 2026): carga por partes del historial de 6 meses de la flota John Deere.
-  "vars": { "HIST_ACTIVO": "1" },
+  "vars": { "HIST_ACTIVO": "1", "LAB_HASH": "5180f6326e04bcdd7723ad6aca1093a78a4a39a21fe8c1cb821cc8ae9b6be636" },   // LAB_HASH: SHA-256 del correo con acceso al laboratorio Sentinel-2
   "observability": { "enabled": true },
   // Cada hora: flota John Deere; a las 10:00 y 18:00 UTC (6 a. m. y 2 p. m. RD) también el robot NAX. Respaldos del robot a las 11:30 y 19:30 UTC.
   "triggers": { "crons": ["0 * * * *", "30 11 * * *", "30 19 * * *", "*/5 * * * *"] }

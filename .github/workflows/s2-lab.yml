@@ -1,0 +1,50 @@
+name: Laboratorio Sentinel-2 (diario)
+
+# Índices Sentinel-2 por pieza para toda Central Romana, publicados en el apartado oculto #s2lab de AgroAP-CR.
+on:
+  schedule:
+    - cron: '23 1 * * *'      # 9:23 p. m. RD: ya están las imágenes del paso de la mañana (~11:15 a. m. RD)
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: 'Días hacia atrás en la carga inicial (si no hay historia guardada)'
+        default: '240'
+      reprocesar:
+        description: 'Volver a procesar todo desde cero (1 = sí)'
+        default: '0'
+
+concurrency:
+  group: s2-lab
+  cancel-in-progress: false
+
+jobs:
+  s2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: sat/requirements.txt
+      - run: pip install -r sat/requirements.txt
+      - name: Historia guardada (observaciones y escenas ya procesadas)
+        uses: actions/cache/restore@v4
+        with:
+          path: sat/estado
+          key: s2lab-estado-${{ github.run_id }}
+          restore-keys: s2lab-estado-
+      - name: Procesar imágenes nuevas, rellenar nubes y publicar
+        env:
+          DIAS: ${{ inputs.dias || '240' }}
+          REPROCESAR: ${{ inputs.reprocesar || '0' }}
+          GEOCR_URL: ${{ vars.GEOCR_URL }}
+          GEOCR_INGEST_TOKEN: ${{ secrets.GEOCR_INGEST_TOKEN }}
+        run: python sat/s2_lab.py
+      - name: Guardar historia
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: sat/estado
+          key: s2lab-estado-${{ github.run_id }}
