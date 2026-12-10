@@ -337,7 +337,7 @@ def publicar(obs, snap, val, escenas, pzs, nax=None):
     meta = {"upd": datetime.now(timezone.utc).isoformat(timespec="seconds"), "hoy": HOY.isoformat(), "partes": partes,
             "piezas": len(pzs), "piezas_con_dato": len(snap), "observaciones": int(len(obs)),
             "desde": obs.fecha.min() if len(obs) else None, "hasta": obs.fecha.max() if len(obs) else None,
-            "escenas": escenas[-150:], "validacion": val,
+            "escenas": escenas[-150:], "n_escenas": len(escenas), "validacion": val,
             "nax": {k: v for k, v in (nax or {}).items() if k != "serie"}, "nax_partes": nax_partes, "fuente": "Sentinel-2 L2A (Copernicus) · Earth Search AWS",
             "metodo": {"despejado_min": MIN_DESPEJADO, "lambda": LAMBDA, "borde_m": 10}}
     ingest([{"op": "set", "coll": "s2_meta", "id": "actual", "data": meta}])
