@@ -52,6 +52,12 @@ jobs:
           GEOCR_URL: ${{ vars.GEOCR_URL }}
           GEOCR_INGEST_TOKEN: ${{ secrets.GEOCR_INGEST_TOKEN }}
         run: python sat/s2_lab.py
+      - name: Modelo propio de humedad (radar Sentinel-1 + Sentinel-2, NAX como maestro)
+        continue-on-error: true
+        env:
+          GEOCR_URL: ${{ vars.GEOCR_URL }}
+          GEOCR_INGEST_TOKEN: ${{ secrets.GEOCR_INGEST_TOKEN }}
+        run: python sat/s2_humedad.py
       - name: Guardar historia
         if: always()
         uses: actions/cache/save@v4
