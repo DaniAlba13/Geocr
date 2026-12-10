@@ -223,7 +223,7 @@ function s2Ficha(){const box=$('#s2Ficha');if(!box)return;const pid=S2.sel;if(!p
   const P=EMBED_PIECES.filter(p=>s2Pid(p)===pid),p=P[0],inf=s2Info().get(pid),O=S2.obs.get(pid)||[],z=S2.Z.get(pid),i=s2Idx(),d=i+S2.d0,last=[...O].reverse().find(o=>o[0]<=d);
   // silueta de la pieza
   const bb=bboxPts(P.flatMap(q=>q[3])),la=(bb[1]+bb[3])/2*Math.PI/180,sx=Math.cos(la),w=(bb[2]-bb[0])*sx,h=bb[3]-bb[1],sc=56/Math.max(w,h,1e-9),ox=(64-w*sc)/2,oy=(64-h*sc)/2;
-  const sil=c=>`<svg viewBox="0 0 64 64" width="60" height="60">${P.map(q=>`<path d="${q[3].map((pt,k)=>`${k?'L':'M'}${(ox+(pt[0]-bb[0])*sx*sc).toFixed(1)},${(oy+(bb[3]-pt[1])*sc).toFixed(1)}`).join('')}Z" fill="${c||'#C9D1DB'}" stroke="#0E2A47" stroke-width="1.2"/>`).join('')}</svg>`;
+  const sil=c=>`<svg viewBox="0 0 64 64" width="50" height="50">${P.map(q=>`<path d="${q[3].map((pt,k)=>`${k?'L':'M'}${(ox+(pt[0]-bb[0])*sx*sc).toFixed(1)},${(oy+(bb[3]-pt[1])*sc).toFixed(1)}`).join('')}Z" fill="${c||'#C9D1DB'}" stroke="#0E2A47" stroke-width="1.2"/>`).join('')}</svg>`;
   const tarjeta=m=>{const M=S2_MOD[m];let ultV=null,ultF=null,hoyV=s2Val(pid,m,i),est='',err=null;
     if(m==='hum'){const L=(S2.hum&&S2.hum.get(pid))||[],u=[...L].reverse().find(x=>x[0]<=d);if(u){ultV=u[1];ultF=s2Iso(u[0])}est=u&&d-u[0]<=12?`pasada de radar hace ${d-u[0]} días`:'sin pasada de radar reciente'}
     else{if(last){ultV=last[{ndvi:1,ndre:2,ndmi:3}[m]];ultF=s2Iso(last[0])}if(z){const dd=z.dias[i];err=s2ErrDe(dd,i>z.last);est=dd===0?'imagen limpia ese día':`reconstruido · imagen más cercana a ${dd} días`}}
@@ -256,12 +256,11 @@ function s2RgbDibujar(im,v){const ctx=v.ctx,it=S2.rgb&&S2.rgb.get(S2.fecha);ctx.
     if(!t){t={img:new Image(),ok:false};S2_TT.set(k,t);t.img.crossOrigin='anonymous';t.img.onload=()=>{t.ok=true;im.render()};t.img.onerror=()=>{t.dead=true};t.img.src=`${S2_PC}/data/v1/item/tiles/WebMercatorQuad/${z}/${xx}/${ty}@1x?${S2_PCQ}&item=${encodeURIComponent(id)}`}
     if(t.ok)ctx.drawImage(t.img,tx*ts-ox,ty*ts-oy,ts+.5,ts+.5)}})}
 /* recortes RGB de la pieza: fecha elegida y última imagen limpia de la pieza */
-async function s2RgbFicha(pid,P,d,last){const box=$('#s2Rgbs');if(!box)return;const b0=bboxPts(P.flatMap(q=>q[3])),mx=Math.max((b0[2]-b0[0]),(b0[3]-b0[1]))*.35+.002,bb=[b0[0]-mx,b0[1]-mx,b0[2]+mx,b0[3]+mx],la=(bb[1]+bb[3])/2*Math.PI/180,
-    ar=(bb[2]-bb[0])*Math.cos(la)/(bb[3]-bb[1]),Wp=320,Hp=Math.max(120,Math.min(420,Math.round(Wp/ar)));
+async function s2RgbFicha(pid,P,d,last){const box=$('#s2Rgbs');if(!box)return;const b0=bboxPts(P.flatMap(q=>q[3])),la=(b0[1]+b0[3])/2*Math.PI/180,cl=Math.cos(la),cx=(b0[0]+b0[2])/2,cy=(b0[1]+b0[3])/2,half=Math.max((b0[2]-b0[0])*cl,b0[3]-b0[1])*.75+.0015,bb=[cx-half/cl,cy-half*.75,cx+half/cl,cy+half*.75],Wp=360,Hp=270;
   const marco=(it,tit,sub)=>{if(!it)return`<figure class="s2rgb"><div class="s2rgbv">Sin imagen</div><figcaption><b>${tit}</b><span>${sub}</span></figcaption></figure>`;
     const url=`${S2_PC}/data/v1/item/crop/${bb.join(',')}/${Wp}x${Hp}.png?${S2_PCQ}&item=${encodeURIComponent(it.id)}`,ol=P.map(q=>`<path d="${q[3].map((pt,k)=>`${k?'L':'M'}${((pt[0]-bb[0])/(bb[2]-bb[0])*Wp).toFixed(1)},${((bb[3]-pt[1])/(bb[3]-bb[1])*Hp).toFixed(1)}`).join('')}Z" fill="none" stroke="#FFD400" stroke-width="2.2"/>`).join('');
     return`<figure class="s2rgb"><div class="s2rgbi"><img src="${url}" alt="Imagen RGB de la pieza del ${s2F(it.f)}" loading="lazy" onerror="this.parentNode.classList.add('err')"><svg viewBox="0 0 ${Wp} ${Hp}" preserveAspectRatio="none">${ol}</svg></div><figcaption><b>${tit}</b><span>${s2F(it.f)} · ${fmt(it.nub,0)} % nubes en la escena</span></figcaption></figure>`};
-  try{const fe=s2Iso(d),L=await s2PcBuscar(bb,s2Iso(d-30),fe,15),pick=f=>L.find(x=>x.f===f)||null,hoy=pick(fe)||L[0]||null;
-    let ult=null;if(last){const fl=s2Iso(last[0]);ult=pick(fl);if(!ult){const L2=await s2PcBuscar(bb,fl,fl,5);ult=L2[0]||null}}
-    if(S2.sel!==pid)return;box.innerHTML=marco(hoy,hoy&&hoy.f===fe?'Fecha elegida':'Imagen más cercana a la fecha','')+marco(ult,'Última imagen limpia de la pieza','')+`<p class="s2rgbn">Contorno amarillo = la pieza. Las nubes pueden tapar la escena aunque la pieza esté despejada.</p>`}
+  try{const fe=s2Iso(d),L=await s2PcBuscar(bb,s2Iso(Math.min(d,last?last[0]:d)-20),fe,50),cerca=n=>L.reduce((b,x)=>{const dd=Math.abs(s2Dn(x.f)-n);return!b||dd<b.dd||(dd===b.dd&&x.nub<b.x.nub)?{x,dd}:b},null),hoy=(L.find(x=>x.f===fe)||(cerca(d)||{}).x)||null,
+      u=last?cerca(last[0]):null,ult=u?u.x:null;
+    if(S2.sel!==pid)return;box.innerHTML=marco(hoy,hoy&&hoy.f===fe?'Fecha elegida':'Imagen más cercana a la fecha','')+marco(ult,u&&u.dd===0?'Última imagen limpia de la pieza':`Cerca de la última imagen limpia (${s2F(s2Iso(last[0]))})`,'')+`<p class="s2rgbn">Contorno amarillo = la pieza. Las nubes pueden tapar la escena aunque la pieza esté despejada.</p>`}
   catch(e){box.innerHTML='<p class="note">No se pudo cargar la imagen RGB.</p>'}}
