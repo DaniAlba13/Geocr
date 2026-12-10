@@ -16,6 +16,7 @@ rep = {'__NAXENGINE__': open(s('nax_engine.js'), encoding='utf-8').read(), '__SH
        '__AVANCEJS__': open(s('avance.js'), encoding='utf-8').read(),
        '__FRENTESJS__': open(s('frentes.js'), encoding='utf-8').read(),
        '__JDESJS__': open(s('jd_es.js'), encoding='utf-8').read(),
+       '__S2LABJS__': open(s('s2lab.js'), encoding='utf-8').read(),
        '__MADURANTEJS__': open(s('madurante.js'), encoding='utf-8').read(),
        '__HOMEJS__': open(s('home.js'), encoding='utf-8').read(),
        '__SUELOSJS__': open(s('suelos.js'), encoding='utf-8').read().replace('__SUELOS__', open(s('suelos.json'), encoding='utf-8').read()),
