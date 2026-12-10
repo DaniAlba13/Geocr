@@ -148,7 +148,7 @@ def procesar(it, pzs, cache):
 
 def rellenar(obs, val_max=2500):
     """Serie diaria por pieza (últimos 180 días hasta hoy), valor de hoy y validación del relleno."""
-    ini = HOY - timedelta(days=180)
+    ini = HOY - timedelta(days=365)
     dias = pd.date_range(ini, HOY, freq="D")
     ix = {d.date().isoformat(): i for i, d in enumerate(dias)}
     n = len(dias)
@@ -212,7 +212,7 @@ def rellenar(obs, val_max=2500):
 
 
 NAX_DIR = os.path.join(RAIZ, "nax")
-NAX_SERIE = ("ndvi", "humidity", "moisture", "ripening", "lai", "yield", "biomass")   # modelos que se guardan por pieza
+NAX_SERIE = ("ndvi", "humidity", "moisture", "ripening", "lai", "yield", "biomass", "tsh", "leaf_water", "irrigation")   # modelos que se guardan por pieza
 
 
 def nax_largo():
@@ -258,8 +258,8 @@ def comparar_nax(obs, Z, dias_z, pzs):
     # comparación: NDVI propio vs NDVI de NAX; NDMI propio vs humedad de NAX (unidades distintas: solo correlación)
     di = {d: i for i, d in enumerate(dias_z)}
     pares = [("ndvi", lambda p: "ndvi" in p.lower() and not any(x in p.lower() for x in ("evolution", "anomal", "median", "optimal"))),
-             ("ndmi", lambda p: any(x in p.lower() for x in ("humidity", "moisture"))),
-             ("ndre", lambda p: "lai" in p.lower())]
+             ("ndmi", lambda p: any(x in p.lower() for x in ("humidity", "moisture", "leaf_water"))),
+             ("ndre", lambda p: any(x in p.lower() for x in ("lai", "biomass")))]
     comp = []
     o2 = obs.copy(); o2["t"] = pd.to_datetime(o2.fecha)
     for var, ok in pares:
@@ -284,7 +284,7 @@ def comparar_nax(obs, Z, dias_z, pzs):
                 comp.append(c)
     print("Comparación NAX:", json.dumps([{k: v for k, v in c.items() if k != "muestra"} for c in comp], ensure_ascii=False))
     # series de NAX por pieza (últimos 180 días; como mucho una fecha cada 3 días por modelo) para dibujarlas junto a las propias
-    ini = (HOY - timedelta(days=180)).isoformat()
+    ini = (HOY - timedelta(days=365)).isoformat()
     S = H[(H.fecha >= ini) & H["prod"].str.lower().str.contains("|".join(NAX_SERIE))].copy()
     if len(S):
         S["k"] = (pd.to_datetime(S.fecha) - pd.Timestamp(ini)).dt.days // 3
@@ -341,6 +341,7 @@ def publicar(obs, snap, val, escenas, pzs, nax=None):
             "nax": {k: v for k, v in (nax or {}).items() if k != "serie"}, "nax_partes": nax_partes, "fuente": "Sentinel-2 L2A (Copernicus) · Earth Search AWS",
             "metodo": {"despejado_min": MIN_DESPEJADO, "lambda": LAMBDA, "borde_m": 10}}
     ingest([{"op": "set", "coll": "s2_meta", "id": "actual", "data": meta}])
+    print(f"Series NAX publicadas: {len(nax_partes)} partes")
     print(f"Publicado: {len(partes)} partes de observaciones, {len(S)} piezas en la foto del día.")
 
 
