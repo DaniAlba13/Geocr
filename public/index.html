@@ -600,6 +600,10 @@ body.splashing{overflow:hidden}
 .s2dona{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.s2donal{display:grid;grid-template-columns:1fr;gap:3px;font-size:12.5px;color:#3D4F63;flex:1;min-width:180px}.s2donal span{display:grid;grid-template-columns:20px 1fr auto 46px;align-items:center}.s2donal b{color:#0E2A47;text-align:right}.s2donal small{color:#5B6B7C;text-align:right}
 .s2tabs2{margin-bottom:10px;flex-wrap:wrap}
 @media(max-width:1000px){.s2wrap{grid-template-columns:1fr}.s2der{position:static;order:-1}.s2g2,.s2kpi{grid-template-columns:1fr 1fr}}@media(max-width:640px){.s2g2,.s2kpi,.s2selg{grid-template-columns:1fr}}
+.flp{margin:0 0 12px;border-radius:12px;background:linear-gradient(90deg,#7A1010,#B3261E);color:#fff;padding:12px 16px;box-shadow:0 6px 20px rgba(179,38,30,.35);animation:flpLat 2s ease-in-out infinite}.flp[hidden]{display:none}
+@keyframes flpLat{0%,100%{box-shadow:0 6px 20px rgba(179,38,30,.35)}50%{box-shadow:0 6px 28px rgba(238,59,51,.75)}}@media (prefers-reduced-motion:reduce){.flp{animation:none}}
+.flp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.flp-h b{font-size:16px}.flp-h span{font-size:12px;opacity:.85}.flp-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.flp-l button{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;align-items:center;text-align:left;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:7px 11px;cursor:pointer;font:inherit}.flp-l button:hover{background:rgba(255,255,255,.2)}.flp-l b{font-size:14px}.flp-l small{font-size:11px;opacity:.85}.flp-l span{justify-self:start;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:1px 7px;border-radius:999px;background:#fff;color:#B3261E}.flp-l span.parada{background:#F5C518;color:#4A3500}.flp-l em{grid-column:1/-1;font-style:normal;font-size:12px;opacity:.9}
 </style>
 </head>
 <body class="splashing">
@@ -3992,9 +3996,9 @@ async function flPdf(soloId){const w=window.open('','_blank');if(!w){alert('El n
   try{const r=await fetch(`/api/flota/alertas?desde=${a}&hasta=${b}${soloId?'&id='+encodeURIComponent(soloId):''}`,{cache:'no-store'});if(r.ok)L=flJdTrad(await r.json())}catch(e){}
   w.document.open();w.document.write(flPdfHtml(soloId,L));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)}
 /* apartado de cosechadoras: tarjetas con lo que hoy envía la telemetría */
-function flCosDraw(M){const el=$('#flCos');if(!el)return;el.hidden=!FL.cos;if(!FL.cos)return;const X=flInfDatos(),C=X.filas.filter(f=>flEsCos(f.m)),U=flU();
+function flCosDraw(M){const el=$('#flCos');if(!el)return;el.hidden=!FL.cos;if(!FL.cos)return;setTimeout(flParPintar,0);const X=flInfDatos(),C=X.filas.filter(f=>flEsCos(f.m)),U=flU();
   const ub=m=>{if(m.lat==null||typeof pieceAt!=='function')return flDiv(m);const i=pieceAt(m.lon,m.lat);if(i<0)return flDiv(m);const p=EMBED_PIECES[i];return`${DIVN[p[0]]||flDiv(m)} · Tablón ${p[1]} · Pieza ${p[2]}`};
-  el.innerHTML=`<div class="fl-c"><div class="fl-ch"><h2>Cosechadoras <span class="fl-badge">${C.length}</span></h2><span class="fl-cs">período seleccionado</span></div>
+  el.innerHTML=`<div class="flp" id="flPar" hidden role="alert"></div><div class="fl-c"><div class="fl-ch"><h2>Cosechadoras <span class="fl-badge">${C.length}</span></h2><span class="fl-cs">período seleccionado</span></div>
   <div class="fl-cosg">${C.map(f=>{const m=f.m,lh=f.h?f.c/f.h:null;return`<button class="fl-cosc${FL.sel===m.id?' sel':''}" data-id="${xesc(m.id)}"><div class="fl-cosh"><b>${xesc(m.nombre||m.id)}</b><span class="fl-pill" style="--c:${FL_EC[f.est]}">${f.est}</span></div><small>${xesc(m.modelo||'')} · ${xesc(ub(m))}</small>
     <div class="fl-cosk"><div><small>Horas</small><b>${fmt(f.h,1)}</b></div><div><small>Ralentí</small><b style="color:${f.ri>.35?'#FF6B6B':f.ri>.2?'#FFD166':'#fff'}">${f.ri==null?'–':fmt(f.ri*100,0)+' %'}</b></div><div><small>Comb. est.</small><b>${fmt(flV(f.c),0)} ${U}</b></div><div><small>${U}/h</small><b>${lh?fmt(flV(lh),1):'–'}</b></div></div>
     ${f.al.length?`<div class="fl-cosa">${f.al.map(x=>`<span style="--c:${x[0]==='crit'?'#FF6B6B':x[0]==='warn'?'#FFD166':'#7FC4FF'}">${x[1]}</span>`).join('')}</div>`:''}</button>`}).join('')||'<div class="fl-empty">No hay cosechadoras con estos filtros.</div>'}</div>
@@ -4153,12 +4157,13 @@ const flNotaHtml=o=>o&&o.nota?`<div class="nota"><b>Anotación</b>${xesc(o.nota)
 /* ================= notificaciones de alertas de la maquinaria (en toda la plataforma) ================= */
 const FLN={items:[],t:0};
 function flNotiCalc(d){const ahora=Date.now(),out=[],nom=m=>m.nombre||m.id,byId=new Map(d.maq.map(m=>[m.id,m])),it=(m,o)=>out.push({id:m.id,maq:nom(m),fre:flFre(m),cos:flEsCos(m),...o}),hoy=new Date(ahora-4*36e5).toISOString().slice(0,10);
+  (FLN.par||[]).forEach(x=>it(x.m,{k:'pa|'+x.m.id+'|'+Math.floor(ahora/18e5),sev:'crit',t:x.desde,tit:x.tipo==='sin'?'Cosechadora sin reportar':'Cosechadora parada',det:flParTxt(x)}));
   (d.alj||[]).forEach(x=>{const v=flJdSev(x.color),txt=(x.descr||'')+' '+(x.descr_en||''),ral=/idle|ralent/i.test(txt);if(v[0]==='info'&&!ral)return;const t=Date.parse(x.ultima);if(!(ahora-t<24*36e5))return;const m=byId.get(x.id);if(!m)return;
     it(m,{k:'jd|'+x.id+'|'+x.cod,sev:v[0]==='info'?'warn':v[0],t,tit:(ral?'Ralentí alto (John Deere)':(v[0]==='crit'?'Falla':'Aviso')+' John Deere')+' · '+x.cod,det:x.descr||''})});
   // ralentí alto de hoy, calculado con la telemetría (horas de motor y de ralentí del día)
   (d.dia||[]).forEach(r=>{if(r.fecha!==hoy||r.hist)return;const m=byId.get(r.id);if(!m||!(r.horas>=1))return;const p=(r.ralenti||0)/r.horas;if(p<.35)return;
     it(m,{k:'ra|'+r.id+'|'+hoy,sev:p>=.5?'crit':'warn',t:+(flSenal(m)||ahora),tit:'Ralentí muy alto hoy',det:`${fmt(p*100,0)} % del tiempo en ralentí (${fmt(r.ralenti,1)} h de ${fmt(r.horas,1)} h de motor)`})});
-  d.maq.forEach(m=>{const s=flSenal(m);if(s&&!m.sin_iso){const h=(ahora-s)/36e5;if(h>24&&h<72)it(m,{k:'sr|'+m.id+'|'+s.toISOString().slice(0,10),sev:'warn',t:+s,tit:'Dejó de reportar',det:'última señal '+flFecha(s)})}
+  d.maq.forEach(m=>{const s=flSenal(m);if(s&&!m.sin_iso&&!flEsCos(m)){const h=(ahora-s)/36e5;if(h>24&&h<72)it(m,{k:'sr|'+m.id+'|'+s.toISOString().slice(0,10),sev:'warn',t:+s,tit:'Dejó de reportar',det:'última señal '+flFecha(s)})}
     if(m.comb_pct!=null&&m.comb_pct<15&&s&&(ahora-s)/36e5<24)it(m,{k:'tq|'+m.id+'|'+hoy,sev:'warn',t:+s,tit:'Tanque bajo',det:fmt(m.comb_pct,0)+' % de combustible'});
     if(m.def_pct!=null&&m.def_pct<10&&s&&(ahora-s)/36e5<24)it(m,{k:'df|'+m.id+'|'+hoy,sev:'warn',t:+s,tit:'DEF bajo',det:fmt(m.def_pct,0)+' % de DEF'})});
   return out.sort((a,b)=>(a.sev==='crit'?0:1)-(b.sev==='crit'?0:1)||b.t-a.t)}
@@ -4174,11 +4179,26 @@ function flNotiPintar(){const b=$('#ntB');if(!b)return;const V=flNotiVistos(),I0
   $('#ntInf').onclick=()=>{p.hidden=true;flInfDlg()};
   if(I.length&&!FLN.avisado&&$('#s-flota').classList.contains('on')){FLN.avisado=true;const t=document.createElement('div');t.className='ntT'+(cr?' crit':'');t.innerHTML=`<b>⚠ ${I.length} alerta${I.length>1?'s':''} nueva${I.length>1?'s':''} de maquinaria</b><span>${xesc(I[0].maq)}: ${xesc(I[0].tit)}${I.length>1?` y ${I.length-1} más`:''}</span><button type="button">Ver</button><button type="button" class="x" aria-label="Cerrar">✕</button>`;document.body.appendChild(t);
     t.querySelector('button').onclick=e=>{e.stopPropagation();t.remove();p.hidden=false};t.querySelector('.x').onclick=()=>t.remove();setTimeout(()=>t.remove(),12000)}}
-async function flNotiCargar(){try{let d=FL.d;if(!d||Date.now()-FLN.t>10*6e4){const r=await fetch('/api/flota?dias=3',{cache:'no-store'});if(!r.ok)return;d=await r.json();flJdTrad(d.alj)}FLN.t=Date.now();FLN.items=flNotiCalc(d);flNotiPintar()}catch(e){}}
+async function flNotiCargar(){try{let d=FL.d;if(!d||Date.now()-FLN.t>9*6e4){const r=await fetch('/api/flota?dias=3',{cache:'no-store'});if(!r.ok)return;d=await r.json();flJdTrad(d.alj)}FLN.t=Date.now();
+  try{const ids=d.maq.filter(flEsCos).map(m=>m.id);if(ids.length){const r=await fetch(`/api/flota/pos?dias=1&ids=${encodeURIComponent(ids.join(','))}`,{cache:'no-store'});if(r.ok)FLN.pos=await r.json()}}catch(e){}
+  FLN.par=flParadas(d,FLN.pos||[]);FLN.items=flNotiCalc(d);flNotiPintar();flParPintar()}catch(e){}}
+/* cosechadoras sin reportar o paradas: alerta inmediata que se repite cada 30 minutos mientras siga la situación */
+const FL_PAR_H=2;   // horas sin señal o sin horas de motor para avisar
+function flParadas(d,pos){const ahora=Date.now(),G=new Map();(pos||[]).forEach(p=>{(G.get(p.id)||G.set(p.id,[]).get(p.id)).push(p)});const out=[];
+  d.maq.filter(flEsCos).forEach(m=>{const s=flSenal(m);if(!s)return;const hs=(ahora-s)/36e5;if(hs>24*7)return;
+    if(hs>FL_PAR_H){out.push({m,tipo:'sin',h:hs,desde:+s});return}
+    const L=(G.get(m.id)||[]).slice().sort((a,b)=>a.ts<b.ts?-1:1);if(L.length<2)return;let ult=null;for(let i=1;i<L.length;i++)if((L[i].horas||0)-(L[i-1].horas||0)>.05)ult=Date.parse(L[i].ts);
+    const desde=ult||Date.parse(L[0].ts),hp=(ahora-desde)/36e5;if(hp>FL_PAR_H)out.push({m,tipo:'parada',h:hp,desde})});
+  return out.sort((a,b)=>b.h-a.h)}
+const flParTxt=x=>x.tipo==='sin'?`sin reportar hace ${x.h<48?fmt(x.h,0)+' h':fmt(x.h/24,0)+' días'} (última señal ${flFecha(new Date(x.desde))})`:`parada: sin horas de motor desde ${flFecha(new Date(x.desde))} (${fmt(x.h,0)} h)`;
+function flParPintar(){const el=$('#flPar');if(!el)return;const L=(FLN.par||[]);el.hidden=!FL.cos||!L.length;if(el.hidden)return;
+  el.innerHTML=`<div class="flp-h"><b>⚠ ${L.length} cosechadora${L.length>1?'s':''} ${L.length>1?'paradas o sin reportar':'parada o sin reportar'}</b><span>más de ${FL_PAR_H} h sin señal o sin horas de motor · se revisa cada 10 min y el aviso se repite cada 30 min</span></div>
+    <div class="flp-l">${L.map(x=>`<button type="button" data-id="${xesc(x.m.id)}"><b>${xesc(x.m.nombre||x.m.id)}</b>${flFre(x.m)?`<small>${xesc(flFre(x.m))}</small>`:''}<span class="${x.tipo}">${x.tipo==='sin'?'Sin reportar':'Parada'}</span><em>${flParTxt(x)}</em></button>`).join('')}</div>`;
+  el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{FL.sel=null;flSel(b.dataset.id);const t=$('#flDet')||$('#flTb');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})}
 function flNotiInit(){const acc=$('#s-flota .fl-acc');if(!acc||$('#ntB'))return;const w=document.createElement('span');w.className='ntW';
   w.innerHTML='<button type="button" id="ntB" class="ntB" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alertas<span id="ntN" hidden>0</span></button><div id="ntP" class="ntP" hidden></div>';acc.prepend(w);
   $('#ntB').onclick=e=>{e.stopPropagation();$('#ntP').hidden=!$('#ntP').hidden};$('#ntP').onclick=e=>e.stopPropagation();document.addEventListener('click',()=>{const p=$('#ntP');if(p)p.hidden=true});
-  if(FL.d){FLN.items=flNotiCalc(FL.d);flNotiPintar()}setInterval(()=>{if($('#s-flota').classList.contains('on'))flNotiCargar()},10*6e4)}
+  if(FL.d){FLN.items=flNotiCalc(FL.d);flNotiPintar()}flNotiCargar();setInterval(()=>{if($('#s-flota').classList.contains('on'))flNotiCargar()},10*6e4);setInterval(()=>{FLN.avisado=false;if($('#s-flota').classList.contains('on'))flNotiPintar()},30*6e4)}
 
 /* ================= informe de indicadores con gráficas (cosechadoras) ================= */
 function flSvgBarras(X,S,o={}){const W=700,H=o.h||190,L=44,R=10,T=22,B=o.rot?44:26,n=X.length;if(!n)return'<p class="d">Sin datos en el período.</p>';
