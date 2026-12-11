@@ -23,7 +23,7 @@ function spIntro(cv,onEnd){const ctx=cv.getContext('2d');let W=0,H=0,DPR=1,t0=pe
   const stars=Array.from({length:90},()=>[Math.random(),Math.random()*.45,Math.random()*1.4+.3]);
   const drops=Array.from({length:120},()=>[Math.random(),Math.random()]);
   const HUD=[[.5,'Conectando con satélites GNSS…'],[1.4,'Estación RTK · corrección FIX ±2 cm'],[2.3,'Tractor en línea de guiado · 6.4 km/h'],[3.0,'Dron multiespectral · escaneando NDVI'],[4.1,'Pluviómetro · 12.4 mm en 24 h'],[5.1,'Integrando cartografía · satélite · lluvia']];
-  function frame(now){const t=(now-t0)/1000;ctx.clearRect(0,0,W,H);const hz=H*.48,P=(x,z)=>{const s=1/(1+z*3.2);return[W/2+x*W*.62*s,hz+(H-hz)*s*1.02]},S=z=>1/(1+z*3.2);
+  function frame(now){window.__geoRaf=(window.__geoRaf||0)+1;const t=(now-t0)/1000;ctx.clearRect(0,0,W,H);const hz=H*.48,P=(x,z)=>{const s=1/(1+z*3.2);return[W/2+x*W*.62*s,hz+(H-hz)*s*1.02]},S=z=>1/(1+z*3.2);
     /* cielo y amanecer */
     const sk=ctx.createLinearGradient(0,0,0,hz);sk.addColorStop(0,'#020814');sk.addColorStop(.7,'#0A2240');sk.addColorStop(1,`rgba(${Math.round(40+60*seg(t,0,4))},${Math.round(70+50*seg(t,0,4))},120,1)`);ctx.fillStyle=sk;ctx.fillRect(0,0,W,hz+2);
     const sun=seg(t,0,5);const sg=ctx.createRadialGradient(W*.78,hz,0,W*.78,hz,H*.5);sg.addColorStop(0,`rgba(255,190,110,${.55*sun})`);sg.addColorStop(.35,`rgba(238,59,51,${.18*sun})`);sg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,hz+2);
