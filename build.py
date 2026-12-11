@@ -25,5 +25,23 @@ for k, v in rep.items():
     assert k in h, k
     h = h.replace(k, v)
 os.makedirs(os.path.join(R, 'public'), exist_ok=True)
+# Los datos grandes (cartografía, atributos, campo, suelos, scripts) van en un archivo aparte con huella en el nombre:
+# el navegador lo guarda y no lo vuelve a bajar cuando solo cambia el código (carga rápida con conexión lenta).
+import hashlib, glob
+DATOS = ('const EMBED_SHEETS = ', 'const EMBED_LAYERS = ', 'const EMBED_PIECES = ', 'const EMBED_CAMPO = ', 'const EMBED_ATTRS = ',
+         'const CA_SCRIPT = ', 'const CA_GLUE = ', 'const SU_BASE=')
+lin = h.split('\n'); dat = [l for l in lin if l.startswith(DATOS)]
+assert len(dat) == len(DATOS), [d[:30] for d in dat]
+h = '\n'.join(l for l in lin if not l.startswith(DATOS))
+js = '\n'.join(dat) + '\n'
+nom = 'datos.' + hashlib.sha256(js.encode('utf-8')).hexdigest()[:12] + '.js'
+dd = os.path.join(R, 'public', 'd'); os.makedirs(dd, exist_ok=True)
+for f in glob.glob(os.path.join(dd, 'datos.*.js')):
+    if os.path.basename(f) != nom: os.remove(f)
+open(os.path.join(dd, nom), 'w', encoding='utf-8').write(js)
+marca = '<script>window.__geoMain=1;'
+assert h.count(marca) == 1
+h = h.replace(marca, '<script src="/d/' + nom + '"></script>\n' + marca)
+print('public/d/' + nom, len(js) // 1024, 'KB')
 open(os.path.join(R, 'public', 'index.html'), 'w', encoding='utf-8').write(h)
 print('public/index.html', len(h) // 1024, 'KB')
