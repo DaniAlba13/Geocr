@@ -445,16 +445,15 @@ async function flNotiCargar(){try{let d=FL.d;if(!d||Date.now()-FLN.t>9*6e4){cons
   try{const ids=d.maq.filter(flEsCos).map(m=>m.id);if(ids.length){const r=await fetch(`/api/flota/pos?dias=1&ids=${encodeURIComponent(ids.join(','))}`,{cache:'no-store'});if(r.ok)FLN.pos=await r.json()}}catch(e){}
   FLN.par=flParadas(d,FLN.pos||[]);FLN.items=flNotiCalc(d);flNotiPintar();flParPintar()}catch(e){}}
 /* cosechadoras sin reportar o paradas: alerta inmediata que se repite cada 30 minutos mientras siga la situación */
-const FL_PAR_H=2;   // horas sin señal o sin horas de motor para avisar
-function flParadas(d,pos){const ahora=Date.now(),G=new Map();(pos||[]).forEach(p=>{(G.get(p.id)||G.set(p.id,[]).get(p.id)).push(p)});const out=[];
-  d.maq.filter(flEsCos).forEach(m=>{const s=flSenal(m);if(!s)return;const hs=(ahora-s)/36e5;if(hs>24*7)return;
-    if(hs>FL_PAR_H){out.push({m,tipo:'sin',h:hs,desde:+s});return}
-    const L=(G.get(m.id)||[]).slice().sort((a,b)=>a.ts<b.ts?-1:1);if(L.length<2)return;let ult=null;for(let i=1;i<L.length;i++)if((L[i].horas||0)-(L[i-1].horas||0)>.05)ult=Date.parse(L[i].ts);
-    const desde=ult||Date.parse(L[0].ts),hp=(ahora-desde)/36e5;if(hp>FL_PAR_H)out.push({m,tipo:'parada',h:hp,desde})});
+const FL_PAR_H=2;   // horas sin señal para avisar
+function flParadas(d,pos){const ahora=Date.now(),U=new Map();(pos||[]).forEach(p=>{const t=Date.parse(p.ts);if(t>(U.get(p.id)||0))U.set(p.id,t)});const out=[];
+  // solo cosechadoras SIN SEÑAL: en cuanto vuelven a reportar, la alerta desaparece (apagada pero reportando no es alerta)
+  d.maq.filter(flEsCos).forEach(m=>{const s0=flSenal(m),s=Math.max(s0?+s0:0,U.get(m.id)||0);if(!s)return;const hs=(ahora-s)/36e5;if(hs>24*7)return;
+    if(hs>FL_PAR_H)out.push({m,tipo:'sin',h:hs,desde:s})});
   return out.sort((a,b)=>b.h-a.h)}
 const flParTxt=x=>x.tipo==='sin'?`sin reportar hace ${x.h<48?fmt(x.h,0)+' h':fmt(x.h/24,0)+' días'} (última señal ${flFecha(new Date(x.desde))})`:`parada: sin horas de motor desde ${flFecha(new Date(x.desde))} (${fmt(x.h,0)} h)`;
 function flParPintar(){const el=$('#flPar');if(!el)return;const L=(FLN.par||[]);el.hidden=!FL.cos||!L.length;if(el.hidden)return;
-  el.innerHTML=`<div class="flp-h"><b>⚠ ${L.length} cosechadora${L.length>1?'s':''} ${L.length>1?'paradas o sin reportar':'parada o sin reportar'}</b><span>más de ${FL_PAR_H} h sin señal o sin horas de motor · se revisa cada 10 min y el aviso se repite cada 30 min</span></div>
+  el.innerHTML=`<div class="flp-h"><b>⚠ ${L.length} cosechadora${L.length>1?'s':''} sin reportar</b><span>más de ${FL_PAR_H} h sin señal · se revisa cada 10 min, el aviso se repite cada 30 min y se quita solo cuando vuelve a reportar</span></div>
     <div class="flp-l">${L.map(x=>`<button type="button" data-id="${xesc(x.m.id)}"><b>${xesc(x.m.nombre||x.m.id)}</b>${flFre(x.m)?`<small>${xesc(flFre(x.m))}</small>`:''}<span class="${x.tipo}">${x.tipo==='sin'?'Sin reportar':'Parada'}</span><em>${flParTxt(x)}</em></button>`).join('')}</div>`;
   el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{FL.sel=null;flSel(b.dataset.id);const t=$('#flDet')||$('#flTb');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})}
 function flNotiInit(){const acc=$('#s-flota .fl-acc');if(!acc||$('#ntB'))return;const w=document.createElement('span');w.className='ntW';
