@@ -78,9 +78,9 @@ async function s2Show(){const el=$('#s2Body');if(!el)return;if(S2.sinAcceso){el.
   s2Vista()}
 function s2Vista(){const v=$('#s2Vista');if(!v)return;if(S2.vista==='analitica'){s2Analitica(v);return}
   if(!$('#s2Map')){v.innerHTML=`<div class="s2barm" id="s2Sel"></div><div class="s2tl" id="s2Fecha"></div>
-    <div class="s2wrap"><div class="s2der"><div class="s2map"><canvas id="s2Map"></canvas><div class="ttip" id="s2Tip"></div><div class="s2ley" id="s2Ley"></div></div></div><div class="s2izq" id="s2Izq"></div></div>`}
+    <div class="s2wrap"><div class="s2der"><div class="s2cmpb" id="s2Cmpb"></div><div class="s2map"><canvas id="s2Map"></canvas><div class="ttip" id="s2Tip"></div><div class="s2sw" id="s2Sw" hidden><span class="s2swl" id="s2SwL"></span><span class="s2swr" id="s2SwR"></span><div class="s2swh" id="s2SwH"><i>‹ ›</i></div></div><div class="s2ley" id="s2Ley"></div></div></div><div class="s2izq" id="s2Izq"></div></div>`}
   s2Todo()}
-function s2Todo(){s2PanelModelo();s2PanelFecha();s2Mapa();s2Izq()}
+function s2Todo(){s2PanelModelo();s2PanelFecha();s2CmpBar();s2Mapa();s2Izq()}
 const s2Idx=()=>s2Dn(S2.fecha)-S2.d0;
 /* selector de modelo agrupado */
 function s2PanelModelo(){const b=$('#s2Sel'),G={};Object.entries(S2_MOD).forEach(([k,v])=>{if(k==='hum'&&!S2.hum)return;(G[v.g]||(G[v.g]=[])).push([k,v])});S2_PROX.forEach(([g,n])=>(G[g]||(G[g]=[])).push([null,{n,c:'Próximamente'}]));
@@ -99,7 +99,7 @@ function s2PanelFecha(){const b=$('#s2Fecha'),L=s2Fechas(),f=S2.fecha,ant=[...L]
   $('#s2Dia').onchange=e=>{if(e.target.value){S2.fecha=e.target.value;s2Todo()}};
   const c=$('#s2Tlc'),on=c.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth+80}
 /* mapa */
-function s2Mapa(){const cv=$('#s2Map');if(!cv)return;const m=S2.m,i=s2Idx(),nuevo=!cv._im,im=imap(cv,{maxH:2000});S2.im=im;
+function s2Mapa(){const cv=$('#s2Map');if(!cv)return;const sw=$('#s2Sw');if(sw)sw.hidden=!S2.cmp;const m=S2.m,i=s2Idx(),nuevo=!cv._im,im=imap(cv,{maxH:2000});S2.im=im;
   if(nuevo)imBuscar(im,()=>EMBED_PIECES.filter(p=>s2Pasa(s2Pid(p))));
   const C=new Map();EMBED_PIECES.forEach((p,j)=>{const k=s2Pid(p);if(!k||!s2Pasa(k))return;C.set(j,m==='rgb'?'#fff':s2Color(m,s2Val(k,m,i))||'#C9D1DB')});
   const oh=new Set();S2.obs.forEach((L,pid)=>{if(L.some(o=>o[0]===i+S2.d0))oh.add(pid)});S2.obsHoy=oh;
@@ -115,6 +115,8 @@ function s2Mapa(){const cv=$('#s2Map');if(!cv)return;const m=S2.m,i=s2Idx(),nuev
   if(!cv._s2c){cv._s2c=1;cv.addEventListener('click',e=>{if(!im.v||!im.v.geo)return;const r=cv.getBoundingClientRect(),[lo,la]=im.v.geo(e.clientX-r.left,e.clientY-r.top),j=pieceAt(lo,la);if(j<0)return;const pid=s2Pid(EMBED_PIECES[j]);if(!pid)return;S2.sel=pid;im.render();s2Izq(true)});
     cv.addEventListener('dblclick',()=>{if(S2.sel){const L=EMBED_PIECES.filter(p=>s2Pid(p)===S2.sel);if(L.length){imIrA(im,L,3);im.render()}}});
     cv.addEventListener('mouseleave',()=>{$('#s2Tip').style.display='none'})}
+  if(S2.cmp){const key=S2.div||'all';if(im._vkey!==key){const sel=S2.div?EMBED_PIECES.filter(p=>p[0]===+S2.div):[],bb=bboxPts(sel.length?sel.flatMap(p=>p[3]):EMBED_LAYERS.mask.flatMap(p=>p[0]));if(im.fit(bb,Math.max(480,Math.min(window.innerHeight-200,860))))im._vkey=key}
+    s2CmpPrep();im.draw=v=>s2CmpDraw(v,C);im.render();s2CmpLey();return}
   const key=S2.div||'all';if(im._vkey!==key){const sel=S2.div?EMBED_PIECES.filter(p=>p[0]===+S2.div):[],bb=bboxPts(sel.length?sel.flatMap(p=>p[3]):EMBED_LAYERS.mask.flatMap(p=>p[0]));if(im.fit(bb,Math.max(480,Math.min(window.innerHeight-200,860))))im._vkey=key}
   im.render();const M=S2_MOD[m];if(m==='rgb'){const it=S2.rgb&&S2.rgb.get(S2.fecha);$('#s2Ley').innerHTML=`<b>Color natural</b><span>${it&&it.f?`Imagen del ${s2F(it.f)}${it.f!==S2.fecha?' (la más cercana con pocas nubes)':''}`:'Buscando la imagen…'}</span><span>Sentinel-2 · Microsoft Planetary Computer</span>`;return}$('#s2Ley').innerHTML=`<b>${M.n}</b>${M.cl.map((t,k)=>`<span><i style="background:${s2ClCol(m,k)}"></i>${t}</span>`).join('')}<span><i style="background:#C9D1DB"></i>Sin dato</span>`}
 /* ---------- gráficos reutilizables ---------- */
@@ -250,7 +252,7 @@ async function s2RgbItems(fecha){S2.rgb=S2.rgb||new Map();if(S2.rgb.has(fecha))r
     const ok=dias.find(f=>{const g=L.filter(x=>x.f===f);return g.reduce((s,x)=>s+x.nub,0)/g.length<40})||dias[0];if(ok){o.f=ok;o.ids=L.filter(x=>x.f===ok).map(x=>x.id)}}catch(e){}
   if(S2.m==='rgb'&&S2.fecha===fecha&&S2.im){S2.im.render();s2Mapa()}return o}
 const S2_TT=new Map();
-function s2RgbDibujar(im,v){const ctx=v.ctx,it=S2.rgb&&S2.rgb.get(S2.fecha);ctx.fillStyle='#1d2a24';ctx.fillRect(0,0,v.W,v.H);if(!it||!it.ids.length)return;
+function s2RgbDibujar(im,v,it0){const ctx=v.ctx,it=it0||S2.rgb&&S2.rgb.get(S2.fecha);ctx.fillStyle='#1d2a24';ctx.fillRect(0,0,v.W,v.H);if(!it||!it.ids.length)return;
   const W=v.W,H=v.H,zf=Math.log2(im.sc/256),z=Math.max(8,Math.min(16,Math.round(zf))),n=2**z,ts=im.sc/n,ox=im.cx*im.sc-W/2,oy=im.cy*im.sc-H/2;
   it.ids.forEach(id=>{for(let ty=Math.floor(oy/ts);ty<=Math.floor((oy+H)/ts);ty++)for(let tx=Math.floor(ox/ts);tx<=Math.floor((ox+W)/ts);tx++){if(ty<0||ty>=n)continue;const xx=((tx%n)+n)%n,k=id+'/'+z+'/'+xx+'/'+ty;let t=S2_TT.get(k);
     if(!t){t={img:new Image(),ok:false};S2_TT.set(k,t);t.img.crossOrigin='anonymous';t.img.onload=()=>{t.ok=true;im.render()};t.img.onerror=()=>{t.dead=true};t.img.src=`${S2_PC}/data/v1/item/tiles/WebMercatorQuad/${z}/${xx}/${ty}@1x?${S2_PCQ}&item=${encodeURIComponent(id)}`}
@@ -264,3 +266,72 @@ async function s2RgbFicha(pid,P,d,last){const box=$('#s2Rgbs');if(!box)return;co
       u=last?cerca(last[0]):null,ult=u?u.x:null;
     if(S2.sel!==pid)return;box.innerHTML=marco(hoy,hoy&&hoy.f===fe?'Fecha elegida':'Imagen más cercana a la fecha','')+marco(ult,u&&u.dd===0?'Última imagen limpia de la pieza':`Cerca de la última imagen limpia (${s2F(s2Iso(last[0]))})`,'')+`<p class="s2rgbn">Contorno amarillo = la pieza. Las nubes pueden tapar la escena aunque la pieza esté despejada.</p>`}
   catch(e){box.innerHTML='<p class="note">No se pudo cargar la imagen RGB.</p>'}}
+
+/* ================= COMPARAR: imagen sin relleno vs. con relleno de nubes (cortina deslizable) ================= */
+const S2_CI={ndvi:1,ndre:2,ndmi:3};
+const s2CmpM=()=>S2_CI[S2.m]?S2.m:'ndvi';
+const s2EsImg=f=>s2Fechas().some(x=>x.f===f&&x.nub!=null);
+function s2Nublada(){const L=s2Fechas().filter(x=>x.nub!=null&&x.nub>=25&&x.nub<=85&&x.pz>0);return(L[L.length-1]||s2Fechas().filter(x=>x.nub!=null).pop()||{}).f}
+function s2CmpBar(){const b=$('#s2Cmpb');if(!b)return;
+  if(!S2.cmp){b.innerHTML=`<button type="button" class="s2cmpgo" id="s2CmpOn"><b>⇆ Comparar</b><span>imagen sin relleno vs. con relleno de nubes</span></button>`;$('#s2CmpOn').onclick=()=>{S2.cmp=true;S2.swX=S2.swX||.5;S2.izq=S2.izq||'rgb';if(!s2EsImg(S2.fecha)){const f=s2Nublada();if(f)S2.fecha=f}s2Todo()};return}
+  const m=s2CmpM(),M=S2_MOD[m];
+  b.innerHTML=`<div class="s2cmpx"><b>⇆ Comparando</b>
+    <label>Izquierda<select id="s2Izq2"><option value="rgb"${S2.izq==='rgb'?' selected':''}>Foto real del satélite (con nubes)</option><option value="raw"${S2.izq==='raw'?' selected':''}>${M.n} sin relleno (solo lo que se ve)</option></select></label>
+    <span class="s2cmpd">Derecha: <b>${M.n} con relleno de nubes</b></span>
+    <button type="button" id="s2Nub">☁ Ir a una fecha nublada</button>
+    <button type="button" id="s2Play">${S2.play?'■ Detener':'▶ Animar fechas'}</button>
+    <button type="button" id="s2CmpOff" class="s2x" aria-label="Salir de la comparación">✕ Salir</button></div>
+    <div class="s2cmps" id="s2CmpS"></div>`;
+  $('#s2Izq2').onchange=e=>{S2.izq=e.target.value;s2Mapa()};
+  $('#s2Nub').onclick=()=>{const f=s2Nublada();if(f){S2.fecha=f;s2Todo()}};
+  $('#s2Play').onclick=()=>s2Animar();
+  $('#s2CmpOff').onclick=()=>{S2.cmp=false;s2Parar();s2Todo()}}
+function s2Parar(){if(S2.play){clearInterval(S2.play);S2.play=0}const b=$('#s2Play');if(b)b.textContent='▶ Animar fechas'}
+function s2Animar(){if(S2.play){s2Parar();return}
+  const L=s2Fechas().filter(x=>x.nub!=null).map(x=>x.f);let k=L.indexOf(S2.fecha);if(k<0||k>=L.length-1)k=Math.max(0,L.length-25);
+  const paso=()=>{if(!S2.cmp||!$('#s2Map')){s2Parar();return}k=(k+1)%L.length;S2.fecha=L[k];s2PanelFecha();s2Mapa();if(S2.sel)s2Izq(true)};
+  S2.play=setInterval(paso,1600);const b=$('#s2Play');if(b)b.textContent='■ Detener'}
+function s2CmpPrep(){const i=s2Idx(),d=i+S2.d0,ci=S2_CI[s2CmpM()];const R=new Map();S2.obs.forEach((L,pid)=>{for(const o of L)if(o[0]===d){R.set(pid,o[ci]);break}});S2.rawHoy=R;
+  if(S2.izq==='rgb'){S2.rgbX=S2.rgbX||new Map();const f=S2.fecha;if(!S2.rgbX.has(f)){const o={f,ids:[]};S2.rgbX.set(f,o);const bb=bboxPts(EMBED_LAYERS.mask.flatMap(p=>p[0]));
+    s2PcBuscar(bb,f,f,40).then(L=>{o.ids=L.map(x=>x.id);o.nub=L.length?L.reduce((a,x)=>a+x.nub,0)/L.length:null;if(S2.fecha===f&&S2.im){S2.im.render();s2CmpLey()}}).catch(()=>{})}}
+  if(!S2.pat){const c=document.createElement('canvas');c.width=c.height=10;const g=c.getContext('2d');g.fillStyle='#E9EDF2';g.fillRect(0,0,10,10);g.strokeStyle='#B8C2CE';g.lineWidth=2;g.beginPath();g.moveTo(-2,12);g.lineTo(12,-2);g.stroke();S2.pat=c}
+  s2SwInit()}
+function s2CmpDraw(v,C){const ctx=v.ctx,im=S2.im,m=s2CmpM(),sx=Math.round(v.W*(S2.swX||.5)),ring=r=>{r.forEach((q,k)=>{const[x,y]=v.px(q[0],q[1]);k?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()},poly=P=>{ctx.beginPath();P.forEach(p=>p.forEach(ring))};
+  const piezas=(col,alpha,borde)=>{const g=new Map();EMBED_PIECES.forEach((p,j)=>{if(!v.vis(j))return;const c=col(p,j);if(!c)return;(g.get(c)||g.set(c,[]).get(c)).push(p[3])});
+    g.forEach((rs,c)=>{ctx.beginPath();rs.forEach(ring);ctx.globalAlpha=alpha;ctx.fillStyle=c==='PAT'?ctx.createPattern(S2.pat,'repeat'):c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=borde;ctx.lineWidth=.5;ctx.stroke()})};
+  const fondo=()=>{ctx.fillStyle='#F4F6F9';ctx.fillRect(0,0,v.W,v.H);poly(EMBED_LAYERS.mask);ctx.fillStyle='#E6EAF0';ctx.fill('evenodd')};
+  const divs=c=>{EMBED_LAYERS.divs.forEach(d=>{poly(d.polys);ctx.strokeStyle=c;ctx.lineWidth=1.1;ctx.stroke()})};
+  const sel=c=>{if(!S2.sel)return;ctx.beginPath();EMBED_PIECES.forEach(p=>{if(s2Pid(p)===S2.sel)ring(p[3])});ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke()};
+  const ok=(p)=>{const k=s2Pid(p);return k&&s2Pasa(k)?k:null};
+  // izquierda
+  ctx.save();ctx.beginPath();ctx.rect(0,0,sx,v.H);ctx.clip();
+  if(S2.izq==='rgb'){const it=S2.rgbX&&S2.rgbX.get(S2.fecha);s2RgbDibujar(im,v,it&&it.ids.length?it:{ids:[]});
+    if(!(it&&it.ids.length)){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='600 14px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(it?'Sin foto del satélite ese día':'Bajando la foto del satélite…',sx/2,v.H/2)}
+    EMBED_PIECES.forEach((p,j)=>{if(!v.vis(j)||!ok(p))return;ctx.beginPath();ring(p[3]);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=.5;ctx.stroke()});divs('rgba(255,255,255,.9)');sel('#FFD400')}
+  else{fondo();piezas(p=>{const k=ok(p);if(!k)return null;const r=S2.rawHoy.get(k);return r==null?'PAT':s2Color(m,r)},1,'rgba(14,42,71,.22)');divs('#0E2A47');sel('#0070C9')}
+  ctx.restore();
+  // derecha: relleno
+  const i=s2Idx();ctx.save();ctx.beginPath();ctx.rect(sx,0,v.W-sx,v.H);ctx.clip();fondo();
+  piezas(p=>{const k=ok(p);if(!k)return null;return s2Color(m,s2Val(k,m,i))||'#C9D1DB'},1,'rgba(14,42,71,.22)');divs('#0E2A47');sel('#0070C9');ctx.restore();
+  // línea divisoria
+  ctx.fillStyle='#fff';ctx.fillRect(sx-1.5,0,3,v.H);ctx.fillStyle='rgba(14,42,71,.35)';ctx.fillRect(sx+1.5,0,1,v.H)}
+function s2SwInit(){const sw=$('#s2Sw'),h=$('#s2SwH');if(!sw||sw._ok)return;sw._ok=1;
+  const mover=e=>{const r=$('#s2Map').getBoundingClientRect();S2.swX=Math.max(.02,Math.min(.98,(e.clientX-r.left)/r.width));s2SwPos();S2.im&&S2.im.render()};
+  h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();h.setPointerCapture(e.pointerId);h._d=1;sw.classList.add('dr')});
+  h.addEventListener('pointermove',e=>{if(h._d)mover(e)});
+  ['pointerup','pointercancel'].forEach(ev=>h.addEventListener(ev,()=>{h._d=0;sw.classList.remove('dr')}));
+  ['dblclick','wheel','click'].forEach(ev=>h.addEventListener(ev,e=>e.stopPropagation()));
+  h.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){S2.swX=Math.max(.02,Math.min(.98,(S2.swX||.5)+(e.key==='ArrowLeft'?-.03:.03)));s2SwPos();S2.im.render();e.preventDefault()}});
+  h.tabIndex=0;h.setAttribute('role','slider');h.setAttribute('aria-label','Cortina de comparación');s2SwPos()}
+function s2SwPos(){const h=$('#s2SwH');if(h){h.style.left=((S2.swX||.5)*100)+'%';h.setAttribute('aria-valuenow',Math.round((S2.swX||.5)*100))}}
+function s2CmpLey(){s2SwPos();const m=s2CmpM(),M=S2_MOD[m],i=s2Idx(),claves=[...s2Info().keys()].filter(k=>s2Pasa(k)&&S2.Z.has(k)),I=s2Info();
+  let n=0,a=0,nv=0,av=0,nr=0,ar=0;claves.forEach(k=>{const ac=(I.get(k).ac)||0;n++;a+=ac;if(S2.rawHoy.has(k)){nv++;av+=ac}if(s2Val(k,m,i)!=null){nr++;ar+=ac}});
+  const it=S2.rgbX&&S2.rgbX.get(S2.fecha),fe=s2Fechas().find(x=>x.f===S2.fecha),nub=fe&&fe.nub!=null?fe.nub:(it&&it.nub);
+  const pv=a?av/a*100:0,pr=a?ar/a*100:0,err=s2ErrDe(10,false);
+  $('#s2SwL').innerHTML=S2.izq==='rgb'?`<b>Foto real del satélite</b><small>${s2F(S2.fecha)}${nub!=null?` · ☁ ${fmt(nub,0)} % nubes`:''}</small>`:`<b>Sin relleno</b><small>solo lo que se ve ese día · ${fmt(pv,0)} % del área</small>`;
+  $('#s2SwR').innerHTML=`<b>Con relleno de nubes</b><small>reconstrucción · ${fmt(pr,0)} % del área</small>`;
+  const S=$('#s2CmpS');if(S)S.innerHTML=`<div class="s2k"><span>Fecha</span><b>${s2F(S2.fecha)}</b><em>${nub!=null?`☁ ${fmt(nub,0)} % de nubes en la escena`:'sin imagen ese día'}</em></div>
+    <div class="s2k"><span>Área que se ve ese día</span><b>${fmt(av,0)} ac</b><em>${fmt(pv,0)} % · ${fmt(nv)} piezas</em><i style="width:${pv}%"></i></div>
+    <div class="s2k on"><span>Área con dato tras el relleno</span><b>${fmt(ar,0)} ac</b><em>${fmt(pr,0)} % · ${fmt(nr)} piezas</em><i style="width:${pr}%"></i></div>
+    <div class="s2k"><span>Cómo se rellena</span><b>Serie de cada pieza</b><em>suavizado Whittaker con todas sus imágenes limpias${err!=null?` · error típico ± ${fmt(err,2)} NDVI a 5–10 días`:''}</em></div>`;
+  $('#s2Ley').innerHTML=`<b>${M.n}</b>${M.cl.map((t,k)=>`<span><i style="background:${s2ClCol(m,k)}"></i>${t}</span>`).join('')}<span><i style="background:repeating-linear-gradient(135deg,#E9EDF2 0 3px,#B8C2CE 3px 5px)"></i>Nube / sin dato ese día</span>`}
