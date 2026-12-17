@@ -2414,7 +2414,7 @@ function nxProcesar(F){
   mets.forEach(m=>nxProyectar(rows,m));
   if(mets.includes('ripening'))rows.forEach(r=>{if(r.ripening_o==='Proyectado'&&isFinite(r.fi)&&(hoy0-r.fi)/864e5/NX_DPM<NX_RIPMIN){r.ripening=NaN;r.ripening_o='Sin dato'}});nxProyectar(rows,'tcaN','Estimado NAX',NX_TCAMIN);
   const hoy=nxHoy();
-  const ts=act.recs.map(r=>r.ts).filter(isFinite);const rango=[iso(new Date(Math.min(...ts))),iso(new Date(Math.max(...ts)))];
+  const ts=act.recs.map(r=>r.ts).filter(isFinite);let tmin=Infinity,tmax=-Infinity;for(const t of ts){if(t<tmin)tmin=t;if(t>tmax)tmax=t}const rango=[iso(new Date(tmin)),iso(new Date(tmax))];   // sin Math.min(...ts): con muchos registros revienta la pila
   // campaña anterior
   let ant=null;if(F.histAnt||F.maestroAnt){ant={obs:{},tca:[]};const prev=F.histAnt?nxNormalize(F.histAnt):{recs:[],mets:[]};const mA=nxMaestro(F.maestroAnt);
     mets.forEach(m=>{if(!prev.recs.length||!prev.mets.includes(m))return;ant.obs[NX_RANGOS[m].k]=nxUltima(prev.recs.filter(r=>isFinite(r[m])),[m]).map(r=>[r.div,+r[m].toFixed(4)])});
