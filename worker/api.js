@@ -4,6 +4,7 @@ import { migrarCalidad, migrarSinIdentificar } from './mig_calidad.js';
 import { sembrarPrograma } from './prog_madurante.js';
 const J = (o, s = 200) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 // Colecciones que solo pueden modificar los correos de EDITORES (variable de Cloudflare, separados por coma).
+const PAUSADAS = new Set(['reg_tasa', 'reg_calidad', 'reg_calidad_pdf', 'prog_madurante', 'reg_aplic']);
 const SOLO_EDITORES = new Set(['lluvia_dia', 'lluvia_mes', 'lluvia_cargas', 'pluviometros', 'campo_meta', 'campo_snap', 'suelo_base']);
 // Laboratorio Sentinel-2 (apartado oculto): solo los usuarios cuyo correo (SHA-256, en minúsculas) está en LAB_HASH
 const esLab = async (env, email) => { const l = String(env.LAB_HASH || '').toLowerCase().split(/[,;\s]+/).filter(Boolean); if (!l.length || !email) return false;
@@ -57,6 +58,8 @@ export async function onRequest({ request, env, params }) {
   const c = seg[1], id = seg[2];
   if (!COLL.test(c || '') || (id !== undefined && !ID.test(id))) return J({ error: 'colección o id inválido' }, 400);
   if (c.startsWith('s2_') && !(await esLab(env, email))) return J({ error: 'no existe' }, 404);
+  // Aplicaciones (prescripción, calidad de aplicación, madurante): acceso PAUSADO para todos menos los usuarios de LAB_HASH
+  if (PAUSADAS.has(c) && !(await esLab(env, email))) return (m === 'GET' && id === undefined) ? J([]) : J({ error: 'Acceso pausado por ahora.' }, 403);
   if (m !== 'GET' && SOLO_EDITORES.has(c) && !esEditor(env, email)) return J({ error: 'Solo el equipo autorizado (EDITORES) puede modificar estos datos.' }, 403);
   if (id === undefined) {
     if (m !== 'GET') return J({ error: 'método no permitido' }, 405);
