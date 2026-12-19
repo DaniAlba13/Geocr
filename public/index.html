@@ -579,7 +579,7 @@ body.splashing{overflow:hidden}
 .s2top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}.s2tabs{display:inline-flex;gap:4px;border-bottom:2px solid #E1E8F0}.s2tabs button{border:0;background:none;padding:10px 16px;font:600 14px Inter,Arial;color:#5B6B7C;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}.s2tabs button[aria-selected=true]{color:#0070C9;border-bottom-color:#0070C9}
 .s2filt{display:flex;flex-wrap:wrap;gap:10px}.s2filt label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:#5B6B7C;text-transform:uppercase;letter-spacing:.04em;gap:3px}.s2filt select{padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px;font:500 13px Inter,Arial;color:#0E2A47;min-width:150px;background:#fff}
 .s2wrap{display:grid;grid-template-columns:1fr minmax(360px,40%);gap:14px;align-items:start}.s2izq{display:flex;flex-direction:column;gap:12px}.s2der{position:sticky;top:76px}
-body.apl-off a[href="#tasa-variada"],body.apl-off a[href="#calidad"],body.apl-off a[href="#madurante"],body.apl-off .dd-apl{display:none!important}
+.pr-apl{display:none}body.apl-off .pr-apl{display:inline}
 .s2map{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(14,42,71,.12)}.s2map canvas{width:100%;display:block}
 .s2cmpb{margin:0 0 10px}.s2cmpgo{display:flex;align-items:center;gap:12px;width:100%;border:1.5px dashed #0070C9;background:linear-gradient(90deg,#EAF3FC,#fff);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit;color:#0E2A47;text-align:left}.s2cmpgo b{font-size:14px;color:#0070C9}.s2cmpgo span{font-size:13px;color:#3D4F63}.s2cmpgo:hover{background:#EAF3FC}
 .s2cmpx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#0E2A47;color:#fff;border-radius:12px 12px 0 0;padding:9px 12px;font-size:13px}.s2cmpx>b{font-size:14px}.s2cmpx label{display:flex;align-items:center;gap:6px;color:#BFD3E6}.s2cmpx select{font:inherit;border-radius:8px;border:0;padding:4px 6px}.s2cmpd{color:#BFD3E6}.s2cmpd b{color:#fff}
@@ -645,7 +645,7 @@ setTimeout(revisar,4000);setTimeout(revisar,8000);setTimeout(function(){var s=sp
       <a href="#inicio">Inicio</a>
       <div class="dd"><button type="button">GIS</button><div class="ddm"><a href="#cartografia">Cartografía</a><a href="#mapas">Gestión de mapas</a><a href="#muestreo">Puntos de muestreo</a></div></div>
       <div class="dd"><button type="button">Teledetección</button><div class="ddm"><a href="#alertas">Monitoreo satelital NAX</a><a href="#surcos">Surcos y despoblación</a><a href="#malezas">Detección de malezas <span class="pr">Próximamente</span></a></div></div>
-      <div class="dd dd-apl"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción</a><a href="#calidad">Calidad de aplicación</a><a href="#madurante">Programa de madurante</a></div></div>
+      <div class="dd dd-apl"><button type="button">Aplicaciones</button><div class="ddm"><a href="#tasa-variada">Mapas de prescripción <span class="pr pr-apl">Próximamente</span></a><a href="#calidad">Calidad de aplicación <span class="pr pr-apl">Próximamente</span></a><a href="#madurante">Programa de madurante <span class="pr pr-apl">Próximamente</span></a></div></div>
       <a href="#flota">Maquinaria</a>
       <div class="dd"><button type="button">Cosecha</button><div class="ddm"><a href="#avance">Avance de cosecha</a><a href="#cosecha">Piezas terminadas</a><a href="#cosechadoras">Cosechadoras</a></div></div>
       <a href="#riego">Riego inteligente <span class="beta">BETA</span></a>
@@ -1073,10 +1073,12 @@ setTimeout(revisar,4000);setTimeout(revisar,8000);setTimeout(function(){var s=sp
 </section>
 
 <!-- ============ PROGRAMA DE MADURANTE ============ -->
-<section id="s-pausa"><div class="wrap" style="padding:80px 20px;text-align:center;max-width:640px;margin:0 auto">
-  <div style="font-size:46px">🔒</div><h1 style="color:#0E2A47;margin:10px 0 8px">Acceso pausado por ahora</h1>
-  <p style="color:#3D4F63;font-size:16px;line-height:1.5">Los apartados de Aplicaciones (mapas de prescripción, calidad de aplicación y programa de madurante) no están disponibles en este momento. Si necesitas esta información, consulta con el Área de Agricultura de Precisión.</p>
-  <p><a href="#inicio" style="color:#0070C9;font-weight:600">← Volver al inicio</a></p></div></section>
+<section id="s-pausa">
+  <div class="prox card">
+    <h1><span id="pzT">Aplicaciones</span> <span class="pr">Próximamente</span></h1>
+    <p class="note" style="font-size:14px" id="pzD"></p>
+  </div>
+</section>
 <section id="s-s2lab">
   <h1>Laboratorio satelital <span class="s2beta">PRUEBAS</span></h1>
   <p class="sub">Modelos propios por pieza con imágenes Sentinel-2 y radar Sentinel-1, relleno de nubes y su error esperado. Apartado oculto: no está en el menú y solo entra el usuario autorizado.</p>
@@ -1382,7 +1384,7 @@ async function readGeo(file){
 const APL_PAUSA=['tasa-variada','calidad','madurante'];
 (async()=>{try{const r=await fetch('/api/me',{cache:'no-store'});if(r.ok&&(await r.json()).lab){document.body.classList.remove('apl-off');if(APL_PAUSA.includes((location.hash||'').slice(1)))route()}}catch(e){}})();
 const VIEWS=['pausa','s2lab','madurante','inicio','mapas','cartografia','alertas','tasa-variada','calidad','muestreo','surcos','cosecha','riego','avance','malezas','flota'];
-function route(){let h=(location.hash||'#inicio').slice(1),sub='lluvias';const h0=h;window.FL_COS_IR=h==='cosechadoras';if(h==='cosechadoras')h='flota';if(h==='lluvias')h='mapas';if(h.startsWith('mapas-')){sub=h.slice(6);h='mapas'}let v=VIEWS.includes(h)?h:'inicio';if(APL_PAUSA.includes(v)&&document.body.classList.contains('apl-off'))v='pausa';if(v==='inicio')setTimeout(countUp,250);
+function route(){let h=(location.hash||'#inicio').slice(1),sub='lluvias';const h0=h;window.FL_COS_IR=h==='cosechadoras';if(h==='cosechadoras')h='flota';if(h==='lluvias')h='mapas';if(h.startsWith('mapas-')){sub=h.slice(6);h='mapas'}let v=VIEWS.includes(h)?h:'inicio';if(APL_PAUSA.includes(v)&&document.body.classList.contains('apl-off')){const P={'tasa-variada':['Mapas de prescripción','Mapas de aplicación a tasa variada por tablón a partir de las zonas de manejo, listos para cargar en los drones.'],'calidad':['Calidad de aplicación','Evaluación de cada vuelo de aplicación: altura, velocidad, ancho de faja y dosis frente al estándar.'],'madurante':['Programa de madurante','Programación y seguimiento de la aplicación de madurante por tablón.']}[v];$('#pzT').textContent=P[0];$('#pzD').textContent=P[1];v='pausa'}if(v==='inicio')setTimeout(countUp,250);
   $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+v));{const hv=$$('#nav a').some(a=>a.getAttribute('href')==='#'+h0)?h0:v;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+hv))}$$('#nav .dd').forEach(d=>{d.classList.toggle('on',!!d.querySelector('a.on'));d.classList.remove('open')});
   if(v==='flota')flShow();if(v==='madurante')mdShow();if(v==='s2lab')s2Show();
   if(v==='avance')avShow();
